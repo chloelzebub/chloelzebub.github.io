@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Chloe George">
+<meta name="dcterms.date" content="2026-12-13">
+<meta name="description" content="A few modes can stand in for a spheroid’s diffusion PDE once the fast modes have faded, and the slowest mode left out says how long that takes.">
+
+<title>Replacing a diffusion PDE with a few modes – Chloe George</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-2707df9c95646d264a779e2869ed37ec.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chloe George</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sec-intro" id="toc-sec-intro" class="nav-link active" data-scroll-target="#sec-intro"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#sec-model" id="toc-sec-model" class="nav-link" data-scroll-target="#sec-model"><span class="header-section-number">2</span> From one compartment to a PDE</a>
+  <ul class="collapse">
+  <li><a href="#one-compartment" id="toc-one-compartment" class="nav-link" data-scroll-target="#one-compartment"><span class="header-section-number">2.1</span> One compartment</a></li>
+  <li><a href="#a-chain-of-shells" id="toc-a-chain-of-shells" class="nav-link" data-scroll-target="#a-chain-of-shells"><span class="header-section-number">2.2</span> A chain of shells</a></li>
+  <li><a href="#infinitely-many-shells" id="toc-infinitely-many-shells" class="nav-link" data-scroll-target="#infinitely-many-shells"><span class="header-section-number">2.3</span> Infinitely many shells</a></li>
+  </ul></li>
+  <li><a href="#sec-modes" id="toc-sec-modes" class="nav-link" data-scroll-target="#sec-modes"><span class="header-section-number">3</span> Modes</a></li>
+  <li><a href="#sec-rule" id="toc-sec-rule" class="nav-link" data-scroll-target="#sec-rule"><span class="header-section-number">4</span> The good-enough rule</a></li>
+  <li><a href="#sec-setting" id="toc-sec-setting" class="nav-link" data-scroll-target="#sec-setting"><span class="header-section-number">5</span> Test setting</a></li>
+  <li><a href="#sec-results" id="toc-sec-results" class="nav-link" data-scroll-target="#sec-results"><span class="header-section-number">6</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#sec-core" id="toc-sec-core" class="nav-link" data-scroll-target="#sec-core"><span class="header-section-number">6.1</span> Which molecules reach the core, and how fast</a></li>
+  <li><a href="#sec-pulses" id="toc-sec-pulses" class="nav-link" data-scroll-target="#sec-pulses"><span class="header-section-number">6.2</span> Pulse length sets the peak; total exposure is fixed</a></li>
+  <li><a href="#sec-fit" id="toc-sec-fit" class="nav-link" data-scroll-target="#sec-fit"><span class="header-section-number">6.3</span> Too few modes bias a fit that still converges</a></li>
+  <li><a href="#sec-units" id="toc-sec-units" class="nav-link" data-scroll-target="#sec-units"><span class="header-section-number">6.4</span> The units of the data decide what late samples identify</a></li>
+  </ul></li>
+  <li><a href="#sec-discussion" id="toc-sec-discussion" class="nav-link" data-scroll-target="#sec-discussion"><span class="header-section-number">7</span> Discussion</a></li>
+  <li><a href="#sec-code" id="toc-sec-code" class="nav-link" data-scroll-target="#sec-code"><span class="header-section-number">8</span> Code and data availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Replacing a diffusion PDE with a few modes</h1>
+<p class="subtitle lead">Drug penetration into a tumor spheroid</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">model reduction</div>
+    <div class="quarto-category">PDEs</div>
+    <div class="quarto-category">spheroids</div>
+    <div class="quarto-category">identifiability</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    A few modes can stand in for a spheroid’s diffusion PDE once the fast modes have faded, and the slowest mode left out says how long that takes.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Chloe George </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 13, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Summary.</strong> Drug penetration into a tumor spheroid is usually modeled with a diffusion PDE, which is slow to solve and awkward to fit. I asked when a few of its modes can stand in for it. Building the PDE up from a one-compartment model makes the modes eigenvectors of a compartment matrix, and the slowest mode left out gives a good-enough rule: how many modes a given time and accuracy need, which can be worked out before any data are collected. Where the rule held, the modes matched the full model at about a thousandth of the cost per evaluation and gave pulse responses and total exposure in closed form. They failed where the rule predicts: on data sampled too early, where a fit with too few modes still converged to biased parameters, and for doxorubicin, whose slow binding left no gap between fast and slow modes. With late data in arbitrary units, as from fluorescence imaging, telling diffusion apart from uptake took a second depth.</p>
+<!-- Update log goes here once the post is live. -->
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. This is the first post; post 02 moves from a dish to a mouse and asks how small the body model around a tumor can be.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>Spheroids are balls of cancer cells grown in a dish without blood vessels, so every molecule a cell receives has to come in from the medium through the surface (<a href="#tip-spheroid" class="quarto-xref">Biology note&nbsp;1</a>). Whether a drug reaches the inner cells, and how long it takes, comes down to two rates: how fast the molecule moves through tissue, and how fast cells remove it or hold on to it.</p>
+<p>The usual description is a reaction–diffusion PDE. In pharmacology, where most models are compartmental ODEs, a PDE is unfamiliar, slow to solve and awkward to fit. So I asked when a PDE can be replaced by a few ODEs that behave nearly the same way: for drug spreading into a spheroid, how many modes does a reduced model need to match the full PDE, and where does the reduction fail?</p>
+<p>None of the pieces here are new. The solution of a diffusion PDE in a sphere, found by separation of variables and eigenfunction expansion, is a classical infinite series of exponentials, and because that series is awkward to fit, one-term models are a common shortcut <span class="citation" data-cites="carrExponentialWeibullModels2022">(<a href="#ref-carrExponentialWeibullModels2022" role="doc-biblioref">Carr 2022</a>)</span>. Moving a model into its eigenbasis and keeping the slow directions is the simplest of the time-scale reductions used for biological models, and it needs a gap between slow and fast eigenvalues <span class="citation" data-cites="snowdenMethodsModelReduction2017">(<a href="#ref-snowdenMethodsModelReduction2017" role="doc-biblioref">Snowden et al. 2017</a>)</span>. Drug transport in tumours has been modeled both as a chain of compartments and with spectral methods <span class="citation" data-cites="grohMathematicalComputationalModels2014">(<a href="#ref-grohMathematicalComputationalModels2014" role="doc-biblioref">Groh et al. 2014</a>)</span>. What I did here was put these pieces together on one problem a pharmacologist might meet: how many modes a spheroid needs, what happens to a fit with too few, and where the reduction stops working.</p>
+<p>Below I build the PDE from a compartment model (<a href="#sec-model" class="quarto-xref">Section&nbsp;2</a>), replace it with its modes (<a href="#sec-modes" class="quarto-xref">Section&nbsp;3</a>), derive how long the modes need as the good-enough rule (<a href="#sec-rule" class="quarto-xref">Section&nbsp;4</a>), and test the rule on four molecules (<a href="#sec-setting" class="quarto-xref">Section&nbsp;5</a>, <a href="#sec-results" class="quarto-xref">Section&nbsp;6</a>). The answer is that a few modes are enough once the fast modes have faded, and the slowest mode left out sets how long that takes. Because the rule needs only the time of the first sample and rough values of the diffusion and uptake rates, it can be checked before an experiment is run.</p>
+<div id="tip-spheroid" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: Tumor spheroids
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A spheroid is a three-dimensional aggregate of cancer cells grown in culture, a bridge between flat monolayer cultures and tumors in animals <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">Grimes et al. 2014</a>)</span>. Beyond the distance oxygen can diffuse, spheroids form low-oxygen regions <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">Grimes et al. 2014</a>)</span>, and they reproduce the penetration, distribution and accumulation of drugs seen in solid tumors <span class="citation" data-cites="royKineticsNanomedicineTumor2021">(<a href="#ref-royKineticsNanomedicineTumor2021" role="doc-biblioref">Roy et al. 2021</a>)</span>. In tumors, poor perfusion sets up gradients of oxygen, nutrients, pH and cell proliferation, with necrosis where conditions become extreme. Cells that a drug does not reach are resistant for pharmacokinetic reasons, whatever their own sensitivity <span class="citation" data-cites="grohMathematicalComputationalModels2014">(<a href="#ref-grohMathematicalComputationalModels2014" role="doc-biblioref">Groh et al. 2014</a>)</span>.</p>
+<p>In the model, the spheroid is a ball of radius <span class="math inline">\(R\)</span>, the medium is a bath held at a fixed concentration, and there is no flow inside.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-model" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-model"><span class="header-section-number">2</span> From one compartment to a PDE</h2>
+<section id="one-compartment" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="one-compartment"><span class="header-section-number">2.1</span> One compartment</h3>
+<p>I started from the simplest model a pharmacologist would write: the spheroid as one well-mixed compartment with concentration <span class="math inline">\(C(t)\)</span>, in a bath held at <span class="math inline">\(C_\text{bath}\)</span>,</p>
+<p><span id="eq-onecomp"><span class="math display">\[
+\frac{dC}{dt} = q\,(C_\text{bath} - C) - k\,C .
+\tag{1}\]</span></span></p>
+<p>The model says that drug enters at a rate proportional to the gap between bath and spheroid, set by <span class="math inline">\(q\)</span>, and that cells take it up at rate <span class="math inline">\(k\)</span>. Above both of these assumptions, it assumes every cell sees the same concentration. Spheroids have gradients instead: the outer cells see more drug than the core.</p>
+</section>
+<section id="a-chain-of-shells" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="a-chain-of-shells"><span class="header-section-number">2.2</span> A chain of shells</h3>
+<p>To give the core its own concentration, I sliced the ball like an onion into <span class="math inline">\(N\)</span> thin concentric shells of thickness <span class="math inline">\(h = R/N\)</span>, numbered from the center outward. Each shell became a compartment (<a href="#fig-pipeline" class="quarto-xref">Figure&nbsp;1</a>), and drug moves only between neighboring shells. Fick’s law of diffusion fills in each flow: it is proportional to the diffusion coefficient <span class="math inline">\(D\)</span>, the area two shells share and their concentration difference, and inversely proportional to the distance between them. For shell <span class="math inline">\(i\)</span>, with volume <span class="math inline">\(V_i\)</span> and inner and outer surface areas <span class="math inline">\(A_{i-\frac12}\)</span> and <span class="math inline">\(A_{i+\frac12}\)</span>,</p>
+<p><span id="eq-shells"><span class="math display">\[
+\frac{dC_i}{dt} = \frac{D}{h\,V_i}\Big[A_{i+\frac12}\,(C_{i+1}-C_i) - A_{i-\frac12}\,(C_i - C_{i-1})\Big] - k\,C_i .
+\tag{2}\]</span></span></p>
+<p>The outermost shell exchanges with the bath, and the innermost has no inner neighbor (<a href="#nte-shells" class="quarto-xref">Deep dive&nbsp;1</a>). Stacking the <span class="math inline">\(C_i\)</span> into a vector <span class="math inline">\(\mathbf{C}\)</span> gives</p>
+<p><span id="eq-matrix"><span class="math display">\[
+\frac{d\mathbf{C}}{dt} = A\,\mathbf{C} + \mathbf{b},
+\tag{3}\]</span></span></p>
+<p>where <span class="math inline">\(A\)</span> is an <span class="math inline">\(N\times N\)</span> matrix with entries only on its diagonal and the two diagonals beside it, and <span class="math inline">\(\mathbf{b}\)</span> carries the bath input. This is a chain of compartments of the kind physiologically based pharmacokinetic (PBPK) models use, with one compartment per shell instead of one per organ. In numerical terms, it is a finite-volume discretization of the PDE <span class="citation" data-cites="grohMathematicalComputationalModels2014">(<a href="#ref-grohMathematicalComputationalModels2014" role="doc-biblioref">Groh et al. 2014</a>)</span>.</p>
+</section>
+<section id="infinitely-many-shells" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="infinitely-many-shells"><span class="header-section-number">2.3</span> Infinitely many shells</h3>
+<p>To tie the chain back to the PDE, I took the limit of thin shells. As <span class="math inline">\(h \to 0\)</span>, the vector <span class="math inline">\(\mathbf{C}\)</span> becomes a smooth function <span class="math inline">\(C(r,t)\)</span>, and <a href="#eq-shells" class="quarto-xref">Equation&nbsp;2</a> becomes the radial diffusion equation</p>
+<p><span id="eq-pde"><span class="math display">\[
+\frac{\partial C}{\partial t} = \frac{D}{r^2}\frac{\partial}{\partial r}\!\left(r^2\frac{\partial C}{\partial r}\right) - k\,C, \qquad C(R,t) = C_\text{bath}.
+\tag{4}\]</span></span></p>
+<p>Each term keeps its compartment meaning. The left side is how fast the concentration changes at radius <span class="math inline">\(r\)</span>. The first term on the right is the net flow from neighboring shells, and the <span class="math inline">\(r^2\)</span> factors are the shell surface areas. The last term is uptake by cells. The condition at <span class="math inline">\(r = R\)</span> is the outermost shell touching the bath, and the innermost shell having no inner neighbor becomes nothing flowing across <span class="math inline">\(r = 0\)</span>. The PDE is the compartment chain with infinitely many compartments.</p>
+<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig1_sketch.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.
+</figcaption>
+</figure>
+</div>
+<div id="nte-shells" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: The shell geometry and the edge of the ball
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Shell <span class="math inline">\(i\)</span> runs from <span class="math inline">\(r_{i-\frac12}\)</span> to <span class="math inline">\(r_{i+\frac12}\)</span>, with volume and shared areas</p>
+<p><span class="math display">\[
+V_i = \tfrac43\pi\left(r_{i+\frac12}^3 - r_{i-\frac12}^3\right), \qquad A_{i\pm\frac12} = 4\pi r_{i\pm\frac12}^2 .
+\]</span></p>
+<p>For thin shells <span class="math inline">\(V_i \approx 4\pi r_i^2 h\)</span>, and <a href="#eq-shells" class="quarto-xref">Equation&nbsp;2</a> simplifies to</p>
+<p><span class="math display">\[
+\frac{dC_i}{dt} = \frac{D}{h^2 r_i^2}\Big[r_{i+\frac12}^2\,(C_{i+1}-C_i) - r_{i-\frac12}^2\,(C_i - C_{i-1})\Big] - k\,C_i ,
+\]</span></p>
+<p>which is a centered difference of <span class="math inline">\(r^{-2}\partial_r(r^2\partial_r C)\)</span>, the term in <a href="#eq-pde" class="quarto-xref">Equation&nbsp;4</a>. The innermost shell has <span class="math inline">\(r_{-\frac12} = 0\)</span>, so its inner area is zero and nothing crosses the center. The outermost shell exchanges with the bath across half a shell, a distance <span class="math inline">\(h/2\)</span>, so its bath term is <span class="math inline">\(D A_{N+\frac12}(C_\text{bath} - C_N)/(\tfrac{h}{2}V_N)\)</span>; that term is the only nonzero entry of <span class="math inline">\(\mathbf{b}\)</span>. The code uses the exact shell volumes, which keeps the chain mass-conserving for any <span class="math inline">\(N\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-modes" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-modes"><span class="header-section-number">3</span> Modes</h2>
+<p>The shell chain, <a href="#eq-matrix" class="quarto-xref">Equation&nbsp;3</a>, already shows what the PDE will do. Its steady state solves <span class="math inline">\(A\,\mathbf{C}_\text{ss} = -\mathbf{b}\)</span>, and if <span class="math inline">\(A\)</span> has eigenvectors <span class="math inline">\(\mathbf{v}_1, \mathbf{v}_2, \dots\)</span> with eigenvalues <span class="math inline">\(\lambda_1, \lambda_2, \dots\)</span>, the solution is</p>
+<p><span id="eq-modes"><span class="math display">\[
+\mathbf{C}(t) = \mathbf{C}_\text{ss} + a_1 e^{\lambda_1 t}\,\mathbf{v}_1 + a_2 e^{\lambda_2 t}\,\mathbf{v}_2 + \cdots,
+\tag{5}\]</span></span></p>
+<p>where the coefficients <span class="math inline">\(a_n\)</span> come from the starting state. Each eigenvector is a shape across the radius – a <strong>mode</strong> – and each eigenvalue is negative and sets how fast its shape fades. Ordered from slowest to fastest, the first mode is a smooth lump that fades slowly, and higher modes wiggle more and fade faster. After a short time only the first few remain, so keeping the first <span class="math inline">\(M\)</span> modes turns the PDE into <span class="math inline">\(M\)</span> exponentials. This is the eigenbasis reduction in its simplest form, with each eigenvalue setting the time scale of its mode <span class="citation" data-cites="snowdenMethodsModelReduction2017">(<a href="#ref-snowdenMethodsModelReduction2017" role="doc-biblioref">Snowden et al. 2017</a>)</span>.</p>
+<p>As the shells get thinner, the eigenvectors of <span class="math inline">\(A\)</span> settle into fixed shapes (<a href="#fig-modes" class="quarto-xref">Figure&nbsp;2</a> A). For a ball in a bath,</p>
+<p><span id="eq-sphere-modes"><span class="math display">\[
+\phi_n(r) = \frac{\sin(n\pi r/R)}{r}, \qquad \lambda_n = -D\left(\frac{n\pi}{R}\right)^2 - k, \qquad n = 1, 2, 3, \dots
+\tag{6}\]</span></span></p>
+<p>The decay rate grows like <span class="math inline">\(n^2\)</span>, so high modes vanish quickly. The derivation of <a href="#eq-sphere-modes" class="quarto-xref">Equation&nbsp;6</a> is in <a href="#nte-modes" class="quarto-xref">Deep dive&nbsp;2</a>, and the coefficients are in <a href="#nte-coeffs" class="quarto-xref">Deep dive&nbsp;3</a>.</p>
+<p>Naturally, the trade-off is at early times. At <span class="math inline">\(t = 0.02\)</span> in units of <span class="math inline">\(R^2/D\)</span>, one mode predicted a negative concentration at the center, three modes were close, and ten matched the full solution (<a href="#fig-modes" class="quarto-xref">Figure&nbsp;2</a> B). The number of modes to keep therefore depends on how early the reduced model has to be right.</p>
+<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig2_modes.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at <span class="math inline">\(t = 0.02\)</span> (units of <span class="math inline">\(R^2/D\)</span>, Thiele modulus <span class="math inline">\(\phi = 2\)</span>) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.
+</figcaption>
+</figure>
+</div>
+<div id="nte-modes" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Where the modes come from
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>On the shell chain.</strong> Write <span class="math inline">\(A = V\Lambda V^{-1}\)</span>, with the eigenvectors of <span class="math inline">\(A\)</span> as the columns of <span class="math inline">\(V\)</span> and the eigenvalues on the diagonal of <span class="math inline">\(\Lambda\)</span>. With <span class="math inline">\(\mathbf{u} = \mathbf{C} - \mathbf{C}_\text{ss}\)</span>, <a href="#eq-matrix" class="quarto-xref">Equation&nbsp;3</a> becomes <span class="math inline">\(d\mathbf{u}/dt = A\mathbf{u}\)</span>, so</p>
+<p><span class="math display">\[
+\mathbf{C}(t) = \mathbf{C}_\text{ss} + V e^{\Lambda t} V^{-1}\big(\mathbf{C}(0) - \mathbf{C}_\text{ss}\big),
+\]</span></p>
+<p>which is <a href="#eq-modes" class="quarto-xref">Equation&nbsp;5</a> with <span class="math inline">\(\mathbf{a} = V^{-1}(\mathbf{C}(0) - \mathbf{C}_\text{ss})\)</span>. <span class="math inline">\(A\)</span> is not symmetric, because shells of different volume exchange the same flow. It is symmetric after rescaling each shell by the square root of its volume, so its eigenvalues are real and negative and its eigenvectors are orthogonal once weighted by shell volume.</p>
+<p><strong>In the continuum.</strong> Look for solutions of the uptake-diffusion operator of the form <span class="math inline">\(\phi(r)e^{\lambda t}\)</span>, deviations from steady state that keep their shape:</p>
+<p><span class="math display">\[
+\frac{D}{r^2}\frac{d}{dr}\!\left(r^2\frac{d\phi}{dr}\right) - k\phi = \lambda\phi .
+\]</span></p>
+<p>The substitution <span class="math inline">\(w = r\phi\)</span> turns the spherical term into a plain second derivative, <span class="math inline">\(r^{-2}(r^2\phi')' = w''/r\)</span>, so</p>
+<p><span class="math display">\[
+w'' + \mu^2 w = 0, \qquad \mu^2 = -\frac{\lambda + k}{D}.
+\]</span></p>
+<p>Its solutions are <span class="math inline">\(\sin\mu r\)</span> and <span class="math inline">\(\cos\mu r\)</span>. Concentration must stay finite at the center, so <span class="math inline">\(w(0) = 0\)</span> and only <span class="math inline">\(\sin\mu r\)</span> survives. The deviation from steady state is zero at the surface, so <span class="math inline">\(\sin\mu R = 0\)</span> and <span class="math inline">\(\mu = n\pi/R\)</span>, which gives <a href="#eq-sphere-modes" class="quarto-xref">Equation&nbsp;6</a>.</p>
+<p><strong>Orthogonality.</strong> Two different modes satisfy <span class="math inline">\(\int_0^R \phi_m\phi_n\,r^2\,dr = \int_0^R \sin(m\pi r/R)\sin(n\pi r/R)\,dr = 0\)</span>. The weight <span class="math inline">\(r^2\)</span> is the continuum version of the shell volumes, and it is why the coefficients in <a href="#nte-coeffs" class="quarto-xref">Deep dive&nbsp;3</a> are projections with <span class="math inline">\(r^2\)</span> in them.</p>
+<p><strong>Beyond the sphere.</strong> Other shapes and leaky boundaries change <span class="math inline">\(\phi_n\)</span> and <span class="math inline">\(\lambda_n\)</span>, but the construction is the same: they are eigenvectors and eigenvalues of the compartment matrix, computed instead of derived by hand. The good-enough rule (<a href="#sec-rule" class="quarto-xref">Section&nbsp;4</a>) then uses the computed <span class="math inline">\(\lambda_{M+1}\)</span>.</p>
+</div>
+</div>
+</div>
+<div id="nte-coeffs" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;3: The mode coefficients, and the center at <span class="math inline">\(t = 0\)</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For a ball that starts empty, the deviation from steady state at <span class="math inline">\(t = 0\)</span> is <span class="math inline">\(-C_\text{ss}(r)\)</span>. Projecting it onto <span class="math inline">\(\phi_n\)</span> with the weight <span class="math inline">\(r^2\)</span> gives, with <span class="math inline">\(R = 1\)</span>, <span class="math inline">\(C_\text{bath} = 1\)</span> and <span class="math inline">\(\phi = \sqrt{k/D}\)</span>,</p>
+<p><span class="math display">\[
+a_n = \frac{2(-1)^n\,n\pi}{\phi^2 + n^2\pi^2}.
+\]</span></p>
+<p>At the center <span class="math inline">\(\phi_n(0) = n\pi\)</span>, so the <span class="math inline">\(n\)</span>th term at <span class="math inline">\(r = 0\)</span> and <span class="math inline">\(t = 0\)</span> is about <span class="math inline">\(2(-1)^n\)</span> for large <span class="math inline">\(n\)</span>. The terms do not shrink: the series at the center converges only once <span class="math inline">\(t &gt; 0\)</span> makes <span class="math inline">\(e^{\lambda_n t}\)</span> small. This is the early-time problem in its sharpest form, and the reason the good-enough rule has no finite answer as <span class="math inline">\(t \to 0\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-rule" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-rule"><span class="header-section-number">4</span> The good-enough rule</h2>
+<p>Keeping only the first <span class="math inline">\(M\)</span> modes throws away every term after them. The error is a sum of fading shapes, and one of them dominates: the slowest mode left out, mode <span class="math inline">\(M+1\)</span>, outlasts the rest. After a short time the error is roughly that one term,</p>
+<p><span id="eq-error"><span class="math display">\[
+\text{error}(t) \approx H\,e^{\lambda_{M+1} t},
+\tag{7}\]</span></span></p>
+<p>where <span class="math inline">\(H\)</span> is how much of mode <span class="math inline">\(M+1\)</span> the starting state holds; for a ball that starts empty, <span class="math inline">\(H\)</span> is close to 1. On a log scale this is a straight line with slope <span class="math inline">\(\lambda_{M+1}\)</span>, so the error falls at the rate of the first mode left out.</p>
+<p><strong>The good-enough rule.</strong> Pick an accuracy <span class="math inline">\(\varepsilon\)</span>. The reduced model is good enough once the error drops below it:</p>
+<p><span id="eq-rule"><span class="math display">\[
+t \gtrsim \frac{\ln(1/\varepsilon)}{|\lambda_{M+1}|}.
+\tag{8}\]</span></span></p>
+<p>Turned around: for a time <span class="math inline">\(t\)</span> of interest, keep enough modes that</p>
+<p><span id="eq-rule-M"><span class="math display">\[
+M + 1 \gtrsim \frac{R}{\pi}\sqrt{\frac{1}{D}\left(\frac{\ln(1/\varepsilon)}{t} - k\right)}.
+\tag{9}\]</span></span></p>
+<p>Each piece of <a href="#eq-rule-M" class="quarto-xref">Equation&nbsp;9</a> says something about the experiment:</p>
+<ul>
+<li><span class="math inline">\(\ln(1/\varepsilon)\)</span>: tighter accuracy needs more modes, but slowly. Going from 1% to 0.1% adds only <span class="math inline">\(\ln 10 \approx 2.3\)</span> to <span class="math inline">\(\ln(1/\varepsilon)\)</span>.</li>
+<li><span class="math inline">\(1/t\)</span>: earlier times need more modes, and as <span class="math inline">\(t \to 0\)</span> no finite number is enough (<a href="#nte-coeffs" class="quarto-xref">Deep dive&nbsp;3</a>).</li>
+<li><span class="math inline">\(R^2/D\)</span>: the time for drug to diffuse across the ball. In that unit the rule depends only on <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(M\)</span> and the Thiele modulus <span class="math inline">\(\phi = R\sqrt{k/D}\)</span>, a dimensionless group that also appears, in a form adapted to antibodies, in criteria for antibody penetration into tumors <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>, so every spheroid with the same <span class="math inline">\(\phi\)</span> follows the same rule. This is the part I like best: one number decides how hard the problem is, whatever the size of the spheroid or the drug.</li>
+<li><span class="math inline">\(k\)</span>: uptake speeds up every mode by the same amount. It helps a little, but it never changes which modes fade first.</li>
+</ul>
+<p>The derivation, including when the one-term approximation in <a href="#eq-error" class="quarto-xref">Equation&nbsp;7</a> holds and when it does not, is in <a href="#nte-rule" class="quarto-xref">Deep dive&nbsp;4</a>.</p>
+<div id="nte-rule" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;4: Deriving the good-enough rule
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>The error is the tail of the series.</strong> Subtracting the <span class="math inline">\(M\)</span>-mode model from <a href="#eq-modes" class="quarto-xref">Equation&nbsp;5</a> leaves everything that was dropped:</p>
+<p><span class="math display">\[
+\text{error}(r,t) = \sum_{n &gt; M} a_n\,\phi_n(r)\,e^{\lambda_n t}.
+\]</span></p>
+<p><strong>The first dropped term dominates.</strong> Factor out the slowest dropped mode:</p>
+<p><span class="math display">\[
+\text{error}(r,t) = e^{\lambda_{M+1} t}\Big[a_{M+1}\phi_{M+1}(r) + \sum_{n &gt; M+1} a_n\phi_n(r)\,e^{(\lambda_n - \lambda_{M+1})t}\Big].
+\]</span></p>
+<p>Every exponent in the bracket is negative, because <span class="math inline">\(\lambda_n - \lambda_{M+1} = -D\pi^2\big(n^2 - (M+1)^2\big)/R^2\)</span>. Uptake <span class="math inline">\(k\)</span> cancels in this difference, which is why <span class="math inline">\(k\)</span> shifts every mode equally and never changes which one dominates. The next term in the bracket is smaller than the first by about <span class="math inline">\(e^{-(2M+3)\pi^2 \tau}\)</span>, with <span class="math inline">\(\tau = tD/R^2\)</span>. At the cutoff time for one mode and <span class="math inline">\(\varepsilon = 10^{-3}\)</span> (<span class="math inline">\(\tau \approx 0.16\)</span>) that factor is about <span class="math inline">\(4\times10^{-4}\)</span>, so the bracket is close to its first term, and</p>
+<p><span class="math display">\[
+|\text{error}| \approx H\,e^{\lambda_{M+1} t}, \qquad H = \max_r |a_{M+1}\phi_{M+1}(r)|,
+\]</span></p>
+<p>which is <a href="#eq-error" class="quarto-xref">Equation&nbsp;7</a>.</p>
+<p><strong>Set the error to the accuracy and solve.</strong> <span class="math inline">\(H e^{\lambda_{M+1} t} \le \varepsilon\)</span> gives</p>
+<p><span class="math display">\[
+t \ge \frac{\ln(H/\varepsilon)}{|\lambda_{M+1}|} = \frac{\ln(1/\varepsilon)}{|\lambda_{M+1}|} + \frac{\ln H}{|\lambda_{M+1}|}.
+\]</span></p>
+<p>For a ball that starts empty, <span class="math inline">\(H\)</span> is of order 1, so the second term is a small shift; dropping it gives <a href="#eq-rule" class="quarto-xref">Equation&nbsp;8</a>. The “<span class="math inline">\(\gtrsim\)</span>” in <a href="#eq-rule" class="quarto-xref">Equation&nbsp;8</a> carries that shift.</p>
+<p><strong>Turn it around.</strong> Substitute <span class="math inline">\(\lambda_{M+1} = -\big(D(M+1)^2\pi^2/R^2 + k\big)\)</span> into <span class="math inline">\(|\lambda_{M+1}|\,t \ge \ln(1/\varepsilon)\)</span> and solve for <span class="math inline">\(M+1\)</span> to get <a href="#eq-rule-M" class="quarto-xref">Equation&nbsp;9</a>. In units of <span class="math inline">\(R^2/D\)</span>, with the Thiele modulus <span class="math inline">\(\phi^2 = kR^2/D\)</span>, the same inequality reads</p>
+<p><span class="math display">\[
+(M+1)^2\pi^2 + \phi^2 \ge \frac{\ln(1/\varepsilon)}{\tau},
+\]</span></p>
+<p>so every spheroid with the same <span class="math inline">\(\phi\)</span> follows the same rule.</p>
+<p><strong>When the rule breaks.</strong> The derivation needs a gap: the modes after <span class="math inline">\(M+1\)</span> must decay faster than mode <span class="math inline">\(M+1\)</span> by a margin, so that their terms in the bracket shrink. Without a gap, many terms in the bracket stay close to 1 and no single term dominates. Slow binding does this for doxorubicin, where the slow branches of all spatial modes decay at nearly the same rate (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>). The rule also says nothing at <span class="math inline">\(t = 0\)</span>, where the tail does not shrink at all (<a href="#nte-coeffs" class="quarto-xref">Deep dive&nbsp;3</a>). After every switch of the bath, the clock restarts (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</p>
+</div>
+</div>
+</div>
+<p>To see what the rule says in practice, take model units (<span class="math inline">\(R = D = 1\)</span>, <span class="math inline">\(k = 4\)</span>) and <span class="math inline">\(\varepsilon = 10^{-3}\)</span>. <a href="#eq-rule" class="quarto-xref">Equation&nbsp;8</a> gives the times in <a href="#tbl-rule" class="quarto-xref">Table&nbsp;1</a>, and each simulated error curve crossed <span class="math inline">\(10^{-3}\)</span> where the rule predicts (<a href="#fig-rule" class="quarto-xref">Figure&nbsp;3</a>).</p>
+<div id="tbl-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The good-enough rule at <span class="math inline">\(\varepsilon = 10^{-3}\)</span>, model units.
+</figcaption>
+<div aria-describedby="tbl-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modes kept <span class="math inline">\(M\)</span></th>
+<th>First mode left out, <span class="math inline">\(\lambda_{M+1}\)</span></th>
+<th>Good enough after <span class="math inline">\(t \approx\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><span class="math inline">\(-43.5\)</span></td>
+<td>0.16</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><span class="math inline">\(-161.9\)</span></td>
+<td>0.043</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td><span class="math inline">\(-1198\)</span></td>
+<td>0.006</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig3_good_enough.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time <a href="#eq-rule" class="quarto-xref">Equation&nbsp;8</a> predicts for an accuracy of <span class="math inline">\(10^{-3}\)</span>.
+</figcaption>
+</figure>
+</div>
+<p>However, the rule is silent before the cutoff, and there a few modes can be wrong in kind as well as in size. A few smooth shapes cannot draw a sharp drug front, so at <span class="math inline">\(t = 0.02\)</span> one mode put a negative concentration at the center (<a href="#fig-modes" class="quarto-xref">Figure&nbsp;2</a> B). Below the cutoff, a reduced model needs a check that it stays physical before it can be trusted.</p>
+</section>
+<section id="sec-setting" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-setting"><span class="header-section-number">5</span> Test setting</h2>
+<p>I tested the rule on four molecules whose time scales in a 200 µm spheroid run from seconds to days: oxygen, doxorubicin, an IgG antibody and paclitaxel. Each enters the same model, <a href="#eq-pde" class="quarto-xref">Equation&nbsp;4</a>, with its own diffusion coefficient and uptake or binding (<a href="#tbl-params" class="quarto-xref">Table&nbsp;2</a>). Each has a biology note, and where the model needed more than <a href="#eq-pde" class="quarto-xref">Equation&nbsp;4</a>, a deep dive: constant use for oxygen, and binding for doxorubicin and IgG.</p>
+<div id="tbl-params" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Parameters and their sources.
+</figcaption>
+<div aria-describedby="tbl-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Molecule</th>
+<th>Diffusion</th>
+<th>Uptake or binding</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oxygen</td>
+<td><span class="math inline">\(D = 2\times10^{-9}\)</span> m²/s</td>
+<td>constant use, set by a diffusion limit of 233 µm</td>
+<td><span class="citation" data-cites="grimesMethodEstimatingOxygen2014">Grimes et al. (<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">2014</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Doxorubicin</td>
+<td><span class="math inline">\(D = 5.0\times10^{-11}\)</span> m²/s</td>
+<td>reversible binding: <span class="math inline">\(k_2 = 0.90\times10^{-6}\)</span> µM<span class="math inline">\(^{-1}\)</span>s<span class="math inline">\(^{-1}\)</span>, <span class="math inline">\(k_{-2} = 1.4\times10^{-4}\)</span> s<span class="math inline">\(^{-1}\)</span>, sites <span class="math inline">\(C_0 = 2.6\times10^{3}\)</span> µM</td>
+<td><span class="citation" data-cites="grohMathematicalComputationalModels2014">Groh et al. (<a href="#ref-grohMathematicalComputationalModels2014" role="doc-biblioref">2014</a>)</span></td>
+</tr>
+<tr class="odd">
+<td>IgG (trastuzumab)</td>
+<td><span class="math inline">\(D = 14\)</span> µm²/s</td>
+<td><span class="math inline">\(K_d = 5\)</span> nM, antigen 0.13 µM, void fraction 0.1, internalization <span class="math inline">\(3.3\times10^{-5}\)</span> s<span class="math inline">\(^{-1}\)</span></td>
+<td><span class="citation" data-cites="thurberTheoreticCriteriaAntibody2007">Thurber et al. (<a href="#ref-thurberTheoreticCriteriaAntibody2007" role="doc-biblioref">2007</a>)</span></td>
+</tr>
+<tr class="even">
+<td>Paclitaxel</td>
+<td><span class="math inline">\(D = 1.1\times10^{-9}\)</span> cm²/s (effective)</td>
+<td>not included</td>
+<td><span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">Venkatasubramanian et al. (<a href="#ref-venkatasubramanianIntegratingCellcycleProgression2008" role="doc-biblioref">2008</a>)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tip-oxygen" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;2: Oxygen
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Oxygen is not a drug; it sets the environment the drugs act in. Cells use it at a nearly constant rate, and a Michaelis–Menten form made little difference <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">Grimes et al. 2014</a>)</span>. In DLD-1 spheroids the center runs out of oxygen past a radius of about 233 µm <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">Grimes et al. 2014</a>)</span>. In tumors, hypoxia is associated with poor prognosis <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(<a href="#ref-grimesMethodEstimatingOxygen2014" role="doc-biblioref">Grimes et al. 2014</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-dox" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;3: Doxorubicin
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Doxorubicin is a small-molecule chemotherapy drug that binds to DNA. That binding slows its diffusion through tissue, much as binding to antigen slows an antibody <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>. The binding parameters in <a href="#tbl-params" class="quarto-xref">Table&nbsp;2</a> come from a binding assay in DLD-1 colorectal adenocarcinoma cells <span class="citation" data-cites="grohMathematicalComputationalModels2014">(<a href="#ref-grohMathematicalComputationalModels2014" role="doc-biblioref">Groh et al. 2014</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-igg" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;4: Antibodies
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Antibodies are large proteins. Trastuzumab is an approved breast cancer antibody that targets ErbB2, also called HER2 <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>. In tissue, IgG diffuses at about 10 µm²/s <span class="citation" data-cites="thurberAntibodyTumorPenetration2008">(<a href="#ref-thurberAntibodyTumorPenetration2008" role="doc-biblioref">Thurber et al. 2008a</a>)</span>. Cells bind antibody at their surface, internalize it and degrade it, and newly made antigen keeps that route of clearance open <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>. Combined with slow penetration, this clearance produces what is called the binding site barrier <span class="citation" data-cites="thurberTheoreticCriteriaAntibody2007">(<a href="#ref-thurberTheoreticCriteriaAntibody2007" role="doc-biblioref">Thurber et al. 2007</a>)</span>. The simple penetration formulas hold only in a high-affinity, saturating regime, where a sharp front moves inward <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-ptx" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;5: Paclitaxel
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Paclitaxel acts on microtubules and is toxic to cells in the G2 and M phases of the cell cycle <span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">(<a href="#ref-venkatasubramanianIntegratingCellcycleProgression2008" role="doc-biblioref">Venkatasubramanian et al. 2008</a>)</span>. Its measured effective diffusion coefficient lumps together diffusion between cells and transport across membranes <span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">(<a href="#ref-venkatasubramanianIntegratingCellcycleProgression2008" role="doc-biblioref">Venkatasubramanian et al. 2008</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="nte-oxygen" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;5: Oxygen: constant use and the diffusion limit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With constant use <span class="math inline">\(q\)</span>, the steady state solves <span class="math inline">\(0 = D r^{-2}(r^2 c')' - q\)</span> with <span class="math inline">\(c(R) = c_\text{bath}\)</span>:</p>
+<p><span class="math display">\[
+c(r) = c_\text{bath} - \frac{q}{6D}\left(R^2 - r^2\right).
+\]</span></p>
+<p>The center reaches zero when <span class="math inline">\(R = r_l = \sqrt{6Dc_\text{bath}/q}\)</span>, so <span class="math inline">\(c(0) = c_\text{bath}(1 - R^2/r_l^2)\)</span> and <span class="math inline">\(q\)</span> follows from the measured limit. The model is linear (with a constant source term) while the center stays above zero; past <span class="math inline">\(r_l\)</span>, use would have to stop where oxygen runs out, and the model becomes nonlinear.</p>
+</div>
+</div>
+</div>
+<div id="nte-dox" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;6: Doxorubicin: two species, and why the gap closes
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Free drug <span class="math inline">\(F\)</span> diffuses; bound drug <span class="math inline">\(B\)</span> stays put:</p>
+<p><span class="math display">\[
+\partial_t F = D\nabla^2 F - k_\text{on}F + k_\text{off}B, \qquad \partial_t B = k_\text{on}F - k_\text{off}B,
+\]</span></p>
+<p>with <span class="math inline">\(k_\text{on} = k_2C_0\)</span> and <span class="math inline">\(k_\text{off} = k_{-2}\)</span>. This is linear while free drug is well below <span class="math inline">\(K_d = k_{-2}/k_2 \approx 156\)</span> µM. Each spatial mode <span class="math inline">\(n\)</span>, with <span class="math inline">\(\mu_n = n\pi/R\)</span>, now carries a <span class="math inline">\(2\times2\)</span> matrix:</p>
+<p><span class="math display">\[
+M_n = \begin{pmatrix} -D\mu_n^2 - k_\text{on} &amp; k_\text{off} \\ k_\text{on} &amp; -k_\text{off}\end{pmatrix}.
+\]</span></p>
+<p>Its fast eigenvalue is near <span class="math inline">\(-(D\mu_n^2 + k_\text{on})\)</span>, free drug diffusing. Its slow eigenvalue is close to</p>
+<p><span class="math display">\[
+\lambda_n^\text{slow} \approx -k_\text{off}\,\frac{D\mu_n^2}{D\mu_n^2 + k_\text{on}},
+\]</span></p>
+<p>which tends to <span class="math inline">\(-k_\text{off}\)</span> as <span class="math inline">\(n\)</span> grows. For these parameters it is <span class="math inline">\(0.84\,k_\text{off}\)</span> for <span class="math inline">\(n = 1\)</span> and above <span class="math inline">\(0.95\,k_\text{off}\)</span> from <span class="math inline">\(n = 2\)</span> on. The slow branches of all spatial modes pile up near one rate, so there is no gap between slow and fast, and the good-enough rule cannot pick a small <span class="math inline">\(M\)</span> (<a href="#sec-core" class="quarto-xref">Section&nbsp;6.1</a>).</p>
+</div>
+</div>
+</div>
+<div id="nte-igg" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;7: IgG: the fast-binding shortcut
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If binding equilibrates quickly and antibody stays well below <span class="math inline">\(K_d\)</span>, bound and free antibody keep the ratio <span class="math inline">\(\beta = (Ag/\varepsilon)/K_d \approx 260\)</span>. The total <span class="math inline">\(T = (1+\beta)F\)</span> obeys <span class="math inline">\(\partial_t T = D\nabla^2F - k_e\beta F\)</span>, so</p>
+<p><span class="math display">\[
+\partial_t F = \frac{D}{1+\beta}\nabla^2F - \frac{k_e\beta}{1+\beta}F .
+\]</span></p>
+<p>Binding slows diffusion by <span class="math inline">\(1+\beta \approx 261\)</span>, and internalization becomes an uptake rate close to <span class="math inline">\(k_e\)</span>. The same shortcut is used for antibodies in tumors: binding slows diffusion because antibody has to fill binding sites as it goes, and equilibrium is usually reached faster than antibody diffuses <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008 thurberAntibodyTumorPenetration2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>, <a href="#ref-thurberAntibodyTumorPenetration2008" role="doc-biblioref">2008a</a>)</span>. For <span class="math inline">\(R = 200\)</span> µm this gives <span class="math inline">\(\phi = R\sqrt{k_\text{eff}/D_\text{eff}} \approx 5\)</span>. The shortcut needs binding to be fast compared with the hours-long transport. That is an assumption here: no binding rate for trastuzumab enters the model.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-results" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">6</span> Results</h2>
+<section id="sec-core" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="sec-core"><span class="header-section-number">6.1</span> Which molecules reach the core, and how fast</h3>
+<p>The four molecules reached the center of a 200 µm spheroid on time scales from seconds to more than a day (<a href="#fig-core-time" class="quarto-xref">Figure&nbsp;4</a>, <a href="#tbl-core" class="quarto-xref">Table&nbsp;3</a>).</p>
+<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig4_core_time.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-core" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Four molecules at <span class="math inline">\(R = 200\)</span> µm. “Slowest time” is <span class="math inline">\(1/|\lambda_1|\)</span>.
+</figcaption>
+<div aria-describedby="tbl-core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Molecule</th>
+<th>Center at steady state (fraction of bath)</th>
+<th>Slowest time</th>
+<th>Center 90% of the way</th>
+<th>Modes for 1% from 10 min / 1 h</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oxygen</td>
+<td>0.26</td>
+<td>2 s</td>
+<td>5 s</td>
+<td>1 / 1</td>
+</tr>
+<tr class="even">
+<td>Doxorubicin, free</td>
+<td>1.0</td>
+<td>2.4 h</td>
+<td>2.3 h</td>
+<td>4 / 3</td>
+</tr>
+<tr class="odd">
+<td>Doxorubicin, total</td>
+<td>1.0</td>
+<td>2.4 h</td>
+<td>5.9 h</td>
+<td>one per shell</td>
+</tr>
+<tr class="even">
+<td>IgG, low dose</td>
+<td>0.07</td>
+<td>6.0 h</td>
+<td>26 h</td>
+<td>30 / 12</td>
+</tr>
+<tr class="odd">
+<td>Paclitaxel</td>
+<td>1.0</td>
+<td>10 h</td>
+<td>31 h</td>
+<td>17 / 7</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Oxygen reached steady state within seconds, with the center at 26% of the medium. In a spheroid of radius 233 µm, the diffusion limit, the center would reach zero (<a href="#fig-core-radius" class="quarto-xref">Figure&nbsp;5</a>; <a href="#nte-oxygen" class="quarto-xref">Deep dive&nbsp;5</a>).</p>
+<p>Doxorubicin took longer than I first estimated. My first estimate treated its binding as fast, as I did for IgG, and gave a fill time near 24 min. The two-species model disagreed: free drug reached the center within minutes, but total drug took about 6 h. The bound pool fills at about the unbinding rate (<span class="math inline">\(1/k_{-2} \approx 2\)</span> h), and on that time scale binding is slow (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>).</p>
+<p>IgG reached only 7% of the surface level at the center, even at low concentrations: binding slowed its diffusion, and internalization removed it on the way in (<a href="#nte-igg" class="quarto-xref">Deep dive&nbsp;7</a>). Paclitaxel approached the medium concentration over about 30 h. The model has no uptake term for it, so its center level of 1.0 is an upper bound.</p>
+<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig5_core_radius.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.
+</figcaption>
+</figure>
+</div>
+<p>Doxorubicin was where the modes stopped compressing. Every spatial mode had a slow branch with a rate between <span class="math inline">\(0.84\,k_{-2}\)</span> and <span class="math inline">\(k_{-2}\)</span>, so the spectrum had no gap (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>), the condition a slow–fast reduction needs <span class="citation" data-cites="snowdenMethodsModelReduction2017">(<a href="#ref-snowdenMethodsModelReduction2017" role="doc-biblioref">Snowden et al. 2017</a>)</span>, and describing total drug at the center took one mode per shell. Free drug alone needed three to four modes. When binding is slower than diffusion, the bound pool fills at nearly the same rate everywhere, and there is no small set of modes to keep.</p>
+</section>
+<section id="sec-pulses" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="sec-pulses"><span class="header-section-number">6.2</span> Pulse length sets the peak; total exposure is fixed</h3>
+<p>The model is linear and starts empty, so a pulse of length <span class="math inline">\(T_p\)</span> is a step on at time 0 minus a step on at time <span class="math inline">\(T_p\)</span>, and the modes give any pulse in closed form. Integrating over time gives the total exposure at each depth directly:</p>
+<p><span id="eq-auc"><span class="math display">\[
+\int_0^\infty C(r,t)\,dt = T_p\,C_\text{ss}(r)
+\tag{10}\]</span></span></p>
+<p>(<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>). Exposure at the center relative to the surface is therefore fixed by the molecule, whatever the schedule; in the simulations this held to four digits for four molecules and four pulse lengths. The identity rests on the model being linear, so it no longer holds once binding saturates (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</p>
+<p>What the schedule does change is the peak (<a href="#fig-pulses" class="quarto-xref">Figure&nbsp;6</a>). For paclitaxel, the center peaked at 6%, 33% and 86% of its continuous-exposure level for pulses of 1, 6 and 24 h, and after a 1 h pulse the peak came about 9 h after washout. After a 1 h pulse of IgG, the center peaked about 12 h after washout. Total doxorubicin at the center fell to half within about 2 h of washout as bound drug released, while free drug left within minutes.</p>
+<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig6_pulses.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which <a href="#eq-auc" class="quarto-xref">Equation&nbsp;10</a> fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.
+</figcaption>
+</figure>
+</div>
+<p>Each switch of the bath restarts the truncation error, so for a dosing schedule the good-enough rule applies to the time since the last switch (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</p>
+<div id="nte-auc" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;8: Pulses, the exposure identity, and washout
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Superposition.</strong> Let <span class="math inline">\(s(r,t)\)</span> be the response to a step: bath switched on at <span class="math inline">\(t = 0\)</span> with the ball empty. A pulse switches the bath off at <span class="math inline">\(T_p\)</span>, which is the same as adding a negative step at <span class="math inline">\(T_p\)</span>. Because the model is linear, <span class="math inline">\(C_\text{pulse}(r,t) = s(r,t) - s(r,t-T_p)\,H(t-T_p)\)</span>, with <span class="math inline">\(H\)</span> the step function, and <span class="math inline">\(s\)</span> is <a href="#eq-modes" class="quarto-xref">Equation&nbsp;5</a>.</p>
+<p><strong>Exposure.</strong> Integrate <a href="#eq-pde" class="quarto-xref">Equation&nbsp;4</a> from <span class="math inline">\(t = 0\)</span> to <span class="math inline">\(\infty\)</span>. The concentration starts and ends at zero, so the left side integrates to zero, and <span class="math inline">\(\text{AUC}(r) = \int_0^\infty C\,dt\)</span> satisfies</p>
+<p><span class="math display">\[
+0 = \frac{D}{r^2}\frac{d}{dr}\!\left(r^2\frac{d\,\text{AUC}}{dr}\right) - k\,\text{AUC}, \qquad \text{AUC}(R) = T_p\,C_\text{bath}.
+\]</span></p>
+<p>This is the steady-state problem with the bath value replaced by <span class="math inline">\(T_p C_\text{bath}\)</span>, so <span class="math inline">\(\text{AUC}(r) = T_p\,C_\text{ss}(r)\)</span>. The same argument holds for any bath schedule with finite total exposure, and for the two-species doxorubicin model. It fails as soon as the model is nonlinear.</p>
+<p><strong>The error resets at washout.</strong></p>
+<p><img src="figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%"></p>
+<p>With three modes, the error at the center had decayed to <span class="math inline">\(2\times10^{-4}\)</span> by the end of a 6 h paclitaxel pulse. At washout the negative step starts its own early-time error, which jumps back to order one and then decays at the same rate as before.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-fit" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="sec-fit"><span class="header-section-number">6.3</span> Too few modes bias a fit that still converges</h3>
+<p>With early data, too few modes biased the fitted parameters, and nothing in the fit itself flagged the problem. A reduced model is most useful if it can stand in for the full one when fitting parameters, so I fitted both to the same synthetic data from a known truth, <span class="math inline">\(D = 1\)</span> and <span class="math inline">\(k = 4\)</span> in model units. The data were concentrations at the center and at half the radius, at six times with 1% noise, sampled either early, from <span class="math inline">\(t = 0.005\)</span> to <span class="math inline">\(0.15\)</span>, or late, from <span class="math inline">\(t = 0.1\)</span> to <span class="math inline">\(0.8\)</span> (<a href="#nte-identifiability" class="quarto-xref">Deep dive&nbsp;9</a>).</p>
+<p>With late sampling, one mode recovered <span class="math inline">\(k\)</span> within 3% (4.11 against a true value of 4), and two or more modes matched the 50-shell grid (<a href="#fig-twin" class="quarto-xref">Figure&nbsp;7</a>). With early sampling, the fitted <span class="math inline">\(k\)</span> was 106 with one mode, 47 with two and 20 with three. The fit made up for the missing fast modes by inflating <span class="math inline">\(k\)</span> and <span class="math inline">\(D\)</span>, and it still converged. Ten modes gave an unbiased fit, at about 0.03 ms per evaluation against 30 ms for the grid.</p>
+<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig7_twin_bias.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <span class="math inline">\(k\)</span> over true <span class="math inline">\(k\)</span> for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.
+</figcaption>
+</figure>
+</div>
+<p>The number of modes needed for an unbiased fit followed the good-enough rule within about one mode, across nine choices of the earliest sample time and two noise levels (<a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a>). In doxorubicin’s units (<span class="math inline">\(R^2/D \approx 800\)</span> s for free drug at <span class="math inline">\(R = 200\)</span> µm), a first sample at about 8 s would need five to six modes. The rule needs only the first sample time and rough values of <span class="math inline">\(D\)</span> and <span class="math inline">\(k\)</span>, so it can be checked before any data are collected.</p>
+<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig8_modes_needed.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, <a href="#eq-rule-M" class="quarto-xref">Equation&nbsp;9</a>.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-units" class="level3" data-number="6.4">
+<h3 data-number="6.4" class="anchored" data-anchor-id="sec-units"><span class="header-section-number">6.4</span> The units of the data decide what late samples identify</h3>
+<p>My first explanation of what late data can identify was that they pin down only the slowest decay rate, <span class="math inline">\(|\lambda_1| = D\pi^2/R^2 + k\)</span>, and so cannot separate <span class="math inline">\(D\)</span> from <span class="math inline">\(k\)</span>. However, with absolute concentrations the fits recovered both, even from the center alone! What decided it was the units of the data (<a href="#nte-identifiability" class="quarto-xref">Deep dive&nbsp;9</a>). In absolute units, the steady level at the center depends on <span class="math inline">\(k/D\)</span> and supplies the second combination. In arbitrary units, as from fluorescence imaging, an unknown scale factor absorbs that level, a known effect of data that carry no absolute concentrations <span class="citation" data-cites="raueStructuralPracticalIdentifiability2009">(<a href="#ref-raueStructuralPracticalIdentifiability2009" role="doc-biblioref">Raue et al. 2009</a>)</span>. The center alone then lost <span class="math inline">\(k/D\)</span>, with a 76% relative error, while the decay rate kept a relative error near 10%. A second depth brought <span class="math inline">\(k/D\)</span> back to 7%, because the ratio of two depths cancels the scale.</p>
+<div id="nte-identifiability" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;9: The twin experiment, and why units decide what can be identified
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Design.</strong> A twin experiment fits a model to data generated by a known truth, so the error of the fit can be measured directly. The truth was the 400-mode series, checked against a 400-shell grid (difference <span class="math inline">\(5\times10^{-6}\)</span>). Data: concentration at <span class="math inline">\(r = 0\)</span> and <span class="math inline">\(r = 0.5\)</span>, six times spaced geometrically, Gaussian noise with standard deviation 0.01. Fitted parameters: <span class="math inline">\(\log D\)</span> and <span class="math inline">\(\log k\)</span>, by nonlinear least squares, from the same starting point for every model. Twenty noisy data sets per design for the modal models, five for the grid. “Unbiased” in <a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a> means the mean error in <span class="math inline">\(\log k\)</span> was below half its spread across data sets.</p>
+<p><strong>Identifiability.</strong> Relative standard errors of the decay rate and of <span class="math inline">\(k/D\)</span> for four designs.</p>
+<p><img src="figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%"></p>
+<p>The time course at any depth is dominated by the slowest mode, so it pins down <span class="math inline">\(|\lambda_1| = D\pi^2/R^2 + k\)</span>. A second, independent combination is needed to separate <span class="math inline">\(D\)</span> from <span class="math inline">\(k\)</span>. With absolute concentrations, the steady-state level at the center, <span class="math inline">\(\phi/\sinh\phi\)</span>, depends on <span class="math inline">\(k/D\)</span> and supplies it. With data in arbitrary units, an unknown scale factor absorbs that level, and only the shape of the time course remains. A second depth restores the information through the ratio of the two depths’ steady levels, which the scale factor cancels. Standard errors here come from the Fisher information, <span class="math inline">\(F = S^\top S/\sigma^2\)</span>, with <span class="math inline">\(S\)</span> the sensitivities of the data to <span class="math inline">\(\log D\)</span>, <span class="math inline">\(\log k\)</span> and, for arbitrary units, the log scale factor.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">7</span> Discussion</h2>
+<p>A few modes can replace the diffusion PDE for a spheroid when two things hold: the problem has a gap between slow and fast time scales, and the data start late enough for the fast modes to have faded. Where both held, the modes were about 1000 times faster per evaluation, and their decay rates meant something on their own: the slowest rate is the time scale for a molecule to fill the spheroid. For the four molecules here, that time scale ran from 2 s for oxygen to 10 h for paclitaxel (<a href="#tbl-core" class="quarto-xref">Table&nbsp;3</a>).</p>
+<p>They failed in two ways, and both trace back to the assumptions behind the good-enough rule. Early samples need many modes, and a fit with too few still converges, but to biased parameters; the rule gives the number to use before fitting (<a href="#sec-rule" class="quarto-xref">Section&nbsp;4</a>, <a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a>). Slow binding removes the gap: for doxorubicin the bound pool fills at the unbinding rate everywhere at once, so every spatial mode carries a slow component (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>). A reduction that separates the local fill from the spatial correction might recover the compression; I have not tested that.</p>
+<p>Two limits of the parameter set apply to every result. The IgG results hold only far below <span class="math inline">\(K_d\)</span>; at therapeutic doses binding saturates, the model becomes nonlinear, and a front moves inward <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(<a href="#ref-thurberFactorsDeterminingAntibody2008" role="doc-biblioref">Thurber et al. 2008b</a>)</span>. Saturation is the natural next test, for example by learning the linear part at low dose and then recovering the nonlinear rate at high dose. Paclitaxel’s center level is an upper bound until an uptake rate is added.</p>
+<p>Each failure in this post could be read off in advance from a time scale, a rate or the units of the data. Gathered in one place, these are the checks I would now run before replacing a spheroid PDE with its modes:</p>
+<ol type="1">
+<li><strong>Linear regime.</strong> Concentrations stay well below <span class="math inline">\(K_d\)</span>. Past that, binding saturates, and neither the modes nor the exposure identity hold (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</li>
+<li><strong>Unbinding time.</strong> Compare <span class="math inline">\(1/k_\text{off}\)</span> with the diffusion time <span class="math inline">\(R^2/(\pi^2 D)\)</span>. If unbinding is much slower, total and bound drug will not compress, though free drug still may (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>).</li>
+<li><strong>First sample time.</strong> With <span class="math inline">\(\tau = tD/R^2\)</span> for the first sample, the modes kept satisfy <span class="math inline">\((M+1)^2\pi^2 + \phi^2 \ge \ln(1/\varepsilon)/\tau\)</span> (<a href="#sec-rule" class="quarto-xref">Section&nbsp;4</a>, <a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a>).</li>
+<li><strong>Time since the last switch.</strong> For a dosing schedule, the good-enough rule applies to the time since the bath last changed (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</li>
+<li><strong>Units of the data.</strong> In arbitrary units, as from fluorescence imaging, measure at two depths (<a href="#sec-units" class="quarto-xref">Section&nbsp;6.4</a>, <a href="#nte-identifiability" class="quarto-xref">Deep dive&nbsp;9</a>).</li>
+</ol>
+<p>I would use the modes where a model has to be run many times, as in fitting penetration data, scanning dosing schedules or choosing when to sample, and only where these checks pass. Where they fail, the shell chain of <a href="#eq-shells" class="quarto-xref">Equation&nbsp;2</a> is still there: an ordinary compartment model with one compartment per shell, which any ODE solver can run.</p>
+</section>
+<section id="sec-code" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">8</span> Code and data availability</h2>
+<p>All results come from simulations. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid"><code>posts/01-pde-modes-spheroid/</code></a>; <code>python run.py 01</code> from the repository root runs the analyses and then one script per figure, which reproduces every number in this post apart from run times, which depend on the machine. The environment is in <code>pyproject.toml</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-carrExponentialWeibullModels2022" class="csl-entry" role="listitem">
+Carr, Elliot J. 2022. <span>“Exponential and <span>Weibull</span> Models for Spherical and Spherical-Shell Diffusion-Controlled Release Systems with Semi-Absorbing Boundaries.”</span> <em>Physica A: Statistical Mechanics and Its Applications</em> 605 (November): 127985. <a href="https://doi.org/10.1016/j.physa.2022.127985">https://doi.org/10.1016/j.physa.2022.127985</a>.
+</div>
+<div id="ref-grimesMethodEstimatingOxygen2014" class="csl-entry" role="listitem">
+Grimes, David Robert, Catherine Kelly, Katarzyna Bloch, and Mike Partridge. 2014. <span>“A Method for Estimating the Oxygen Consumption Rate in Multicellular Tumour Spheroids.”</span> <em>Journal of The Royal Society Interface</em> 11 (92): 20131124. <a href="https://doi.org/10.1098/rsif.2013.1124">https://doi.org/10.1098/rsif.2013.1124</a>.
+</div>
+<div id="ref-grohMathematicalComputationalModels2014" class="csl-entry" role="listitem">
+Groh, C. M., M. E. Hubbard, P. F. Jones, et al. 2014. <span>“Mathematical and Computational Models of Drug Transport in Tumours.”</span> <em>Journal of The Royal Society Interface</em> 11 (94): 20131173. <a href="https://doi.org/10.1098/rsif.2013.1173">https://doi.org/10.1098/rsif.2013.1173</a>.
+</div>
+<div id="ref-raueStructuralPracticalIdentifiability2009" class="csl-entry" role="listitem">
+Raue, A., C. Kreutz, T. Maiwald, et al. 2009. <span>“Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood.”</span> <em>Bioinformatics</em> 25 (15): 1923–29. <a href="https://doi.org/10.1093/bioinformatics/btp358">https://doi.org/10.1093/bioinformatics/btp358</a>.
+</div>
+<div id="ref-royKineticsNanomedicineTumor2021" class="csl-entry" role="listitem">
+Roy, Sayoni Maitra, Vrinda Garg, Sourav Barman, Chitrita Ghosh, Amit Ranjan Maity, and Surya K. Ghosh. 2021. <span>“Kinetics of <span>Nanomedicine</span> in <span>Tumor Spheroid</span> as an <span>In Vitro Model System</span> for <span>Efficient Tumor-Targeted Drug Delivery With Insights From Mathematical Models</span>.”</span> <em>Frontiers in Bioengineering and Biotechnology</em> 9 (December): 785937. <a href="https://doi.org/10.3389/fbioe.2021.785937">https://doi.org/10.3389/fbioe.2021.785937</a>.
+</div>
+<div id="ref-snowdenMethodsModelReduction2017" class="csl-entry" role="listitem">
+Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2017. <span>“Methods of <span>Model Reduction</span> for <span>Large-Scale Biological Systems</span>: <span>A Survey</span> of <span>Current Methods</span> and <span>Trends</span>.”</span> <em>Bulletin of Mathematical Biology</em> 79 (7): 1449–86. <a href="https://doi.org/10.1007/s11538-017-0277-2">https://doi.org/10.1007/s11538-017-0277-2</a>.
+</div>
+<div id="ref-thurberTheoreticCriteriaAntibody2007" class="csl-entry" role="listitem">
+Thurber, G. M., S. C. Zajic, and K. D. Wittrup. 2007. <span>“Theoretic <span>Criteria</span> for <span>Antibody Penetration</span> into <span>Solid Tumors</span> and <span>Micrometastases</span>.”</span> <em>Journal of Nuclear Medicine</em> 48 (6): 995–99. <a href="https://doi.org/10.2967/jnumed.106.037069">https://doi.org/10.2967/jnumed.106.037069</a>.
+</div>
+<div id="ref-thurberAntibodyTumorPenetration2008" class="csl-entry" role="listitem">
+Thurber, Greg M., Michael M. Schmidt, and K. Dane Wittrup. 2008a. <span>“Antibody Tumor Penetration: Transport Opposed by Systemic and Antigen-Mediated Clearance.”</span> <em>Advanced Drug Delivery Reviews</em> 60 (12): 1421–34. <a href="https://doi.org/10.1016/j.addr.2008.04.012">https://doi.org/10.1016/j.addr.2008.04.012</a>.
+</div>
+<div id="ref-thurberFactorsDeterminingAntibody2008" class="csl-entry" role="listitem">
+Thurber, Greg M., Michael M. Schmidt, and K. Dane Wittrup. 2008b. <span>“Factors Determining Antibody Distribution in Tumors.”</span> <em>Trends in Pharmacological Sciences</em> 29 (2): 57–61. <a href="https://doi.org/10.1016/j.tips.2007.11.004">https://doi.org/10.1016/j.tips.2007.11.004</a>.
+</div>
+<div id="ref-venkatasubramanianIntegratingCellcycleProgression2008" class="csl-entry" role="listitem">
+Venkatasubramanian, Raja, Michael A. Henson, and Neil S. Forbes. 2008. <span>“Integrating Cell-Cycle Progression, Drug Penetration and Energy Metabolism to Identify Improved Cancer Therapeutic Strategies.”</span> <em>Journal of Theoretical Biology</em> 253 (1): 98–117. <a href="https://doi.org/10.1016/j.jtbi.2008.02.016">https://doi.org/10.1016/j.jtbi.2008.02.016</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/chloelzebub\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Views are my own.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

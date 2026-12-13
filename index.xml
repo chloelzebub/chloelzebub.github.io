@@ -1,0 +1,698 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>Chloe George</title>
+<link>https://chloelzebub.github.io/</link>
+<atom:link href="https://chloelzebub.github.io/index.xml" rel="self" type="application/rss+xml"/>
+<description>Modeling methods applied to biological problems.</description>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Sun, 13 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>Replacing a diffusion PDE with a few modes</title>
+  <dc:creator>Chloe George</dc:creator>
+  <link>https://chloelzebub.github.io/posts/01-pde-modes-spheroid/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><strong>Summary.</strong> Drug penetration into a tumor spheroid is usually modeled with a diffusion PDE, which is slow to solve and awkward to fit. I asked when a few of its modes can stand in for it. Building the PDE up from a one-compartment model makes the modes eigenvectors of a compartment matrix, and the slowest mode left out gives a good-enough rule: how many modes a given time and accuracy need, which can be worked out before any data are collected. Where the rule held, the modes matched the full model at about a thousandth of the cost per evaluation and gave pulse responses and total exposure in closed form. They failed where the rule predicts: on data sampled too early, where a fit with too few modes still converged to biased parameters, and for doxorubicin, whose slow binding left no gap between fast and slow modes. With late data in arbitrary units, as from fluorescence imaging, telling diffusion apart from uptake took a second depth.</p>
+<!-- Update log goes here once the post is live. -->
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. This is the first post; post 02 moves from a dish to a mouse and asks how small the body model around a tumor can be.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>Spheroids are balls of cancer cells grown in a dish without blood vessels, so every molecule a cell receives has to come in from the medium through the surface (Biology note&nbsp;1). Whether a drug reaches the inner cells, and how long it takes, comes down to two rates: how fast the molecule moves through tissue, and how fast cells remove it or hold on to it.</p>
+<p>The usual description is a reaction–diffusion PDE. In pharmacology, where most models are compartmental ODEs, a PDE is unfamiliar, slow to solve and awkward to fit. So I asked when a PDE can be replaced by a few ODEs that behave nearly the same way: for drug spreading into a spheroid, how many modes does a reduced model need to match the full PDE, and where does the reduction fail?</p>
+<p>None of the pieces here are new. The solution of a diffusion PDE in a sphere, found by separation of variables and eigenfunction expansion, is a classical infinite series of exponentials, and because that series is awkward to fit, one-term models are a common shortcut <span class="citation" data-cites="carrExponentialWeibullModels2022">(Carr 2022)</span>. Moving a model into its eigenbasis and keeping the slow directions is the simplest of the time-scale reductions used for biological models, and it needs a gap between slow and fast eigenvalues <span class="citation" data-cites="snowdenMethodsModelReduction2017">(Snowden et al. 2017)</span>. Drug transport in tumours has been modeled both as a chain of compartments and with spectral methods <span class="citation" data-cites="grohMathematicalComputationalModels2014">(Groh et al. 2014)</span>. What I did here was put these pieces together on one problem a pharmacologist might meet: how many modes a spheroid needs, what happens to a fit with too few, and where the reduction stops working.</p>
+<p>Below I build the PDE from a compartment model (Section&nbsp;2), replace it with its modes (Section&nbsp;3), derive how long the modes need as the good-enough rule (Section&nbsp;4), and test the rule on four molecules (Section&nbsp;5, Section&nbsp;6). The answer is that a few modes are enough once the fast modes have faded, and the slowest mode left out sets how long that takes. Because the rule needs only the time of the first sample and rough values of the diffusion and uptake rates, it can be checked before an experiment is run.</p>
+<div id="tip-spheroid" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: Tumor spheroids
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A spheroid is a three-dimensional aggregate of cancer cells grown in culture, a bridge between flat monolayer cultures and tumors in animals <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(Grimes et al. 2014)</span>. Beyond the distance oxygen can diffuse, spheroids form low-oxygen regions <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(Grimes et al. 2014)</span>, and they reproduce the penetration, distribution and accumulation of drugs seen in solid tumors <span class="citation" data-cites="royKineticsNanomedicineTumor2021">(Roy et al. 2021)</span>. In tumors, poor perfusion sets up gradients of oxygen, nutrients, pH and cell proliferation, with necrosis where conditions become extreme. Cells that a drug does not reach are resistant for pharmacokinetic reasons, whatever their own sensitivity <span class="citation" data-cites="grohMathematicalComputationalModels2014">(Groh et al. 2014)</span>.</p>
+<p>In the model, the spheroid is a ball of radius <img src="https://latex.codecogs.com/png.latex?R">, the medium is a bath held at a fixed concentration, and there is no flow inside.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-model" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-model"><span class="header-section-number">2</span> From one compartment to a PDE</h2>
+<section id="one-compartment" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="one-compartment"><span class="header-section-number">2.1</span> One compartment</h3>
+<p>I started from the simplest model a pharmacologist would write: the spheroid as one well-mixed compartment with concentration <img src="https://latex.codecogs.com/png.latex?C(t)">, in a bath held at <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bbath%7D">,</p>
+<p><span id="eq-onecomp"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdC%7D%7Bdt%7D%20=%20q%5C,(C_%5Ctext%7Bbath%7D%20-%20C)%20-%20k%5C,C%20.%0A%5Ctag%7B1%7D"></span></p>
+<p>The model says that drug enters at a rate proportional to the gap between bath and spheroid, set by <img src="https://latex.codecogs.com/png.latex?q">, and that cells take it up at rate <img src="https://latex.codecogs.com/png.latex?k">. Above both of these assumptions, it assumes every cell sees the same concentration. Spheroids have gradients instead: the outer cells see more drug than the core.</p>
+</section>
+<section id="a-chain-of-shells" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="a-chain-of-shells"><span class="header-section-number">2.2</span> A chain of shells</h3>
+<p>To give the core its own concentration, I sliced the ball like an onion into <img src="https://latex.codecogs.com/png.latex?N"> thin concentric shells of thickness <img src="https://latex.codecogs.com/png.latex?h%20=%20R/N">, numbered from the center outward. Each shell became a compartment (Figure&nbsp;1), and drug moves only between neighboring shells. Fick’s law of diffusion fills in each flow: it is proportional to the diffusion coefficient <img src="https://latex.codecogs.com/png.latex?D">, the area two shells share and their concentration difference, and inversely proportional to the distance between them. For shell <img src="https://latex.codecogs.com/png.latex?i">, with volume <img src="https://latex.codecogs.com/png.latex?V_i"> and inner and outer surface areas <img src="https://latex.codecogs.com/png.latex?A_%7Bi-%5Cfrac12%7D"> and <img src="https://latex.codecogs.com/png.latex?A_%7Bi+%5Cfrac12%7D">,</p>
+<p><span id="eq-shells"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdC_i%7D%7Bdt%7D%20=%20%5Cfrac%7BD%7D%7Bh%5C,V_i%7D%5CBig%5BA_%7Bi+%5Cfrac12%7D%5C,(C_%7Bi+1%7D-C_i)%20-%20A_%7Bi-%5Cfrac12%7D%5C,(C_i%20-%20C_%7Bi-1%7D)%5CBig%5D%20-%20k%5C,C_i%20.%0A%5Ctag%7B2%7D"></span></p>
+<p>The outermost shell exchanges with the bath, and the innermost has no inner neighbor (Deep dive&nbsp;1). Stacking the <img src="https://latex.codecogs.com/png.latex?C_i"> into a vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BC%7D"> gives</p>
+<p><span id="eq-matrix"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7Bd%5Cmathbf%7BC%7D%7D%7Bdt%7D%20=%20A%5C,%5Cmathbf%7BC%7D%20+%20%5Cmathbf%7Bb%7D,%0A%5Ctag%7B3%7D"></span></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?A"> is an <img src="https://latex.codecogs.com/png.latex?N%5Ctimes%20N"> matrix with entries only on its diagonal and the two diagonals beside it, and <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bb%7D"> carries the bath input. This is a chain of compartments of the kind physiologically based pharmacokinetic (PBPK) models use, with one compartment per shell instead of one per organ. In numerical terms, it is a finite-volume discretization of the PDE <span class="citation" data-cites="grohMathematicalComputationalModels2014">(Groh et al. 2014)</span>.</p>
+</section>
+<section id="infinitely-many-shells" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="infinitely-many-shells"><span class="header-section-number">2.3</span> Infinitely many shells</h3>
+<p>To tie the chain back to the PDE, I took the limit of thin shells. As <img src="https://latex.codecogs.com/png.latex?h%20%5Cto%200">, the vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BC%7D"> becomes a smooth function <img src="https://latex.codecogs.com/png.latex?C(r,t)">, and Equation&nbsp;2 becomes the radial diffusion equation</p>
+<p><span id="eq-pde"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7B%5Cpartial%20C%7D%7B%5Cpartial%20t%7D%20=%20%5Cfrac%7BD%7D%7Br%5E2%7D%5Cfrac%7B%5Cpartial%7D%7B%5Cpartial%20r%7D%5C!%5Cleft(r%5E2%5Cfrac%7B%5Cpartial%20C%7D%7B%5Cpartial%20r%7D%5Cright)%20-%20k%5C,C,%20%5Cqquad%20C(R,t)%20=%20C_%5Ctext%7Bbath%7D.%0A%5Ctag%7B4%7D"></span></p>
+<p>Each term keeps its compartment meaning. The left side is how fast the concentration changes at radius <img src="https://latex.codecogs.com/png.latex?r">. The first term on the right is the net flow from neighboring shells, and the <img src="https://latex.codecogs.com/png.latex?r%5E2"> factors are the shell surface areas. The last term is uptake by cells. The condition at <img src="https://latex.codecogs.com/png.latex?r%20=%20R"> is the outermost shell touching the bath, and the innermost shell having no inner neighbor becomes nothing flowing across <img src="https://latex.codecogs.com/png.latex?r%20=%200">. The PDE is the compartment chain with infinitely many compartments.</p>
+<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig1_sketch.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.
+</figcaption>
+</figure>
+</div>
+<div id="nte-shells" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: The shell geometry and the edge of the ball
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Shell <img src="https://latex.codecogs.com/png.latex?i"> runs from <img src="https://latex.codecogs.com/png.latex?r_%7Bi-%5Cfrac12%7D"> to <img src="https://latex.codecogs.com/png.latex?r_%7Bi+%5Cfrac12%7D">, with volume and shared areas</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AV_i%20=%20%5Ctfrac43%5Cpi%5Cleft(r_%7Bi+%5Cfrac12%7D%5E3%20-%20r_%7Bi-%5Cfrac12%7D%5E3%5Cright),%20%5Cqquad%20A_%7Bi%5Cpm%5Cfrac12%7D%20=%204%5Cpi%20r_%7Bi%5Cpm%5Cfrac12%7D%5E2%20.%0A"></p>
+<p>For thin shells <img src="https://latex.codecogs.com/png.latex?V_i%20%5Capprox%204%5Cpi%20r_i%5E2%20h">, and Equation&nbsp;2 simplifies to</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdC_i%7D%7Bdt%7D%20=%20%5Cfrac%7BD%7D%7Bh%5E2%20r_i%5E2%7D%5CBig%5Br_%7Bi+%5Cfrac12%7D%5E2%5C,(C_%7Bi+1%7D-C_i)%20-%20r_%7Bi-%5Cfrac12%7D%5E2%5C,(C_i%20-%20C_%7Bi-1%7D)%5CBig%5D%20-%20k%5C,C_i%20,%0A"></p>
+<p>which is a centered difference of <img src="https://latex.codecogs.com/png.latex?r%5E%7B-2%7D%5Cpartial_r(r%5E2%5Cpartial_r%20C)">, the term in Equation&nbsp;4. The innermost shell has <img src="https://latex.codecogs.com/png.latex?r_%7B-%5Cfrac12%7D%20=%200">, so its inner area is zero and nothing crosses the center. The outermost shell exchanges with the bath across half a shell, a distance <img src="https://latex.codecogs.com/png.latex?h/2">, so its bath term is <img src="https://latex.codecogs.com/png.latex?D%20A_%7BN+%5Cfrac12%7D(C_%5Ctext%7Bbath%7D%20-%20C_N)/(%5Ctfrac%7Bh%7D%7B2%7DV_N)">; that term is the only nonzero entry of <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bb%7D">. The code uses the exact shell volumes, which keeps the chain mass-conserving for any <img src="https://latex.codecogs.com/png.latex?N">.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-modes" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-modes"><span class="header-section-number">3</span> Modes</h2>
+<p>The shell chain, Equation&nbsp;3, already shows what the PDE will do. Its steady state solves <img src="https://latex.codecogs.com/png.latex?A%5C,%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D%20=%20-%5Cmathbf%7Bb%7D">, and if <img src="https://latex.codecogs.com/png.latex?A"> has eigenvectors <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bv%7D_1,%20%5Cmathbf%7Bv%7D_2,%20%5Cdots"> with eigenvalues <img src="https://latex.codecogs.com/png.latex?%5Clambda_1,%20%5Clambda_2,%20%5Cdots">, the solution is</p>
+<p><span id="eq-modes"><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbf%7BC%7D(t)%20=%20%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D%20+%20a_1%20e%5E%7B%5Clambda_1%20t%7D%5C,%5Cmathbf%7Bv%7D_1%20+%20a_2%20e%5E%7B%5Clambda_2%20t%7D%5C,%5Cmathbf%7Bv%7D_2%20+%20%5Ccdots,%0A%5Ctag%7B5%7D"></span></p>
+<p>where the coefficients <img src="https://latex.codecogs.com/png.latex?a_n"> come from the starting state. Each eigenvector is a shape across the radius – a <strong>mode</strong> – and each eigenvalue is negative and sets how fast its shape fades. Ordered from slowest to fastest, the first mode is a smooth lump that fades slowly, and higher modes wiggle more and fade faster. After a short time only the first few remain, so keeping the first <img src="https://latex.codecogs.com/png.latex?M"> modes turns the PDE into <img src="https://latex.codecogs.com/png.latex?M"> exponentials. This is the eigenbasis reduction in its simplest form, with each eigenvalue setting the time scale of its mode <span class="citation" data-cites="snowdenMethodsModelReduction2017">(Snowden et al. 2017)</span>.</p>
+<p>As the shells get thinner, the eigenvectors of <img src="https://latex.codecogs.com/png.latex?A"> settle into fixed shapes (Figure&nbsp;2 A). For a ball in a bath,</p>
+<p><span id="eq-sphere-modes"><img src="https://latex.codecogs.com/png.latex?%0A%5Cphi_n(r)%20=%20%5Cfrac%7B%5Csin(n%5Cpi%20r/R)%7D%7Br%7D,%20%5Cqquad%20%5Clambda_n%20=%20-D%5Cleft(%5Cfrac%7Bn%5Cpi%7D%7BR%7D%5Cright)%5E2%20-%20k,%20%5Cqquad%20n%20=%201,%202,%203,%20%5Cdots%0A%5Ctag%7B6%7D"></span></p>
+<p>The decay rate grows like <img src="https://latex.codecogs.com/png.latex?n%5E2">, so high modes vanish quickly. The derivation of Equation&nbsp;6 is in Deep dive&nbsp;2, and the coefficients are in Deep dive&nbsp;3.</p>
+<p>Naturally, the trade-off is at early times. At <img src="https://latex.codecogs.com/png.latex?t%20=%200.02"> in units of <img src="https://latex.codecogs.com/png.latex?R%5E2/D">, one mode predicted a negative concentration at the center, three modes were close, and ten matched the full solution (Figure&nbsp;2 B). The number of modes to keep therefore depends on how early the reduced model has to be right.</p>
+<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig2_modes.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at <img src="https://latex.codecogs.com/png.latex?t%20=%200.02"> (units of <img src="https://latex.codecogs.com/png.latex?R%5E2/D">, Thiele modulus <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%202">) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.
+</figcaption>
+</figure>
+</div>
+<div id="nte-modes" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Where the modes come from
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>On the shell chain.</strong> Write <img src="https://latex.codecogs.com/png.latex?A%20=%20V%5CLambda%20V%5E%7B-1%7D">, with the eigenvectors of <img src="https://latex.codecogs.com/png.latex?A"> as the columns of <img src="https://latex.codecogs.com/png.latex?V"> and the eigenvalues on the diagonal of <img src="https://latex.codecogs.com/png.latex?%5CLambda">. With <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bu%7D%20=%20%5Cmathbf%7BC%7D%20-%20%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D">, Equation&nbsp;3 becomes <img src="https://latex.codecogs.com/png.latex?d%5Cmathbf%7Bu%7D/dt%20=%20A%5Cmathbf%7Bu%7D">, so</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbf%7BC%7D(t)%20=%20%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D%20+%20V%20e%5E%7B%5CLambda%20t%7D%20V%5E%7B-1%7D%5Cbig(%5Cmathbf%7BC%7D(0)%20-%20%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D%5Cbig),%0A"></p>
+<p>which is Equation&nbsp;5 with <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Ba%7D%20=%20V%5E%7B-1%7D(%5Cmathbf%7BC%7D(0)%20-%20%5Cmathbf%7BC%7D_%5Ctext%7Bss%7D)">. <img src="https://latex.codecogs.com/png.latex?A"> is not symmetric, because shells of different volume exchange the same flow. It is symmetric after rescaling each shell by the square root of its volume, so its eigenvalues are real and negative and its eigenvectors are orthogonal once weighted by shell volume.</p>
+<p><strong>In the continuum.</strong> Look for solutions of the uptake-diffusion operator of the form <img src="https://latex.codecogs.com/png.latex?%5Cphi(r)e%5E%7B%5Clambda%20t%7D">, deviations from steady state that keep their shape:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BD%7D%7Br%5E2%7D%5Cfrac%7Bd%7D%7Bdr%7D%5C!%5Cleft(r%5E2%5Cfrac%7Bd%5Cphi%7D%7Bdr%7D%5Cright)%20-%20k%5Cphi%20=%20%5Clambda%5Cphi%20.%0A"></p>
+<p>The substitution <img src="https://latex.codecogs.com/png.latex?w%20=%20r%5Cphi"> turns the spherical term into a plain second derivative, <img src="https://latex.codecogs.com/png.latex?r%5E%7B-2%7D(r%5E2%5Cphi')'%20=%20w''/r">, so</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Aw''%20+%20%5Cmu%5E2%20w%20=%200,%20%5Cqquad%20%5Cmu%5E2%20=%20-%5Cfrac%7B%5Clambda%20+%20k%7D%7BD%7D.%0A"></p>
+<p>Its solutions are <img src="https://latex.codecogs.com/png.latex?%5Csin%5Cmu%20r"> and <img src="https://latex.codecogs.com/png.latex?%5Ccos%5Cmu%20r">. Concentration must stay finite at the center, so <img src="https://latex.codecogs.com/png.latex?w(0)%20=%200"> and only <img src="https://latex.codecogs.com/png.latex?%5Csin%5Cmu%20r"> survives. The deviation from steady state is zero at the surface, so <img src="https://latex.codecogs.com/png.latex?%5Csin%5Cmu%20R%20=%200"> and <img src="https://latex.codecogs.com/png.latex?%5Cmu%20=%20n%5Cpi/R">, which gives Equation&nbsp;6.</p>
+<p><strong>Orthogonality.</strong> Two different modes satisfy <img src="https://latex.codecogs.com/png.latex?%5Cint_0%5ER%20%5Cphi_m%5Cphi_n%5C,r%5E2%5C,dr%20=%20%5Cint_0%5ER%20%5Csin(m%5Cpi%20r/R)%5Csin(n%5Cpi%20r/R)%5C,dr%20=%200">. The weight <img src="https://latex.codecogs.com/png.latex?r%5E2"> is the continuum version of the shell volumes, and it is why the coefficients in Deep dive&nbsp;3 are projections with <img src="https://latex.codecogs.com/png.latex?r%5E2"> in them.</p>
+<p><strong>Beyond the sphere.</strong> Other shapes and leaky boundaries change <img src="https://latex.codecogs.com/png.latex?%5Cphi_n"> and <img src="https://latex.codecogs.com/png.latex?%5Clambda_n">, but the construction is the same: they are eigenvectors and eigenvalues of the compartment matrix, computed instead of derived by hand. The good-enough rule (Section&nbsp;4) then uses the computed <img src="https://latex.codecogs.com/png.latex?%5Clambda_%7BM+1%7D">.</p>
+</div>
+</div>
+</div>
+<div id="nte-coeffs" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;3: The mode coefficients, and the center at <img src="https://latex.codecogs.com/png.latex?t%20=%200">
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For a ball that starts empty, the deviation from steady state at <img src="https://latex.codecogs.com/png.latex?t%20=%200"> is <img src="https://latex.codecogs.com/png.latex?-C_%5Ctext%7Bss%7D(r)">. Projecting it onto <img src="https://latex.codecogs.com/png.latex?%5Cphi_n"> with the weight <img src="https://latex.codecogs.com/png.latex?r%5E2"> gives, with <img src="https://latex.codecogs.com/png.latex?R%20=%201">, <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bbath%7D%20=%201"> and <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%20%5Csqrt%7Bk/D%7D">,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Aa_n%20=%20%5Cfrac%7B2(-1)%5En%5C,n%5Cpi%7D%7B%5Cphi%5E2%20+%20n%5E2%5Cpi%5E2%7D.%0A"></p>
+<p>At the center <img src="https://latex.codecogs.com/png.latex?%5Cphi_n(0)%20=%20n%5Cpi">, so the <img src="https://latex.codecogs.com/png.latex?n">th term at <img src="https://latex.codecogs.com/png.latex?r%20=%200"> and <img src="https://latex.codecogs.com/png.latex?t%20=%200"> is about <img src="https://latex.codecogs.com/png.latex?2(-1)%5En"> for large <img src="https://latex.codecogs.com/png.latex?n">. The terms do not shrink: the series at the center converges only once <img src="https://latex.codecogs.com/png.latex?t%20%3E%200"> makes <img src="https://latex.codecogs.com/png.latex?e%5E%7B%5Clambda_n%20t%7D"> small. This is the early-time problem in its sharpest form, and the reason the good-enough rule has no finite answer as <img src="https://latex.codecogs.com/png.latex?t%20%5Cto%200">.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-rule" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-rule"><span class="header-section-number">4</span> The good-enough rule</h2>
+<p>Keeping only the first <img src="https://latex.codecogs.com/png.latex?M"> modes throws away every term after them. The error is a sum of fading shapes, and one of them dominates: the slowest mode left out, mode <img src="https://latex.codecogs.com/png.latex?M+1">, outlasts the rest. After a short time the error is roughly that one term,</p>
+<p><span id="eq-error"><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Berror%7D(t)%20%5Capprox%20H%5C,e%5E%7B%5Clambda_%7BM+1%7D%20t%7D,%0A%5Ctag%7B7%7D"></span></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?H"> is how much of mode <img src="https://latex.codecogs.com/png.latex?M+1"> the starting state holds; for a ball that starts empty, <img src="https://latex.codecogs.com/png.latex?H"> is close to 1. On a log scale this is a straight line with slope <img src="https://latex.codecogs.com/png.latex?%5Clambda_%7BM+1%7D">, so the error falls at the rate of the first mode left out.</p>
+<p><strong>The good-enough rule.</strong> Pick an accuracy <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon">. The reduced model is good enough once the error drops below it:</p>
+<p><span id="eq-rule"><img src="https://latex.codecogs.com/png.latex?%0At%20%5Cgtrsim%20%5Cfrac%7B%5Cln(1/%5Cvarepsilon)%7D%7B%7C%5Clambda_%7BM+1%7D%7C%7D.%0A%5Ctag%7B8%7D"></span></p>
+<p>Turned around: for a time <img src="https://latex.codecogs.com/png.latex?t"> of interest, keep enough modes that</p>
+<p><span id="eq-rule-M"><img src="https://latex.codecogs.com/png.latex?%0AM%20+%201%20%5Cgtrsim%20%5Cfrac%7BR%7D%7B%5Cpi%7D%5Csqrt%7B%5Cfrac%7B1%7D%7BD%7D%5Cleft(%5Cfrac%7B%5Cln(1/%5Cvarepsilon)%7D%7Bt%7D%20-%20k%5Cright)%7D.%0A%5Ctag%7B9%7D"></span></p>
+<p>Each piece of Equation&nbsp;9 says something about the experiment:</p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?%5Cln(1/%5Cvarepsilon)">: tighter accuracy needs more modes, but slowly. Going from 1% to 0.1% adds only <img src="https://latex.codecogs.com/png.latex?%5Cln%2010%20%5Capprox%202.3"> to <img src="https://latex.codecogs.com/png.latex?%5Cln(1/%5Cvarepsilon)">.</li>
+<li><img src="https://latex.codecogs.com/png.latex?1/t">: earlier times need more modes, and as <img src="https://latex.codecogs.com/png.latex?t%20%5Cto%200"> no finite number is enough (Deep dive&nbsp;3).</li>
+<li><img src="https://latex.codecogs.com/png.latex?R%5E2/D">: the time for drug to diffuse across the ball. In that unit the rule depends only on <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon">, <img src="https://latex.codecogs.com/png.latex?M"> and the Thiele modulus <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%20R%5Csqrt%7Bk/D%7D">, a dimensionless group that also appears, in a form adapted to antibodies, in criteria for antibody penetration into tumors <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>, so every spheroid with the same <img src="https://latex.codecogs.com/png.latex?%5Cphi"> follows the same rule. This is the part I like best: one number decides how hard the problem is, whatever the size of the spheroid or the drug.</li>
+<li><img src="https://latex.codecogs.com/png.latex?k">: uptake speeds up every mode by the same amount. It helps a little, but it never changes which modes fade first.</li>
+</ul>
+<p>The derivation, including when the one-term approximation in Equation&nbsp;7 holds and when it does not, is in Deep dive&nbsp;4.</p>
+<div id="nte-rule" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;4: Deriving the good-enough rule
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>The error is the tail of the series.</strong> Subtracting the <img src="https://latex.codecogs.com/png.latex?M">-mode model from Equation&nbsp;5 leaves everything that was dropped:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Berror%7D(r,t)%20=%20%5Csum_%7Bn%20%3E%20M%7D%20a_n%5C,%5Cphi_n(r)%5C,e%5E%7B%5Clambda_n%20t%7D.%0A"></p>
+<p><strong>The first dropped term dominates.</strong> Factor out the slowest dropped mode:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Berror%7D(r,t)%20=%20e%5E%7B%5Clambda_%7BM+1%7D%20t%7D%5CBig%5Ba_%7BM+1%7D%5Cphi_%7BM+1%7D(r)%20+%20%5Csum_%7Bn%20%3E%20M+1%7D%20a_n%5Cphi_n(r)%5C,e%5E%7B(%5Clambda_n%20-%20%5Clambda_%7BM+1%7D)t%7D%5CBig%5D.%0A"></p>
+<p>Every exponent in the bracket is negative, because <img src="https://latex.codecogs.com/png.latex?%5Clambda_n%20-%20%5Clambda_%7BM+1%7D%20=%20-D%5Cpi%5E2%5Cbig(n%5E2%20-%20(M+1)%5E2%5Cbig)/R%5E2">. Uptake <img src="https://latex.codecogs.com/png.latex?k"> cancels in this difference, which is why <img src="https://latex.codecogs.com/png.latex?k"> shifts every mode equally and never changes which one dominates. The next term in the bracket is smaller than the first by about <img src="https://latex.codecogs.com/png.latex?e%5E%7B-(2M+3)%5Cpi%5E2%20%5Ctau%7D">, with <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20tD/R%5E2">. At the cutoff time for one mode and <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon%20=%2010%5E%7B-3%7D"> (<img src="https://latex.codecogs.com/png.latex?%5Ctau%20%5Capprox%200.16">) that factor is about <img src="https://latex.codecogs.com/png.latex?4%5Ctimes10%5E%7B-4%7D">, so the bracket is close to its first term, and</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%7C%5Ctext%7Berror%7D%7C%20%5Capprox%20H%5C,e%5E%7B%5Clambda_%7BM+1%7D%20t%7D,%20%5Cqquad%20H%20=%20%5Cmax_r%20%7Ca_%7BM+1%7D%5Cphi_%7BM+1%7D(r)%7C,%0A"></p>
+<p>which is Equation&nbsp;7.</p>
+<p><strong>Set the error to the accuracy and solve.</strong> <img src="https://latex.codecogs.com/png.latex?H%20e%5E%7B%5Clambda_%7BM+1%7D%20t%7D%20%5Cle%20%5Cvarepsilon"> gives</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0At%20%5Cge%20%5Cfrac%7B%5Cln(H/%5Cvarepsilon)%7D%7B%7C%5Clambda_%7BM+1%7D%7C%7D%20=%20%5Cfrac%7B%5Cln(1/%5Cvarepsilon)%7D%7B%7C%5Clambda_%7BM+1%7D%7C%7D%20+%20%5Cfrac%7B%5Cln%20H%7D%7B%7C%5Clambda_%7BM+1%7D%7C%7D.%0A"></p>
+<p>For a ball that starts empty, <img src="https://latex.codecogs.com/png.latex?H"> is of order 1, so the second term is a small shift; dropping it gives Equation&nbsp;8. The “<img src="https://latex.codecogs.com/png.latex?%5Cgtrsim">” in Equation&nbsp;8 carries that shift.</p>
+<p><strong>Turn it around.</strong> Substitute <img src="https://latex.codecogs.com/png.latex?%5Clambda_%7BM+1%7D%20=%20-%5Cbig(D(M+1)%5E2%5Cpi%5E2/R%5E2%20+%20k%5Cbig)"> into <img src="https://latex.codecogs.com/png.latex?%7C%5Clambda_%7BM+1%7D%7C%5C,t%20%5Cge%20%5Cln(1/%5Cvarepsilon)"> and solve for <img src="https://latex.codecogs.com/png.latex?M+1"> to get Equation&nbsp;9. In units of <img src="https://latex.codecogs.com/png.latex?R%5E2/D">, with the Thiele modulus <img src="https://latex.codecogs.com/png.latex?%5Cphi%5E2%20=%20kR%5E2/D">, the same inequality reads</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A(M+1)%5E2%5Cpi%5E2%20+%20%5Cphi%5E2%20%5Cge%20%5Cfrac%7B%5Cln(1/%5Cvarepsilon)%7D%7B%5Ctau%7D,%0A"></p>
+<p>so every spheroid with the same <img src="https://latex.codecogs.com/png.latex?%5Cphi"> follows the same rule.</p>
+<p><strong>When the rule breaks.</strong> The derivation needs a gap: the modes after <img src="https://latex.codecogs.com/png.latex?M+1"> must decay faster than mode <img src="https://latex.codecogs.com/png.latex?M+1"> by a margin, so that their terms in the bracket shrink. Without a gap, many terms in the bracket stay close to 1 and no single term dominates. Slow binding does this for doxorubicin, where the slow branches of all spatial modes decay at nearly the same rate (Deep dive&nbsp;6). The rule also says nothing at <img src="https://latex.codecogs.com/png.latex?t%20=%200">, where the tail does not shrink at all (Deep dive&nbsp;3). After every switch of the bath, the clock restarts (Deep dive&nbsp;8).</p>
+</div>
+</div>
+</div>
+<p>To see what the rule says in practice, take model units (<img src="https://latex.codecogs.com/png.latex?R%20=%20D%20=%201">, <img src="https://latex.codecogs.com/png.latex?k%20=%204">) and <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon%20=%2010%5E%7B-3%7D">. Equation&nbsp;8 gives the times in Table&nbsp;1, and each simulated error curve crossed <img src="https://latex.codecogs.com/png.latex?10%5E%7B-3%7D"> where the rule predicts (Figure&nbsp;3).</p>
+<div id="tbl-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The good-enough rule at <img src="https://latex.codecogs.com/png.latex?%5Cvarepsilon%20=%2010%5E%7B-3%7D">, model units.
+</figcaption>
+<div aria-describedby="tbl-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modes kept <img src="https://latex.codecogs.com/png.latex?M"></th>
+<th>First mode left out, <img src="https://latex.codecogs.com/png.latex?%5Clambda_%7BM+1%7D"></th>
+<th>Good enough after <img src="https://latex.codecogs.com/png.latex?t%20%5Capprox"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><img src="https://latex.codecogs.com/png.latex?-43.5"></td>
+<td>0.16</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><img src="https://latex.codecogs.com/png.latex?-161.9"></td>
+<td>0.043</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td><img src="https://latex.codecogs.com/png.latex?-1198"></td>
+<td>0.006</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig3_good_enough.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time Equation&nbsp;8 predicts for an accuracy of <img src="https://latex.codecogs.com/png.latex?10%5E%7B-3%7D">.
+</figcaption>
+</figure>
+</div>
+<p>However, the rule is silent before the cutoff, and there a few modes can be wrong in kind as well as in size. A few smooth shapes cannot draw a sharp drug front, so at <img src="https://latex.codecogs.com/png.latex?t%20=%200.02"> one mode put a negative concentration at the center (Figure&nbsp;2 B). Below the cutoff, a reduced model needs a check that it stays physical before it can be trusted.</p>
+</section>
+<section id="sec-setting" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-setting"><span class="header-section-number">5</span> Test setting</h2>
+<p>I tested the rule on four molecules whose time scales in a 200 µm spheroid run from seconds to days: oxygen, doxorubicin, an IgG antibody and paclitaxel. Each enters the same model, Equation&nbsp;4, with its own diffusion coefficient and uptake or binding (Table&nbsp;2). Each has a biology note, and where the model needed more than Equation&nbsp;4, a deep dive: constant use for oxygen, and binding for doxorubicin and IgG.</p>
+<div id="tbl-params" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Parameters and their sources.
+</figcaption>
+<div aria-describedby="tbl-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Molecule</th>
+<th>Diffusion</th>
+<th>Uptake or binding</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oxygen</td>
+<td><img src="https://latex.codecogs.com/png.latex?D%20=%202%5Ctimes10%5E%7B-9%7D"> m²/s</td>
+<td>constant use, set by a diffusion limit of 233 µm</td>
+<td><span class="citation" data-cites="grimesMethodEstimatingOxygen2014">Grimes et al. (2014)</span></td>
+</tr>
+<tr class="even">
+<td>Doxorubicin</td>
+<td><img src="https://latex.codecogs.com/png.latex?D%20=%205.0%5Ctimes10%5E%7B-11%7D"> m²/s</td>
+<td>reversible binding: <img src="https://latex.codecogs.com/png.latex?k_2%20=%200.90%5Ctimes10%5E%7B-6%7D"> µM<img src="https://latex.codecogs.com/png.latex?%5E%7B-1%7D">s<img src="https://latex.codecogs.com/png.latex?%5E%7B-1%7D">, <img src="https://latex.codecogs.com/png.latex?k_%7B-2%7D%20=%201.4%5Ctimes10%5E%7B-4%7D"> s<img src="https://latex.codecogs.com/png.latex?%5E%7B-1%7D">, sites <img src="https://latex.codecogs.com/png.latex?C_0%20=%202.6%5Ctimes10%5E%7B3%7D"> µM</td>
+<td><span class="citation" data-cites="grohMathematicalComputationalModels2014">Groh et al. (2014)</span></td>
+</tr>
+<tr class="odd">
+<td>IgG (trastuzumab)</td>
+<td><img src="https://latex.codecogs.com/png.latex?D%20=%2014"> µm²/s</td>
+<td><img src="https://latex.codecogs.com/png.latex?K_d%20=%205"> nM, antigen 0.13 µM, void fraction 0.1, internalization <img src="https://latex.codecogs.com/png.latex?3.3%5Ctimes10%5E%7B-5%7D"> s<img src="https://latex.codecogs.com/png.latex?%5E%7B-1%7D"></td>
+<td><span class="citation" data-cites="thurberTheoreticCriteriaAntibody2007">Thurber et al. (2007)</span></td>
+</tr>
+<tr class="even">
+<td>Paclitaxel</td>
+<td><img src="https://latex.codecogs.com/png.latex?D%20=%201.1%5Ctimes10%5E%7B-9%7D"> cm²/s (effective)</td>
+<td>not included</td>
+<td><span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">Venkatasubramanian et al. (2008)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tip-oxygen" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;2: Oxygen
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Oxygen is not a drug; it sets the environment the drugs act in. Cells use it at a nearly constant rate, and a Michaelis–Menten form made little difference <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(Grimes et al. 2014)</span>. In DLD-1 spheroids the center runs out of oxygen past a radius of about 233 µm <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(Grimes et al. 2014)</span>. In tumors, hypoxia is associated with poor prognosis <span class="citation" data-cites="grimesMethodEstimatingOxygen2014">(Grimes et al. 2014)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-dox" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;3: Doxorubicin
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Doxorubicin is a small-molecule chemotherapy drug that binds to DNA. That binding slows its diffusion through tissue, much as binding to antigen slows an antibody <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>. The binding parameters in Table&nbsp;2 come from a binding assay in DLD-1 colorectal adenocarcinoma cells <span class="citation" data-cites="grohMathematicalComputationalModels2014">(Groh et al. 2014)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-igg" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;4: Antibodies
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Antibodies are large proteins. Trastuzumab is an approved breast cancer antibody that targets ErbB2, also called HER2 <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>. In tissue, IgG diffuses at about 10 µm²/s <span class="citation" data-cites="thurberAntibodyTumorPenetration2008">(Thurber et al. 2008a)</span>. Cells bind antibody at their surface, internalize it and degrade it, and newly made antigen keeps that route of clearance open <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>. Combined with slow penetration, this clearance produces what is called the binding site barrier <span class="citation" data-cites="thurberTheoreticCriteriaAntibody2007">(Thurber et al. 2007)</span>. The simple penetration formulas hold only in a high-affinity, saturating regime, where a sharp front moves inward <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>.</p>
+</div>
+</div>
+</div>
+<div id="tip-ptx" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;5: Paclitaxel
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Paclitaxel acts on microtubules and is toxic to cells in the G2 and M phases of the cell cycle <span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">(Venkatasubramanian et al. 2008)</span>. Its measured effective diffusion coefficient lumps together diffusion between cells and transport across membranes <span class="citation" data-cites="venkatasubramanianIntegratingCellcycleProgression2008">(Venkatasubramanian et al. 2008)</span>.</p>
+</div>
+</div>
+</div>
+<div id="nte-oxygen" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;5: Oxygen: constant use and the diffusion limit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With constant use <img src="https://latex.codecogs.com/png.latex?q">, the steady state solves <img src="https://latex.codecogs.com/png.latex?0%20=%20D%20r%5E%7B-2%7D(r%5E2%20c')'%20-%20q"> with <img src="https://latex.codecogs.com/png.latex?c(R)%20=%20c_%5Ctext%7Bbath%7D">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ac(r)%20=%20c_%5Ctext%7Bbath%7D%20-%20%5Cfrac%7Bq%7D%7B6D%7D%5Cleft(R%5E2%20-%20r%5E2%5Cright).%0A"></p>
+<p>The center reaches zero when <img src="https://latex.codecogs.com/png.latex?R%20=%20r_l%20=%20%5Csqrt%7B6Dc_%5Ctext%7Bbath%7D/q%7D">, so <img src="https://latex.codecogs.com/png.latex?c(0)%20=%20c_%5Ctext%7Bbath%7D(1%20-%20R%5E2/r_l%5E2)"> and <img src="https://latex.codecogs.com/png.latex?q"> follows from the measured limit. The model is linear (with a constant source term) while the center stays above zero; past <img src="https://latex.codecogs.com/png.latex?r_l">, use would have to stop where oxygen runs out, and the model becomes nonlinear.</p>
+</div>
+</div>
+</div>
+<div id="nte-dox" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;6: Doxorubicin: two species, and why the gap closes
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Free drug <img src="https://latex.codecogs.com/png.latex?F"> diffuses; bound drug <img src="https://latex.codecogs.com/png.latex?B"> stays put:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cpartial_t%20F%20=%20D%5Cnabla%5E2%20F%20-%20k_%5Ctext%7Bon%7DF%20+%20k_%5Ctext%7Boff%7DB,%20%5Cqquad%20%5Cpartial_t%20B%20=%20k_%5Ctext%7Bon%7DF%20-%20k_%5Ctext%7Boff%7DB,%0A"></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?k_%5Ctext%7Bon%7D%20=%20k_2C_0"> and <img src="https://latex.codecogs.com/png.latex?k_%5Ctext%7Boff%7D%20=%20k_%7B-2%7D">. This is linear while free drug is well below <img src="https://latex.codecogs.com/png.latex?K_d%20=%20k_%7B-2%7D/k_2%20%5Capprox%20156"> µM. Each spatial mode <img src="https://latex.codecogs.com/png.latex?n">, with <img src="https://latex.codecogs.com/png.latex?%5Cmu_n%20=%20n%5Cpi/R">, now carries a <img src="https://latex.codecogs.com/png.latex?2%5Ctimes2"> matrix:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AM_n%20=%20%5Cbegin%7Bpmatrix%7D%20-D%5Cmu_n%5E2%20-%20k_%5Ctext%7Bon%7D%20&amp;%20k_%5Ctext%7Boff%7D%20%5C%5C%20k_%5Ctext%7Bon%7D%20&amp;%20-k_%5Ctext%7Boff%7D%5Cend%7Bpmatrix%7D.%0A"></p>
+<p>Its fast eigenvalue is near <img src="https://latex.codecogs.com/png.latex?-(D%5Cmu_n%5E2%20+%20k_%5Ctext%7Bon%7D)">, free drug diffusing. Its slow eigenvalue is close to</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Clambda_n%5E%5Ctext%7Bslow%7D%20%5Capprox%20-k_%5Ctext%7Boff%7D%5C,%5Cfrac%7BD%5Cmu_n%5E2%7D%7BD%5Cmu_n%5E2%20+%20k_%5Ctext%7Bon%7D%7D,%0A"></p>
+<p>which tends to <img src="https://latex.codecogs.com/png.latex?-k_%5Ctext%7Boff%7D"> as <img src="https://latex.codecogs.com/png.latex?n"> grows. For these parameters it is <img src="https://latex.codecogs.com/png.latex?0.84%5C,k_%5Ctext%7Boff%7D"> for <img src="https://latex.codecogs.com/png.latex?n%20=%201"> and above <img src="https://latex.codecogs.com/png.latex?0.95%5C,k_%5Ctext%7Boff%7D"> from <img src="https://latex.codecogs.com/png.latex?n%20=%202"> on. The slow branches of all spatial modes pile up near one rate, so there is no gap between slow and fast, and the good-enough rule cannot pick a small <img src="https://latex.codecogs.com/png.latex?M"> (Section&nbsp;6.1).</p>
+</div>
+</div>
+</div>
+<div id="nte-igg" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;7: IgG: the fast-binding shortcut
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If binding equilibrates quickly and antibody stays well below <img src="https://latex.codecogs.com/png.latex?K_d">, bound and free antibody keep the ratio <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20=%20(Ag/%5Cvarepsilon)/K_d%20%5Capprox%20260">. The total <img src="https://latex.codecogs.com/png.latex?T%20=%20(1+%5Cbeta)F"> obeys <img src="https://latex.codecogs.com/png.latex?%5Cpartial_t%20T%20=%20D%5Cnabla%5E2F%20-%20k_e%5Cbeta%20F">, so</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cpartial_t%20F%20=%20%5Cfrac%7BD%7D%7B1+%5Cbeta%7D%5Cnabla%5E2F%20-%20%5Cfrac%7Bk_e%5Cbeta%7D%7B1+%5Cbeta%7DF%20.%0A"></p>
+<p>Binding slows diffusion by <img src="https://latex.codecogs.com/png.latex?1+%5Cbeta%20%5Capprox%20261">, and internalization becomes an uptake rate close to <img src="https://latex.codecogs.com/png.latex?k_e">. The same shortcut is used for antibodies in tumors: binding slows diffusion because antibody has to fill binding sites as it goes, and equilibrium is usually reached faster than antibody diffuses <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008 thurberAntibodyTumorPenetration2008">(Thurber et al. 2008b, 2008a)</span>. For <img src="https://latex.codecogs.com/png.latex?R%20=%20200"> µm this gives <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%20R%5Csqrt%7Bk_%5Ctext%7Beff%7D/D_%5Ctext%7Beff%7D%7D%20%5Capprox%205">. The shortcut needs binding to be fast compared with the hours-long transport. That is an assumption here: no binding rate for trastuzumab enters the model.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-results" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">6</span> Results</h2>
+<section id="sec-core" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="sec-core"><span class="header-section-number">6.1</span> Which molecules reach the core, and how fast</h3>
+<p>The four molecules reached the center of a 200 µm spheroid on time scales from seconds to more than a day (Figure&nbsp;4, Table&nbsp;3).</p>
+<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig4_core_time.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-core" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Four molecules at <img src="https://latex.codecogs.com/png.latex?R%20=%20200"> µm. “Slowest time” is <img src="https://latex.codecogs.com/png.latex?1/%7C%5Clambda_1%7C">.
+</figcaption>
+<div aria-describedby="tbl-core-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Molecule</th>
+<th>Center at steady state (fraction of bath)</th>
+<th>Slowest time</th>
+<th>Center 90% of the way</th>
+<th>Modes for 1% from 10 min / 1 h</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oxygen</td>
+<td>0.26</td>
+<td>2 s</td>
+<td>5 s</td>
+<td>1 / 1</td>
+</tr>
+<tr class="even">
+<td>Doxorubicin, free</td>
+<td>1.0</td>
+<td>2.4 h</td>
+<td>2.3 h</td>
+<td>4 / 3</td>
+</tr>
+<tr class="odd">
+<td>Doxorubicin, total</td>
+<td>1.0</td>
+<td>2.4 h</td>
+<td>5.9 h</td>
+<td>one per shell</td>
+</tr>
+<tr class="even">
+<td>IgG, low dose</td>
+<td>0.07</td>
+<td>6.0 h</td>
+<td>26 h</td>
+<td>30 / 12</td>
+</tr>
+<tr class="odd">
+<td>Paclitaxel</td>
+<td>1.0</td>
+<td>10 h</td>
+<td>31 h</td>
+<td>17 / 7</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Oxygen reached steady state within seconds, with the center at 26% of the medium. In a spheroid of radius 233 µm, the diffusion limit, the center would reach zero (Figure&nbsp;5; Deep dive&nbsp;5).</p>
+<p>Doxorubicin took longer than I first estimated. My first estimate treated its binding as fast, as I did for IgG, and gave a fill time near 24 min. The two-species model disagreed: free drug reached the center within minutes, but total drug took about 6 h. The bound pool fills at about the unbinding rate (<img src="https://latex.codecogs.com/png.latex?1/k_%7B-2%7D%20%5Capprox%202"> h), and on that time scale binding is slow (Deep dive&nbsp;6).</p>
+<p>IgG reached only 7% of the surface level at the center, even at low concentrations: binding slowed its diffusion, and internalization removed it on the way in (Deep dive&nbsp;7). Paclitaxel approached the medium concentration over about 30 h. The model has no uptake term for it, so its center level of 1.0 is an upper bound.</p>
+<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig5_core_radius.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.
+</figcaption>
+</figure>
+</div>
+<p>Doxorubicin was where the modes stopped compressing. Every spatial mode had a slow branch with a rate between <img src="https://latex.codecogs.com/png.latex?0.84%5C,k_%7B-2%7D"> and <img src="https://latex.codecogs.com/png.latex?k_%7B-2%7D">, so the spectrum had no gap (Deep dive&nbsp;6), the condition a slow–fast reduction needs <span class="citation" data-cites="snowdenMethodsModelReduction2017">(Snowden et al. 2017)</span>, and describing total drug at the center took one mode per shell. Free drug alone needed three to four modes. When binding is slower than diffusion, the bound pool fills at nearly the same rate everywhere, and there is no small set of modes to keep.</p>
+</section>
+<section id="sec-pulses" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="sec-pulses"><span class="header-section-number">6.2</span> Pulse length sets the peak; total exposure is fixed</h3>
+<p>The model is linear and starts empty, so a pulse of length <img src="https://latex.codecogs.com/png.latex?T_p"> is a step on at time 0 minus a step on at time <img src="https://latex.codecogs.com/png.latex?T_p">, and the modes give any pulse in closed form. Integrating over time gives the total exposure at each depth directly:</p>
+<p><span id="eq-auc"><img src="https://latex.codecogs.com/png.latex?%0A%5Cint_0%5E%5Cinfty%20C(r,t)%5C,dt%20=%20T_p%5C,C_%5Ctext%7Bss%7D(r)%0A%5Ctag%7B10%7D"></span></p>
+<p>(Deep dive&nbsp;8). Exposure at the center relative to the surface is therefore fixed by the molecule, whatever the schedule; in the simulations this held to four digits for four molecules and four pulse lengths. The identity rests on the model being linear, so it no longer holds once binding saturates (Deep dive&nbsp;8).</p>
+<p>What the schedule does change is the peak (Figure&nbsp;6). For paclitaxel, the center peaked at 6%, 33% and 86% of its continuous-exposure level for pulses of 1, 6 and 24 h, and after a 1 h pulse the peak came about 9 h after washout. After a 1 h pulse of IgG, the center peaked about 12 h after washout. Total doxorubicin at the center fell to half within about 2 h of washout as bound drug released, while free drug left within minutes.</p>
+<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig6_pulses.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which Equation&nbsp;10 fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.
+</figcaption>
+</figure>
+</div>
+<p>Each switch of the bath restarts the truncation error, so for a dosing schedule the good-enough rule applies to the time since the last switch (Deep dive&nbsp;8).</p>
+<div id="nte-auc" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;8: Pulses, the exposure identity, and washout
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Superposition.</strong> Let <img src="https://latex.codecogs.com/png.latex?s(r,t)"> be the response to a step: bath switched on at <img src="https://latex.codecogs.com/png.latex?t%20=%200"> with the ball empty. A pulse switches the bath off at <img src="https://latex.codecogs.com/png.latex?T_p">, which is the same as adding a negative step at <img src="https://latex.codecogs.com/png.latex?T_p">. Because the model is linear, <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bpulse%7D(r,t)%20=%20s(r,t)%20-%20s(r,t-T_p)%5C,H(t-T_p)">, with <img src="https://latex.codecogs.com/png.latex?H"> the step function, and <img src="https://latex.codecogs.com/png.latex?s"> is Equation&nbsp;5.</p>
+<p><strong>Exposure.</strong> Integrate Equation&nbsp;4 from <img src="https://latex.codecogs.com/png.latex?t%20=%200"> to <img src="https://latex.codecogs.com/png.latex?%5Cinfty">. The concentration starts and ends at zero, so the left side integrates to zero, and <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BAUC%7D(r)%20=%20%5Cint_0%5E%5Cinfty%20C%5C,dt"> satisfies</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A0%20=%20%5Cfrac%7BD%7D%7Br%5E2%7D%5Cfrac%7Bd%7D%7Bdr%7D%5C!%5Cleft(r%5E2%5Cfrac%7Bd%5C,%5Ctext%7BAUC%7D%7D%7Bdr%7D%5Cright)%20-%20k%5C,%5Ctext%7BAUC%7D,%20%5Cqquad%20%5Ctext%7BAUC%7D(R)%20=%20T_p%5C,C_%5Ctext%7Bbath%7D.%0A"></p>
+<p>This is the steady-state problem with the bath value replaced by <img src="https://latex.codecogs.com/png.latex?T_p%20C_%5Ctext%7Bbath%7D">, so <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BAUC%7D(r)%20=%20T_p%5C,C_%5Ctext%7Bss%7D(r)">. The same argument holds for any bath schedule with finite total exposure, and for the two-species doxorubicin model. It fails as soon as the model is nonlinear.</p>
+<p><strong>The error resets at washout.</strong></p>
+<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%"></p>
+<p>With three modes, the error at the center had decayed to <img src="https://latex.codecogs.com/png.latex?2%5Ctimes10%5E%7B-4%7D"> by the end of a 6 h paclitaxel pulse. At washout the negative step starts its own early-time error, which jumps back to order one and then decays at the same rate as before.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-fit" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="sec-fit"><span class="header-section-number">6.3</span> Too few modes bias a fit that still converges</h3>
+<p>With early data, too few modes biased the fitted parameters, and nothing in the fit itself flagged the problem. A reduced model is most useful if it can stand in for the full one when fitting parameters, so I fitted both to the same synthetic data from a known truth, <img src="https://latex.codecogs.com/png.latex?D%20=%201"> and <img src="https://latex.codecogs.com/png.latex?k%20=%204"> in model units. The data were concentrations at the center and at half the radius, at six times with 1% noise, sampled either early, from <img src="https://latex.codecogs.com/png.latex?t%20=%200.005"> to <img src="https://latex.codecogs.com/png.latex?0.15">, or late, from <img src="https://latex.codecogs.com/png.latex?t%20=%200.1"> to <img src="https://latex.codecogs.com/png.latex?0.8"> (Deep dive&nbsp;9).</p>
+<p>With late sampling, one mode recovered <img src="https://latex.codecogs.com/png.latex?k"> within 3% (4.11 against a true value of 4), and two or more modes matched the 50-shell grid (Figure&nbsp;7). With early sampling, the fitted <img src="https://latex.codecogs.com/png.latex?k"> was 106 with one mode, 47 with two and 20 with three. The fit made up for the missing fast modes by inflating <img src="https://latex.codecogs.com/png.latex?k"> and <img src="https://latex.codecogs.com/png.latex?D">, and it still converged. Ten modes gave an unbiased fit, at about 0.03 ms per evaluation against 30 ms for the grid.</p>
+<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig7_twin_bias.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <img src="https://latex.codecogs.com/png.latex?k"> over true <img src="https://latex.codecogs.com/png.latex?k"> for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.
+</figcaption>
+</figure>
+</div>
+<p>The number of modes needed for an unbiased fit followed the good-enough rule within about one mode, across nine choices of the earliest sample time and two noise levels (Figure&nbsp;8). In doxorubicin’s units (<img src="https://latex.codecogs.com/png.latex?R%5E2/D%20%5Capprox%20800"> s for free drug at <img src="https://latex.codecogs.com/png.latex?R%20=%20200"> µm), a first sample at about 8 s would need five to six modes. The rule needs only the first sample time and rough values of <img src="https://latex.codecogs.com/png.latex?D"> and <img src="https://latex.codecogs.com/png.latex?k">, so it can be checked before any data are collected.</p>
+<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig8_modes_needed.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, Equation&nbsp;9.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-units" class="level3" data-number="6.4">
+<h3 data-number="6.4" class="anchored" data-anchor-id="sec-units"><span class="header-section-number">6.4</span> The units of the data decide what late samples identify</h3>
+<p>My first explanation of what late data can identify was that they pin down only the slowest decay rate, <img src="https://latex.codecogs.com/png.latex?%7C%5Clambda_1%7C%20=%20D%5Cpi%5E2/R%5E2%20+%20k">, and so cannot separate <img src="https://latex.codecogs.com/png.latex?D"> from <img src="https://latex.codecogs.com/png.latex?k">. However, with absolute concentrations the fits recovered both, even from the center alone! What decided it was the units of the data (Deep dive&nbsp;9). In absolute units, the steady level at the center depends on <img src="https://latex.codecogs.com/png.latex?k/D"> and supplies the second combination. In arbitrary units, as from fluorescence imaging, an unknown scale factor absorbs that level, a known effect of data that carry no absolute concentrations <span class="citation" data-cites="raueStructuralPracticalIdentifiability2009">(Raue et al. 2009)</span>. The center alone then lost <img src="https://latex.codecogs.com/png.latex?k/D">, with a 76% relative error, while the decay rate kept a relative error near 10%. A second depth brought <img src="https://latex.codecogs.com/png.latex?k/D"> back to 7%, because the ratio of two depths cancels the scale.</p>
+<div id="nte-identifiability" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;9: The twin experiment, and why units decide what can be identified
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Design.</strong> A twin experiment fits a model to data generated by a known truth, so the error of the fit can be measured directly. The truth was the 400-mode series, checked against a 400-shell grid (difference <img src="https://latex.codecogs.com/png.latex?5%5Ctimes10%5E%7B-6%7D">). Data: concentration at <img src="https://latex.codecogs.com/png.latex?r%20=%200"> and <img src="https://latex.codecogs.com/png.latex?r%20=%200.5">, six times spaced geometrically, Gaussian noise with standard deviation 0.01. Fitted parameters: <img src="https://latex.codecogs.com/png.latex?%5Clog%20D"> and <img src="https://latex.codecogs.com/png.latex?%5Clog%20k">, by nonlinear least squares, from the same starting point for every model. Twenty noisy data sets per design for the modal models, five for the grid. “Unbiased” in Figure&nbsp;8 means the mean error in <img src="https://latex.codecogs.com/png.latex?%5Clog%20k"> was below half its spread across data sets.</p>
+<p><strong>Identifiability.</strong> Relative standard errors of the decay rate and of <img src="https://latex.codecogs.com/png.latex?k/D"> for four designs.</p>
+<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%"></p>
+<p>The time course at any depth is dominated by the slowest mode, so it pins down <img src="https://latex.codecogs.com/png.latex?%7C%5Clambda_1%7C%20=%20D%5Cpi%5E2/R%5E2%20+%20k">. A second, independent combination is needed to separate <img src="https://latex.codecogs.com/png.latex?D"> from <img src="https://latex.codecogs.com/png.latex?k">. With absolute concentrations, the steady-state level at the center, <img src="https://latex.codecogs.com/png.latex?%5Cphi/%5Csinh%5Cphi">, depends on <img src="https://latex.codecogs.com/png.latex?k/D"> and supplies it. With data in arbitrary units, an unknown scale factor absorbs that level, and only the shape of the time course remains. A second depth restores the information through the ratio of the two depths’ steady levels, which the scale factor cancels. Standard errors here come from the Fisher information, <img src="https://latex.codecogs.com/png.latex?F%20=%20S%5E%5Ctop%20S/%5Csigma%5E2">, with <img src="https://latex.codecogs.com/png.latex?S"> the sensitivities of the data to <img src="https://latex.codecogs.com/png.latex?%5Clog%20D">, <img src="https://latex.codecogs.com/png.latex?%5Clog%20k"> and, for arbitrary units, the log scale factor.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">7</span> Discussion</h2>
+<p>A few modes can replace the diffusion PDE for a spheroid when two things hold: the problem has a gap between slow and fast time scales, and the data start late enough for the fast modes to have faded. Where both held, the modes were about 1000 times faster per evaluation, and their decay rates meant something on their own: the slowest rate is the time scale for a molecule to fill the spheroid. For the four molecules here, that time scale ran from 2 s for oxygen to 10 h for paclitaxel (Table&nbsp;3).</p>
+<p>They failed in two ways, and both trace back to the assumptions behind the good-enough rule. Early samples need many modes, and a fit with too few still converges, but to biased parameters; the rule gives the number to use before fitting (Section&nbsp;4, Figure&nbsp;8). Slow binding removes the gap: for doxorubicin the bound pool fills at the unbinding rate everywhere at once, so every spatial mode carries a slow component (Deep dive&nbsp;6). A reduction that separates the local fill from the spatial correction might recover the compression; I have not tested that.</p>
+<p>Two limits of the parameter set apply to every result. The IgG results hold only far below <img src="https://latex.codecogs.com/png.latex?K_d">; at therapeutic doses binding saturates, the model becomes nonlinear, and a front moves inward <span class="citation" data-cites="thurberFactorsDeterminingAntibody2008">(Thurber et al. 2008b)</span>. Saturation is the natural next test, for example by learning the linear part at low dose and then recovering the nonlinear rate at high dose. Paclitaxel’s center level is an upper bound until an uptake rate is added.</p>
+<p>Each failure in this post could be read off in advance from a time scale, a rate or the units of the data. Gathered in one place, these are the checks I would now run before replacing a spheroid PDE with its modes:</p>
+<ol type="1">
+<li><strong>Linear regime.</strong> Concentrations stay well below <img src="https://latex.codecogs.com/png.latex?K_d">. Past that, binding saturates, and neither the modes nor the exposure identity hold (Deep dive&nbsp;8).</li>
+<li><strong>Unbinding time.</strong> Compare <img src="https://latex.codecogs.com/png.latex?1/k_%5Ctext%7Boff%7D"> with the diffusion time <img src="https://latex.codecogs.com/png.latex?R%5E2/(%5Cpi%5E2%20D)">. If unbinding is much slower, total and bound drug will not compress, though free drug still may (Deep dive&nbsp;6).</li>
+<li><strong>First sample time.</strong> With <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20tD/R%5E2"> for the first sample, the modes kept satisfy <img src="https://latex.codecogs.com/png.latex?(M+1)%5E2%5Cpi%5E2%20+%20%5Cphi%5E2%20%5Cge%20%5Cln(1/%5Cvarepsilon)/%5Ctau"> (Section&nbsp;4, Figure&nbsp;8).</li>
+<li><strong>Time since the last switch.</strong> For a dosing schedule, the good-enough rule applies to the time since the bath last changed (Deep dive&nbsp;8).</li>
+<li><strong>Units of the data.</strong> In arbitrary units, as from fluorescence imaging, measure at two depths (Section&nbsp;6.4, Deep dive&nbsp;9).</li>
+</ol>
+<p>I would use the modes where a model has to be run many times, as in fitting penetration data, scanning dosing schedules or choosing when to sample, and only where these checks pass. Where they fail, the shell chain of Equation&nbsp;2 is still there: an ordinary compartment model with one compartment per shell, which any ODE solver can run.</p>
+</section>
+<section id="sec-code" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">8</span> Code and data availability</h2>
+<p>All results come from simulations. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid"><code>posts/01-pde-modes-spheroid/</code></a>; <code>python run.py 01</code> from the repository root runs the analyses and then one script per figure, which reproduces every number in this post apart from run times, which depend on the machine. The environment is in <code>pyproject.toml</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-carrExponentialWeibullModels2022" class="csl-entry">
+Carr, Elliot J. 2022. <span>“Exponential and <span>Weibull</span> Models for Spherical and Spherical-Shell Diffusion-Controlled Release Systems with Semi-Absorbing Boundaries.”</span> <em>Physica A: Statistical Mechanics and Its Applications</em> 605 (November): 127985. <a href="https://doi.org/10.1016/j.physa.2022.127985">https://doi.org/10.1016/j.physa.2022.127985</a>.
+</div>
+<div id="ref-grimesMethodEstimatingOxygen2014" class="csl-entry">
+Grimes, David Robert, Catherine Kelly, Katarzyna Bloch, and Mike Partridge. 2014. <span>“A Method for Estimating the Oxygen Consumption Rate in Multicellular Tumour Spheroids.”</span> <em>Journal of The Royal Society Interface</em> 11 (92): 20131124. <a href="https://doi.org/10.1098/rsif.2013.1124">https://doi.org/10.1098/rsif.2013.1124</a>.
+</div>
+<div id="ref-grohMathematicalComputationalModels2014" class="csl-entry">
+Groh, C. M., M. E. Hubbard, P. F. Jones, et al. 2014. <span>“Mathematical and Computational Models of Drug Transport in Tumours.”</span> <em>Journal of The Royal Society Interface</em> 11 (94): 20131173. <a href="https://doi.org/10.1098/rsif.2013.1173">https://doi.org/10.1098/rsif.2013.1173</a>.
+</div>
+<div id="ref-raueStructuralPracticalIdentifiability2009" class="csl-entry">
+Raue, A., C. Kreutz, T. Maiwald, et al. 2009. <span>“Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood.”</span> <em>Bioinformatics</em> 25 (15): 1923–29. <a href="https://doi.org/10.1093/bioinformatics/btp358">https://doi.org/10.1093/bioinformatics/btp358</a>.
+</div>
+<div id="ref-royKineticsNanomedicineTumor2021" class="csl-entry">
+Roy, Sayoni Maitra, Vrinda Garg, Sourav Barman, Chitrita Ghosh, Amit Ranjan Maity, and Surya K. Ghosh. 2021. <span>“Kinetics of <span>Nanomedicine</span> in <span>Tumor Spheroid</span> as an <span>In Vitro Model System</span> for <span>Efficient Tumor-Targeted Drug Delivery With Insights From Mathematical Models</span>.”</span> <em>Frontiers in Bioengineering and Biotechnology</em> 9 (December): 785937. <a href="https://doi.org/10.3389/fbioe.2021.785937">https://doi.org/10.3389/fbioe.2021.785937</a>.
+</div>
+<div id="ref-snowdenMethodsModelReduction2017" class="csl-entry">
+Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2017. <span>“Methods of <span>Model Reduction</span> for <span>Large-Scale Biological Systems</span>: <span>A Survey</span> of <span>Current Methods</span> and <span>Trends</span>.”</span> <em>Bulletin of Mathematical Biology</em> 79 (7): 1449–86. <a href="https://doi.org/10.1007/s11538-017-0277-2">https://doi.org/10.1007/s11538-017-0277-2</a>.
+</div>
+<div id="ref-thurberTheoreticCriteriaAntibody2007" class="csl-entry">
+Thurber, G. M., S. C. Zajic, and K. D. Wittrup. 2007. <span>“Theoretic <span>Criteria</span> for <span>Antibody Penetration</span> into <span>Solid Tumors</span> and <span>Micrometastases</span>.”</span> <em>Journal of Nuclear Medicine</em> 48 (6): 995–99. <a href="https://doi.org/10.2967/jnumed.106.037069">https://doi.org/10.2967/jnumed.106.037069</a>.
+</div>
+<div id="ref-thurberAntibodyTumorPenetration2008" class="csl-entry">
+Thurber, Greg M., Michael M. Schmidt, and K. Dane Wittrup. 2008a. <span>“Antibody Tumor Penetration: Transport Opposed by Systemic and Antigen-Mediated Clearance.”</span> <em>Advanced Drug Delivery Reviews</em> 60 (12): 1421–34. <a href="https://doi.org/10.1016/j.addr.2008.04.012">https://doi.org/10.1016/j.addr.2008.04.012</a>.
+</div>
+<div id="ref-thurberFactorsDeterminingAntibody2008" class="csl-entry">
+Thurber, Greg M., Michael M. Schmidt, and K. Dane Wittrup. 2008b. <span>“Factors Determining Antibody Distribution in Tumors.”</span> <em>Trends in Pharmacological Sciences</em> 29 (2): 57–61. <a href="https://doi.org/10.1016/j.tips.2007.11.004">https://doi.org/10.1016/j.tips.2007.11.004</a>.
+</div>
+<div id="ref-venkatasubramanianIntegratingCellcycleProgression2008" class="csl-entry">
+Venkatasubramanian, Raja, Michael A. Henson, and Neil S. Forbes. 2008. <span>“Integrating Cell-Cycle Progression, Drug Penetration and Energy Metabolism to Identify Improved Cancer Therapeutic Strategies.”</span> <em>Journal of Theoretical Biology</em> 253 (1): 98–117. <a href="https://doi.org/10.1016/j.jtbi.2008.02.016">https://doi.org/10.1016/j.jtbi.2008.02.016</a>.
+</div>
+</div>
+
+
+</section>
+
+ ]]></description>
+  <category>model reduction</category>
+  <category>PDEs</category>
+  <category>spheroids</category>
+  <category>identifiability</category>
+  <guid>https://chloelzebub.github.io/posts/01-pde-modes-spheroid/</guid>
+  <pubDate>Sun, 13 Dec 2026 05:00:00 GMT</pubDate>
+  <media:content url="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig1_sketch.png" medium="image" type="image/png" height="104" width="144"/>
+</item>
+</channel>
+</rss>

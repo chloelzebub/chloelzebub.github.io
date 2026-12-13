@@ -1,0 +1,8 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css");
+body { line-height: 1.65; }
+main p { max-width: 42rem; }
+.callout { border-radius: 2px; }
+figure img, .figure img { border: none; }
+.quarto-title .subtitle { color: #555; font-weight: 400; }
