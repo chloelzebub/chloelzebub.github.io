@@ -93,7 +93,7 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Modeling methods, applied to biology",
+    "title": "Math at the bench",
     "section": "",
     "text": "A collection of blog posts! In each post, I take a method I’ve picked up recently to address a hurdle I’ve encountered and demonstrate it on a biological question. I explore how the tool works in that biological context, focusing on what’s gained and where it struggles. All the code for each figure is public, along with the code that implements the method on the post’s biological problem.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nReplacing a diffusion PDE with a few modes\n\n\nDrug penetration into a tumor spheroid\n\n\n\nmodel reduction\n\nPDEs\n\nspheroids\n\nidentifiability\n\n\n\n\nA few modes can stand in for a spheroid’s diffusion PDE once the fast modes have faded, and the slowest mode left out says how long that takes.\n\n\n\n\n\n\nDec 13, 2026\n\n\n\n\n\nNo matching items"
   }
