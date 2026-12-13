@@ -1,0 +1,16 @@
+---
+title: "Modeling methods, applied to biology"
+subtitle: "Each post takes one modeling method to one biological question: what I asked, what I did, what I found, and where it breaks. Code for every figure is public."
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  sort-ui: false
+  feed: true
+  filter-ui: false
+  fields: [image, date, title, subtitle, description, categories]
+page-layout: full
+title-block-banner: false
+toc: false
+---
