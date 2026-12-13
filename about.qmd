@@ -6,7 +6,7 @@ toc: false
 
 I'm a mathematician who works on the lab's side of the bench. I build mechanistic models of how drugs reach their targets and how diseases progress, and of what data can and cannot tell us about either. I think of the role as a white coat mathematician: I take questions from in vitro, in vivo and bioanalytical specialists, and from trial design more broadly, and answer each with a model built for the question.
 
-I started in pure mathematics, working on knot groups and which alternating groups they map onto. My graduate training, through an M.S. in mathematics and doctoral coursework at Penn State, took me from there to mathematical biology. Along the way I did a QSP internship at Eli Lilly and wrote a first-author paper on virtual mouse populations for preclinical lung cancer studies ([*Journal of the Royal Society Interface*, 2025](https://doi.org/10.1098/rsif.2025.0375)), with more papers on the way.
+I started in pure mathematics, working on knot groups and which alternating groups they map onto. My graduate training, through an M.S. in mathematics and doctoral coursework at Penn State, took me from there to mathematical biology. Along the way I did a QSP internship at Eli Lilly and wrote a first-author paper on virtual mouse populations for preclinical lung cancer studies ([*Journal of the Royal Society Interface*, 2025](https://doi.org/10.1098/rsif.2025.0375); [code](https://doi.org/10.5281/zenodo.17418331)), with more papers on the way.
 
 I'm now an Associate Scientist at Xyzagen. My work centers on mechanistic models: QSP models, digital twins, mechanistic model-based meta-analysis, and what I call mechanistic multiverse analysis. I also build local AI and agentic setups for pharmacometric work. I use LLMs for drafting and coding. I remain skeptical of AI taking on the whole workload, so I build a lot of checks and requirements into anything I produce.
 
@@ -18,6 +18,6 @@ The first series, *Getting a drug into a tumor*, starts with [replacing a diffus
 
 ## Contact
 
-[LinkedIn](https://www.linkedin.com/in/chloe-george-9a25a4393) · [GitHub](https://github.com/chloelzebub)
+[LinkedIn](https://www.linkedin.com/in/chloe-george-9a25a4393) · [GitHub](https://github.com/chloelzebub) · [ORCID](https://orcid.org/0009-0005-4689-5481)
 
 All data in these posts are public or simulated. Views are my own and not those of my employer.

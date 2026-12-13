@@ -17,6 +17,8 @@ website:
         href: https://www.linkedin.com/in/chloe-george-9a25a4393
       - icon: github
         href: https://github.com/chloelzebub
+      - text: ORCID
+        href: https://orcid.org/0009-0005-4689-5481
       - icon: rss
         href: index.xml
   page-footer:
