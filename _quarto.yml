@@ -1,0 +1,34 @@
+project:
+  type: website
+
+website:
+  title: "Chloe George"
+  site-url: https://chloelzebub.github.io
+  repo-url: https://github.com/chloelzebub/chloelzebub.github.io
+  description: "Modeling methods applied to biological problems."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Posts
+      - href: about.qmd
+        text: About
+    right:
+      - icon: linkedin
+        href: https://www.linkedin.com/in/chloe-george-9a25a4393
+      - icon: github
+        href: https://github.com/chloelzebub
+      - icon: rss
+        href: index.xml
+  page-footer:
+    left: "© 2026 Chloe George · Text CC BY 4.0 · Code MIT"
+    right: "Views are my own."
+
+format:
+  html:
+    theme: [cosmo, theme.scss]
+    css: styles.css
+    toc: true
+    toc-location: left
+    fig-width: 6.4
+    html-math-method: mathjax
+    code-copy: true
