@@ -1,5 +1,5 @@
 ---
-title: "Modeling methods, applied to biology"
+title: "Math at the bench"
 listing:
   contents: posts
   sort: "date desc"
