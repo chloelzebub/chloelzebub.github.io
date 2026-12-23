@@ -14,4 +14,6 @@ title-block-banner: false
 toc: false
 ---
 
+![](banner.png){width=100% fig-alt="Hand-drawn pipeline from a model switchboard through an atlas and four studies to a digital twin (synthetic data)"}
+
 A collection of blog posts! In each post, I take a method I've picked up recently to address a hurdle I've encountered and demonstrate it on a biological question. I explore how the tool works in that biological context, focusing on what's gained and where it struggles. All the code for each figure is public, along with the code that implements the method on the post's biological problem.

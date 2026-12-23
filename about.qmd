@@ -4,6 +4,8 @@ subtitle: "Chloe George, white coat mathematician"
 toc: false
 ---
 
+![](banner.png){width=100% fig-alt="Hand-drawn pipeline from a model switchboard through an atlas and four studies to a digital twin (synthetic data)"}
+
 I'm a mathematician who works on the lab's side of the bench. I build mechanistic models of how drugs reach their targets and how diseases progress, and of what data can and cannot tell us about either. I think of the role as a white coat mathematician: I take questions from in vitro, in vivo and bioanalytical specialists, and from trial design more broadly, and answer each with a model built for the question.
 
 I started in pure mathematics, working on Fourier analysis on locally compact topological groups and alternating quotients of twist knot groups. My graduate training, through an M.S. in mathematics at University of Minnesota Duluth and doctoral coursework at Penn State, took me from there to mathematical biology. Along the way I did a QSP internship at Eli Lilly and wrote a first-author paper on virtual mouse populations for preclinical lung cancer studies ([*Journal of the Royal Society Interface*, 2025](https://doi.org/10.1098/rsif.2025.0375); [code](https://doi.org/10.5281/zenodo.17418331)), with more papers on the way.
