@@ -1,0 +1,309 @@
+---
+title: "How small can a body model be?"
+subtitle: "Gardening a PBPK model down to a tumor"
+author: "Chloe George"
+date: 2026-12-23
+description: "Compartmental gardening: six verbs for editing a whole-body PBPK model down to what one tumor question needs, and what each edit has to preserve."
+categories: [model reduction, PBPK, tumor growth inhibition, adaptive complexity]
+image: figures/fig1_garden.png
+bibliography: refs.bib
+number-sections: true
+language:
+  crossref-nte-title: "Deep dive"
+  crossref-nte-prefix: "Deep dive"
+  crossref-tip-title: "Biology note"
+  crossref-tip-prefix: "Biology note"
+  callout-tip-title: "Biology note"
+  callout-note-title: "Deep dive"
+---
+
+
+**Summary.** A whole-body PBPK model for a drug and a tumor can easily have 15 compartments, and more at finer levels of granularity. As a modeler, I often wonder what level of complexity is necessary to answer a question. The finest model is still helpful to have; my recommendation is a hierarchical model that collapses or expands based on the question. I call this principle 'adaptive complexity': build out to your heart's content and readapt the model based on context. Doing so for the compartments of a model is what I call compartmental gardening, and it's what I explore in this post. Starting from a fine whole-body PBPK model with a tumor, I extract a model for a given question with six verbs: arrange, prune, mass, divide, shape, and graft. Every edit preserved tumor exposure (AUC) exactly, provided the liver's clearance was converted when the liver was massed with the blood. For a drug whose effect is linear in concentration, three compartments predicted the same tumor as 15 within 0.01%. For a drug whose effect saturates, the shape of the concentration curve mattered: four compartments were within 0.6% and three were 4% off, massing a lipophilic adipose was up to 60% off, and choices about the tumor's own membrane or core moved the answer by up to 98%. How far a model can collapse depends on the question; here, on the drug-effect model grafted onto the tumor.
+
+> **Series.** Getting a drug into a tumor. [Post 01](../01-pde-modes-spheroid/index.qmd) asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.
+
+> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Repository: [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code).
+
+## Introduction {#sec-intro}
+
+A physiologically based pharmacokinetic (PBPK) model describes the body as tissues connected by the circulating blood, each tissue a compartment with its own volume, blood flow and affinity for the drug (@tip-pbpk). The tissue list is long because the model is meant to serve many questions, and it grows with each further level of granularity. As a modeler, I often wonder what level of complexity one question needs. The finest model is still worth having. My recommendation is a hierarchical model that collapses or expands with the question, a principle I call adaptive complexity: build out as far as the biology is known, then readapt the model to the context.
+
+Compartmental gardening is the practice of adaptive complexity on a model's compartments. I call a model's set of compartments and arrows its garden, and I sort the edits that extract a smaller garden for a given question into six verbs: arrange, prune, mass, divide, shape and graft (@sec-verbs). None of the edits is new. Lumping tissues with similar kinetics is common practice for reducing PBPK models [@jonesBasicConceptsPhysiologically2013; @caoApplicationsMinimalPhysiologicallybased2012], and pruning is a quasi-steady-state reduction (@nte-qss). The verbs are my way of keeping track of which edit was made and what it has to preserve.
+
+The question here is the one from post 01, moved from a dish to a mouse: does enough drug reach a tumor to slow its growth? Starting from a fine whole-body garden for a generic small molecule given by intravenous bolus, I ask how few compartments predict the same tumor response, and what an edit has to preserve for that to hold.
+
+The answer has two parts. Tumor exposure survives every edit I tried, exactly, and I show why (@sec-auc). Whether exposure is enough depends on the drug-effect model grafted onto the tumor: a linear effect sees only the exposure (@sec-linear), and a saturating effect sees the shape of the curve (@sec-saturating, @sec-tumor).
+
+::: {#tip-pbpk .callout-tip collapse="true"}
+## PBPK models
+
+A PBPK model consists of compartments that correspond to tissues, connected by the circulating blood. Each compartment has a tissue volume and a blood flow specific to the species [@jonesBasicConceptsPhysiologically2013]. The drug enters through one number per tissue, the tissue-to-plasma partition coefficient $K_p$: the ratio of total drug concentration in the tissue to that in plasma at steady state. $K_p$ values can be measured, or predicted from tissue composition and the drug's physicochemical properties [@jonesBasicConceptsPhysiologically2013].
+
+A tissue is usually modeled in one of two ways. In a perfusion-limited tissue, blood flow is the limiting process, which tends to hold for small lipophilic molecules. In a permeability-limited tissue, crossing the cell membrane is the limiting process, which tends to hold for larger polar molecules. Generic models used in drug discovery take all tissues as perfusion-limited and the liver and kidney as the only sites of clearance [@jonesBasicConceptsPhysiologically2013]. The garden in this post follows that pattern, with clearance in the liver only.
+:::
+
+## The garden {#sec-garden}
+
+Each compartment has a volume $V$ and a partition coefficient $K_p$, how strongly the tissue holds drug relative to plasma. Blood leaving a compartment carries the concentration $C_\text{out} = A/(VK_p)$, where $A$ is the amount of drug in it. An arrow from compartment $s$ to compartment $d$ with blood flow $Q$ moves drug at the rate $Q\,C_{\text{out},s}$, and clearance acts on the same $C_\text{out}$. Stacking the amounts into a vector $\mathbf{A}$ gives one linear system,
+
+$$
+\frac{d\mathbf{A}}{dt} = M\,\mathbf{A},
+$$ {#eq-garden}
+
+where each arrow from $s$ to $d$ adds $Q/(V_sK_{p,s})$ to entry $(d,s)$ of $M$ and subtracts it from entry $(s,s)$. This is the shell chain of post 01 with a different wiring: tissues sit side by side between arterial and venous blood instead of in a line. Each column of $M$ sums to zero except where clearance removes drug, which is mass balance, and the eigenvalues of $M$ are the garden's time scales. They run from about one second to 96 minutes.
+
+The full garden, the finest model in this post, has 15 compartments (@fig-garden, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a "rest of body" compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (@nte-params). The dose is a 250 µg bolus (10 mg/kg) into venous blood.
+
+![Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.](figures/fig1_garden.png){#fig-garden}
+
+::: {#nte-params .callout-note collapse="true"}
+## The illustrative garden
+
+Volumes, fractions of cardiac output and $K_p$, for a cardiac output of 10 mL/min. These values are illustrative and are not taken from a physiology table.
+
+| Tissue | $V$ (mL) | Flow fraction | $K_p$ | $\tau = VK_p/Q$ (min) |
+|---|---|---|---|---|
+| heart | 0.12 | 0.066 | 2 | 0.36 |
+| brain | 0.42 | 0.033 | 0.5 | 0.64 |
+| kidney | 0.42 | 0.091 | 4 | 1.85 |
+| bone | 2.70 | 0.110 | 1 | 2.45 |
+| muscle | 9.60 | 0.159 | 3 | 18.1 |
+| skin | 4.10 | 0.058 | 3 | 21.2 |
+| adipose | 1.80 | 0.070 | 8 | 20.6 |
+| gut (to liver) | 1.05 | 0.140 | 3 | 2.25 |
+| spleen (to liver) | 0.09 | 0.011 | 3 | 2.45 |
+| tumor | 0.30 | 0.010 | 2 | 6.0 |
+| liver | 1.37 | 0.020 arterial | 5 | 4.0 |
+
+Blood: venous 1.2 mL, arterial 0.6 mL; lung 0.18 mL with $K_p = 1$; rest of body 1.0 mL with $K_p = 1$ and the remaining 23.2% of cardiac output. The liver's intrinsic clearance is $CL_\text{int} = 1.7$ mL/min, acting on the concentration in blood leaving the liver.
+:::
+
+## Six edits {#sec-verbs}
+
+Gardening has six verbs, one for each kind of edit a modeler makes to a wiring diagram. Four change the diagram, one changes what an arrow does, and one adds new wiring.
+
+- **Arrange**: choose which compartments are in the garden at all. The question picks them; the tumor is in because the question is about the tumor.
+- **Prune**: cut the arrows of a compartment that keeps pace with blood, and keep its storage in blood.
+- **Mass**: merge compartments that behave alike into one.
+- **Divide**: split a compartment whose inside matters, such as a tumor's rim and core.
+- **Shape**: choose the law an arrow follows, such as perfusion-limited or permeability-limited transport.
+- **Graft**: attach a module the garden drives, here a tumor growth-inhibition model.
+
+The first question for pruning and massing is how fast each compartment follows the blood. For a perfusion-limited tissue,
+
+$$
+VK_p\,\frac{dC_\text{out}}{dt} = Q\,(C_\text{art} - C_\text{out}), \qquad \tau = \frac{VK_p}{Q},
+$$ {#eq-tau}
+
+so $\tau$ is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (@fig-tau).
+
+![Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment's $\tau = VK_p/Q$. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.](figures/fig2_time_constants.png){#fig-tau}
+
+**Prune.** A compartment with $\tau$ much shorter than the earliest time of interest stays in step with blood, so $A_\text{tissue} \approx VK_p\,C_\text{blood}$. Its arrows carry a lot of blood back and forth but almost no net drug once the short catch-up is over. Pruning cuts them and adds the tissue's storage to blood, $(VK_p)_\text{blood} \leftarrow (VK_p)_\text{blood} + VK_p$. This is the quasi-steady-state step behind Michaelis–Menten kinetics (@nte-qss).
+
+**Mass.** Compartments with similar $\tau$ that sit in the same place in the flow move together, and lumping tissues with similar kinetics is the usual route to a smaller PBPK model [@caoApplicationsMinimalPhysiologicallybased2012; @snowdenModelReductionMathematical2018]. Merging sums volumes, storage and flows,
+
+$$
+V_L = \sum_i V_i, \qquad K_{p,L} = \frac{\sum_i V_iK_{p,i}}{\sum_i V_i}, \qquad Q_L = \sum_i Q_i ,
+$$ {#eq-mass}
+
+and arrows inside the new compartment disappear. When the $\tau_i$ are equal this is exact (@nte-mass). "Same place in the flow" matters as much as $\tau$: gut and spleen both drain into the liver, so they can be massed with each other but not with bone, which drains into venous blood.
+
+**Clearance has to be converted.** In the full garden the liver clears only what blood brings it, so its clearance seen from blood is limited by hepatic blood flow $Q_h$. Merging the liver into blood removes that limit, and the intrinsic clearance has to be replaced by the blood clearance of the well-stirred liver model,
+
+$$
+CL_\text{blood} = \frac{Q_h\,CL_\text{int}}{Q_h + CL_\text{int}} ,
+$$ {#eq-wellstirred}
+
+which is 0.85 mL/min here, half of $CL_\text{int}$. Cao and Jusko's minimal PBPK model with a liver compartment is built on the same well-stirred relation [@caoApplicationsMinimalPhysiologicallybased2012]. In this garden the conversion is exact, as @sec-auc shows.
+
+::: {#nte-qss .callout-note collapse="true"}
+## Pruning is a quasi-steady-state reduction
+
+Michaelis–Menten kinetics come from pruning the enzyme–substrate complex. With $E + S \rightleftharpoons C \to E + P$,
+
+$$
+\frac{dC}{dt} = k_1 E S - (k_{-1} + k_2)C, \qquad E = E_0 - C .
+$$
+
+If the complex equilibrates fast compared with the substrate, set $dC/dt \approx 0$ and solve: $C = E_0S/(K_m + S)$ with $K_m = (k_{-1} + k_2)/k_1$, and the rate of product formation is $k_2C = V_\text{max}S/(K_m + S)$. The complex's two arrows are replaced by its equilibrium value.
+
+Pruning a tissue is the same move. Setting $dC_\text{out}/dt \approx 0$ in @eq-tau gives $C_\text{out} = C_\text{art}$, so the tissue holds $VK_p\,C_\text{art}$ and its arrows carry no net drug. Adding that storage to blood keeps the mass balance right; dropping the tissue altogether would not. In both cases the error lasts about one time constant of the pruned variable after each change in its input.
+:::
+
+::: {#nte-mass .callout-note collapse="true"}
+## Massing is exact when the time constants match
+
+Write each tissue as $\dot A_i = Q_iC_\text{art} - A_i/\tau_i$. If every $\tau_i = \tau$, the sum $A_L = \sum_i A_i$ obeys
+
+$$
+\dot A_L = \Big(\sum_i Q_i\Big)C_\text{art} - \frac{A_L}{\tau},
+$$
+
+which is one tissue with flow $Q_L$ and time constant $\tau$, so $V_LK_{p,L} = \tau Q_L$, as in @eq-mass. With unequal $\tau_i$ the merged compartment has the summed storage of its members but a single time constant, and the error grows with their spread.
+
+In matrix terms, massing applies a lumping matrix $L$ with one row per new compartment and ones over its members. It is exact when a smaller matrix $\hat M$ exists with $LM = \hat M L$, so that the lumped amounts obey a closed system of their own. Proper lumping of this kind is the commonly applied method for reducing PBPK models [@snowdenModelReductionMathematical2018].
+
+Checked in the code: with skin's $K_p$ adjusted so that its $\tau$ equals muscle's, the massed and unmassed gardens differ by $3\times10^{-14}$ µg/mL in plasma.
+:::
+
+## The ladder and the graft {#sec-ladder}
+
+Starting from the full garden, I applied the edits one at a time, each step one verb on one or two compartments, from 15 compartments down to 3 (@tbl-ladder). The order follows $\tau$: fast compartments are pruned first, then compartments with matching $\tau$ are massed, and the liver goes into blood last.
+
+The graft is the tumor growth-inhibition model of Simeoni and colleagues [@simeoniPredictivePharmacokineticPharmacodynamicModeling2004]. Untreated tumors grow exponentially and then linearly. Drug moves proliferating cells $x_1$ into a chain of three damaged states that die after a delay,
+
+$$
+\begin{aligned}
+\dot x_1 &= \frac{\lambda_0 x_1}{\big[1 + (\lambda_0 w/\lambda_1)^{\psi}\big]^{1/\psi}} - \kappa(C)\,x_1, \\
+\dot x_2 &= \kappa(C)\,x_1 - k_1x_2, \\
+\dot x_{3,4} &= k_1(x_{2,3} - x_{3,4}),
+\end{aligned}
+$$ {#eq-tgi}
+
+with tumor weight $w = x_1 + x_2 + x_3 + x_4$ and $\psi = 20$, which makes the switch from exponential to linear growth sharp. In the published model the kill rate is linear in concentration, $\kappa(C) = k_2C$. I ran every edit with that linear effect and with a saturating one,
+
+$$
+\kappa(C) = \frac{E_\text{max}\,C}{EC_{50} + C},
+$$ {#eq-emax}
+
+with $EC_{50} = 0.5$ µg/mL, far below the tumor's peak concentration of 11 µg/mL, so that the effect is saturated at the peak. The concentration $C$ is the tumor's, taken from the garden, and the dosing is five daily 250 µg boluses, on days 0 to 4. I compare tumor weights at day 21, 17 days after the last dose. The graft's parameters are illustrative (@nte-graft), and @nte-numerics describes the numerical checks.
+
+| Step | Verb | N | Peak ratio | Worst fold | Day-21 change, linear | Day-21 change, saturating |
+|---|---|---|---|---|---|---|
+| venous + arterial | mass | 14 | 0.999 | 1.000 | 0.00% | −0.01% |
+| lung, heart, brain, rest | prune | 13 → 10 | 0.999–1.014 | 1.000 | 0.00% | −0.01% to 0.00% |
+| kidney | prune | 9 | 1.036 | 1.001 | 0.00% | +0.02% |
+| muscle + skin + adipose | mass | 7 | 1.036 | 1.003 | 0.00% | +0.03% |
+| gut + spleen | mass | 6 | 1.035 | 1.003 | 0.00% | +0.03% |
+| bone | prune | 5 | 1.046 | 1.004 | 0.00% | +0.07% |
+| portal + liver | mass | 4 | 1.073 | 1.034 | 0.00% | +0.6% |
+| liver into blood, clearance converted | mass | 3 | 0.855 | 1.22 | −0.01% | −4.2% |
+| liver into blood, clearance carried over | mass | 3 | 0.755 | 14.4 | +118% | +32% |
+
+: The reduction ladder, each row against the full garden; N is the number of compartments left. "Peak ratio" is the tumor's peak concentration against the full garden's. Tumor exposure (AUC) is unchanged in every row except the last, where it is halved. "Worst fold" is the largest ratio between the two tumor curves where the full curve is above 1% of its peak, after the first 30 min, while the curves are still rising to their peaks. Full garden at day 21: 0.697 g with the linear effect, 1.289 g with the saturating effect, 2.40 g with no drug. {#tbl-ladder}
+
+::: {#nte-graft .callout-note collapse="true"}
+## The graft's parameters
+
+$\lambda_0 = 0.30$/day, $\lambda_1 = 0.10$ g/day, $k_1 = 1$/day, starting weight $w_0 = 0.3$ g. Linear effect: $k_2 = 2.5$ mL/µg/day. Saturating effect: $E_\text{max} = 4$/day, $EC_{50} = 0.5$ µg/mL. These are illustrative. Two of them are close to values fitted for paclitaxel in A2780 xenografts, $\lambda_0 = 0.27$–$0.31$/day and $k_1 = 0.97$/day [@simeoniPredictivePharmacokineticPharmacodynamicModeling2004]; the others are not taken from that paper.
+
+Two differences from the published model. There the drug effect is driven by plasma concentration, on the assumption that plasma and tumor equilibrate rapidly [@simeoniPredictivePharmacokineticPharmacodynamicModeling2004]; here it is driven by the tumor compartment, since the tumor's concentration is what the garden is for. And the saturating effect is my variation: the published model has the linear effect only.
+:::
+
+::: {#nte-numerics .callout-note collapse="true"}
+## Numerical checks
+
+- **Mass balance.** Columns of $M$ sum to zero outside the liver to $4\times10^{-16}$.
+- **Two solvers.** Plasma curves from the eigenvectors of $M$ and from a stiff ODE solver agree to $6\times10^{-9}$ relative.
+- **Exposure.** AUCs are computed without integrating in time, from $\int_0^\infty \mathbf{A}\,dt = -M^{-1}\mathbf{A}(0)$, and match the closed form of @nte-auc to $10^{-12}$.
+- **The peak.** The tumor concentration peaks 2.8 min after a bolus, while the tumor changes over days. A concentration sampled every 5 min misses part of each peak: it loses 4% of the exposure in the first ten hours, and in a first version of this analysis it produced apparent differences of up to 5% in day-21 weight between gardens whose exact responses agree to 0.01%. The code evaluates the concentration exactly from the eigenvectors of $M$ and restarts an adaptive stiff solver at every dose, with relative tolerance $10^{-9}$.
+:::
+
+## Results {#sec-results}
+
+### Every edit preserves tumor exposure exactly {#sec-auc}
+
+Tumor AUC was the same in every garden on the ladder, to twelve digits, as long as the liver's clearance was converted. The reason is that tumor AUC does not depend on most of the garden at all (@nte-auc):
+
+$$
+\text{AUC}_\text{tumor} = K_{p,\text{tumor}}\,\frac{\text{Dose}}{CL_\text{blood}} ,
+$$ {#eq-auc}
+
+with $CL_\text{blood}$ the well-stirred clearance of @eq-wellstirred. No volume appears in @eq-auc, no flow outside the liver, and no partition coefficient other than the tumor's. Pruning and massing change volumes, flows and partition coefficients of other tissues, so they cannot change tumor exposure. Merging the liver into blood does change the liver's balance, and @eq-wellstirred is the conversion that leaves @eq-auc as it was. To see what the conversion is worth, carry the intrinsic clearance over unchanged: clearance from blood doubles and tumor exposure is halved (@tbl-ladder, last row).
+
+::: {#nte-auc .callout-note collapse="true"}
+## Why exposure survives every edit
+
+Integrate @eq-garden from $t = 0$ to $\infty$. All drug is eventually cleared, so $\mathbf{A}(\infty) = 0$ and
+
+$$
+-\mathbf{A}(0) = M\int_0^\infty \mathbf{A}\,dt .
+$$
+
+Row by row, this is each compartment's balance written for exposures instead of concentrations. Write $\bar C_i$ for the AUC of the blood leaving compartment $i$.
+
+**A tissue that does not clear drug.** Blood arrives with exposure $\bar C_\text{art}$ and leaves with $\bar C_i$, and nothing accumulates in the end: $Q_i(\bar C_\text{art} - \bar C_i) = 0$. So $\bar C_i = \bar C_\text{art}$ for every such tissue, whatever its volume, flow or $K_p$. The tissue's own concentration is $K_{p,i}$ times that of the blood leaving it, so its exposure is $K_{p,i}\,\bar C_\text{art}$.
+
+**The liver.** Its inflows, from the hepatic artery and from gut and spleen, all carry $\bar C_\text{art}$, and it loses drug to venous blood and to clearance: $Q_h\,\bar C_\text{art} = (Q_h + CL_\text{int})\,\bar C_\text{liver}$.
+
+**The whole body.** Everything dosed is cleared: $\text{Dose} = CL_\text{int}\,\bar C_\text{liver}$.
+
+Combining the last two,
+
+$$
+\bar C_\text{art} = \text{Dose}\,\frac{Q_h + CL_\text{int}}{Q_h\,CL_\text{int}} = \frac{\text{Dose}}{CL_\text{blood}},
+$$
+
+and the tumor's exposure is $K_{p,\text{tumor}}$ times this, which is @eq-auc. With the numbers of this garden, $2 \times 250/0.8525 = 586.5$ µg·min/mL, which is what the code returns.
+
+The same argument covers the two edits on the tumor itself. A membrane between a vascular and an extravascular space passes no net drug in the end, so both spaces have the exposure they had before. A core that exchanges only with the rim has the rim's exposure. Shaping and dividing change when the tumor sees drug and leave the total alone.
+:::
+
+### A linear drug effect sees only the exposure {#sec-linear}
+
+With the linear effect, every converted garden on the ladder predicted the same tumor: day-21 weights agreed with the full garden to 0.01% all the way down to three compartments (@tbl-ladder), although the three-compartment tumor curve differed from the full one by up to 22% and its peak was 15% lower (@fig-ladder A).
+
+I think this is because the drug is fast and the tumor is slow. Each dose passes through the tumor in minutes to hours, while the tumor grows and its damaged cells die over days. Over one dose the proliferating cells are multiplied by about $e^{-k_2\,\text{AUC}}$, ignoring growth during the dose, and nothing else about the curve enters. Simeoni and colleagues make the related observation for tumors treated in their exponential phase: the delay in tumor growth depends on the drug's AUC and not on the shape of its concentration curve [@simeoniPredictivePharmacokineticPharmacodynamicModeling2004].
+
+The explanation predicts where the result should start to fail: when an edit stretches the exposure toward the tumor's own time scale. It did. Across every edit in this post, the largest change with the linear effect was 1.3%, for a tumor core that exchanges so slowly with the rim that its concentration peaks 3.4 h after the dose (@sec-tumor).
+
+With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.
+
+![Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor's peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.](figures/fig3_ladder.png){#fig-ladder}
+
+### A saturating effect sees the shape of the curve {#sec-saturating}
+
+With the saturating effect the ladder held to four compartments, within 0.6%, and the step to three moved day-21 weight by 4.2% (@fig-ladder B). Merging the liver into blood lowers and delays the tumor's peak, and a saturating effect responds to that even though the area is the same.
+
+The direction of the response follows from the shape of @eq-emax. The kill rate is a concave function of concentration, so of two curves with the same area, the flatter one kills more: concentration far above $EC_{50}$ adds almost nothing, and time spent near $EC_{50}$ counts in full.
+
+Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different $\tau$ into one compartment. At an adipose $K_p$ of 200 ($\tau = 514$ min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around $EC_{50}$ (@fig-lipophilic A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (@fig-lipophilic B). The error was 4% at an adipose $K_p$ of 60 and 29% at 100.
+
+![Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose $K_p = 200$, full garden and six compartments; the dotted line is the $EC_{50}$ of the saturating effect. (B) Across adipose $K_p$, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.](figures/fig4_lipophilic.png){#fig-lipophilic}
+
+### Edits on the tumor itself move the answer most {#sec-tumor}
+
+Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-limited tumor by a vascular and an extravascular space joined by a membrane with permeability-surface product $PS$. Dividing it splits off a core, 60% of the volume, that exchanges only with the rim. Neither changes tumor exposure (@nte-auc), and with the linear effect neither moved day-21 weight by more than 1.3%.
+
+With the saturating effect they moved it more than anything on the ladder (@fig-edits). A membrane with $PS/Q = 0.1$ lowered the tumor's peak to a quarter and the day-21 weight by 22%; at $PS/Q = 0.01$ the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.
+
+![With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose $K_p$ 60 to 200), six compartments against full; shaping the tumor's arrow ($PS/Q$ from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.](figures/fig5_edits.png){#fig-edits}
+
+I would not read these numbers as predictions about a slow membrane; the parameters are illustrative, and a 97% change says mostly that this graft is sensitive. The ranking is what I take from it. In the default garden, collapsing twelve compartments of the body changed the tumor prediction by about 4% at most. One choice about the tumor's own arrow, with the body untouched, changed it by more than 20%.
+
+### How small is small enough {#sec-small}
+
+The answer depends on the question, which here means the graft, and it can be read off before simulating.
+
+1. **Linear effect, drug much faster than the tumor.** Only exposure matters, and @eq-auc says what exposure needs: the tumor's $K_p$ and the blood clearance. Three compartments are enough.
+2. **Saturating effect.** The curve matters near $EC_{50}$. Reduce while the reduced tumor curve stays close to the full one at those concentrations, and check on the grafted output. Here that allowed four compartments at a 1% tolerance and three at 5%.
+3. **Either effect.** Settle the tumor's own arrow first. No tolerance on the body model is worth setting while a choice at the tumor moves the answer by 20%.
+
+Post 01's good-enough rule came from the first mode left out. The rule here comes from the graft: find what the grafted model responds to, and keep that.
+
+## Discussion {#sec-discussion}
+
+For this question, a fifteen-compartment garden collapsed to three with tumor exposure unchanged, exactly, and with the tumor response unchanged to within 0.01% when the drug effect was linear. The edits that were safe could be read off the time constants: prune what keeps pace with blood, mass what has matching $\tau$ and drains to the same place. The edit that was not safe could be read off the wiring: merging an eliminating organ into blood removes its flow limit, and the clearance has to be converted.
+
+My first idea was that exposure would be too crude a judge of a reduction. For a linear effect that idea was wrong, for a reason with a short proof (@nte-auc). It was right for a saturating effect, where the same exposure delivered as a flatter curve gave a different tumor. Which case applies is decided by the drug's pharmacology, so the question sets how far the garden can collapse.
+
+Three limits apply to every number here. The physiology and the graft's parameters are illustrative, so the specific values will move with a real mouse and a real drug; @eq-auc and the ranking of edits will not. The tumor's volume in the garden is fixed while the grafted tumor grows and shrinks. And I tested one saturating effect, with $EC_{50}$ well below the peak; an $EC_{50}$ near or above the peak would behave more like the linear case.
+
+Where I would use this: keep the fine model as the reference, and before fitting to sparse tumor data, extract the garden the question needs. When the question changes, go back to the fine model and garden again; that is adaptive complexity in practice. What I would check, in order:
+
+1. **The graft.** Is the effect linear in concentration over the range the tumor sees? If so, exposure is the target.
+2. **Eliminating organs.** Convert clearance with @eq-wellstirred when a clearing organ is merged into blood.
+3. **Time constants.** Prune compartments with $\tau$ well under the earliest time of interest; mass compartments with matching $\tau$ that drain to the same place. For a lipophilic drug, check the slow tissues' $\tau$ before massing them.
+4. **The tumor's arrow.** Perfusion-limited or permeability-limited, one compartment or rim and core: decide these before the body model, and treat them as assumptions to vary.
+
+Every choice in that list could have gone another way. Post 03 takes that literally: it turns each assumption into a switch, runs every combination, and asks which predictions survive.
+
+## Code and data availability {#sec-code}
+
+All results come from simulations. The code is at [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code), in `posts/02-compartmental-gardening/`; `python run.py 02` from the repository root runs the analyses and then one script per figure. `code/garden.py` holds the garden, the six edits and the graft; `code/ladder_results.py`, `code/adipose_sweep.py` and `code/shape_divide.py` write the tables in `results/`. Tests are in `code/tests/`.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
