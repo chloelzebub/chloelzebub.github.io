@@ -1,0 +1,31 @@
+<script>
+// Font switch: Montserrat (default) or OpenDyslexic. The choice is remembered in this browser.
+(function () {
+  var root = document.documentElement;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-link font-toggle";
+  btn.title = "Switch the text to OpenDyslexic, a typeface designed for dyslexic readers. Nothing is installed; the font loads in the page. See the About page.";
+  function show() {
+    var on = root.classList.contains("font-dyslexic");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  btn.addEventListener("click", function () {
+    var on = root.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    show();
+  });
+  show();
+  var list = document.querySelector("#navbarCollapse ul.navbar-nav.ms-auto");
+  if (list) {
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    li.appendChild(btn);
+    list.insertBefore(li, list.firstChild);
+  } else {
+    btn.classList.add("font-toggle-floating");
+    document.body.appendChild(btn);
+  }
+})();
+</script>

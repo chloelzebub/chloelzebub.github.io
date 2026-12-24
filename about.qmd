@@ -18,6 +18,10 @@ Each post takes one modeling method to one biological question. The posts are wr
 
 The first series, *Getting a drug into a tumor*, starts with [replacing a diffusion PDE with a few modes](posts/01-pde-modes-spheroid/index.qmd).
 
+## Reading options
+
+The button in the top bar, "Dyslexia-friendly font", switches the site's text from Montserrat to [OpenDyslexic](https://opendyslexic.org), a free typeface designed for dyslexic readers. Nothing is installed on your device: the font loads in the page the first time the button is used, and the choice is remembered in your browser. Press the button again to switch back.
+
 ## Contact
 
 [LinkedIn](https://www.linkedin.com/in/chloe-george-9a25a4393) · [GitHub](https://github.com/chloelzebub) · [ORCID](https://orcid.org/0009-0005-4689-5481)

@@ -14,21 +14,26 @@ website:
         text: About
     right:
       - icon: linkedin
+        aria-label: "LinkedIn profile"
         href: https://www.linkedin.com/in/chloe-george-9a25a4393
       - icon: github
+        aria-label: "GitHub profile"
         href: https://github.com/chloelzebub
       - text: ORCID
         href: https://orcid.org/0009-0005-4689-5481
       - icon: rss
+        aria-label: "RSS feed"
         href: index.xml
   page-footer:
-    left: "© 2026 Chloe George · Text CC BY 4.0 · Code MIT"
+    left: "© 2026 Chloe George · Text&nbsp;CC&nbsp;BY&nbsp;4.0 · Code&nbsp;MIT"
     right: "Views are my own."
 
 format:
   html:
     theme: [cosmo, theme.scss]
     css: styles.css
+    include-in-header: font-head.html
+    include-after-body: font-toggle.html
     toc: true
     toc-location: left
     fig-width: 6.4

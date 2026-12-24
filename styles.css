@@ -1,8 +1,30 @@
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css");
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css");
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css");
 body { line-height: 1.65; }
 main p { max-width: 42rem; }
 .callout { border-radius: 2px; }
 figure img, .figure img { border: none; }
 .quarto-title .subtitle { color: #555; font-weight: 400; }
+
+/* Font switch (font-toggle.html): OpenDyslexic for text, headings and menus; code and math keep their own fonts. */
+html.font-dyslexic {
+  --bs-body-font-family: "OpenDyslexic", "Montserrat", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --bs-font-sans-serif: var(--bs-body-font-family);
+}
+html.font-dyslexic body,
+html.font-dyslexic .navbar,
+html.font-dyslexic .sidebar,
+html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3, html.font-dyslexic h4,
+html.font-dyslexic .quarto-title .title, html.font-dyslexic .quarto-title .subtitle,
+html.font-dyslexic button, html.font-dyslexic input { font-family: var(--bs-body-font-family); }
+html.font-dyslexic body { font-size: 0.95rem; line-height: 1.8; }
+html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3, html.font-dyslexic h4 { font-weight: 700; }
+html.font-dyslexic code, html.font-dyslexic pre { font-family: var(--bs-font-monospace); }
+.font-toggle { background: none; border: 0; cursor: pointer; font: inherit; }
+.font-toggle[aria-pressed="true"] { font-weight: 600; }
+.font-toggle:focus-visible { outline: 2px solid #0072B2; outline-offset: 2px; }
+.font-toggle-floating { position: fixed; right: 1rem; bottom: 1rem; background: #fff; border: 1px solid #ccc; border-radius: 2px; padding: 0.3rem 0.6rem; z-index: 1000; }

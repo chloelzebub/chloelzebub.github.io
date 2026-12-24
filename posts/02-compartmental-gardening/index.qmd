@@ -22,7 +22,7 @@ language:
 
 > **Series.** Getting a drug into a tumor. [Post 01](../01-pde-modes-spheroid/index.qmd) asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.
 
-> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Repository: [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code).
+> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Code for this post: [blog-code/posts/02-compartmental-gardening](https://github.com/chloelzebub/blog-code/tree/main/posts/02-compartmental-gardening).
 
 ## Introduction {#sec-intro}
 
@@ -54,7 +54,7 @@ where each arrow from $s$ to $d$ adds $Q/(V_sK_{p,s})$ to entry $(d,s)$ of $M$ a
 
 The full garden, the finest model in this post, has 15 compartments (@fig-garden, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a "rest of body" compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (@nte-params). The dose is a 250 µg bolus (10 mg/kg) into venous blood.
 
-![Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.](figures/fig1_garden.png){#fig-garden}
+![Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.](figures/fig1_garden.png){#fig-garden fig-alt="Wiring diagram of fifteen tissue compartments between arterial and venous blood, marked for pruning and massing, beside the six-compartment version with a growth-inhibition module attached to the tumor."}
 
 ::: {#nte-params .callout-note collapse="true"}
 ## The illustrative garden
@@ -97,7 +97,7 @@ $$ {#eq-tau}
 
 so $\tau$ is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (@fig-tau).
 
-![Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment's $\tau = VK_p/Q$. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.](figures/fig2_time_constants.png){#fig-tau}
+![Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment's $\tau = VK_p/Q$. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.](figures/fig2_time_constants.png){#fig-tau fig-alt="Dot plot of each compartment's time constant on a log axis, from the lung at 0.02 minutes to muscle, skin and adipose near 20 minutes."}
 
 **Prune.** A compartment with $\tau$ much shorter than the earliest time of interest stays in step with blood, so $A_\text{tissue} \approx VK_p\,C_\text{blood}$. Its arrows carry a lot of blood back and forth but almost no net drug once the short catch-up is over. Pruning cuts them and adds the tissue's storage to blood, $(VK_p)_\text{blood} \leftarrow (VK_p)_\text{blood} + VK_p$. This is the quasi-steady-state step behind Michaelis–Menten kinetics (@nte-qss).
 
@@ -250,7 +250,7 @@ The explanation predicts where the result should start to fail: when an edit str
 
 With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.
 
-![Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor's peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.](figures/fig3_ladder.png){#fig-ladder}
+![Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor's peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.](figures/fig3_ladder.png){#fig-ladder fig-alt="Two panels: tumor concentration after one dose for gardens of 15, 4 and 3 compartments, and the error in peak concentration and day-21 tumor weight against compartments left."}
 
 ### A saturating effect sees the shape of the curve {#sec-saturating}
 
@@ -260,7 +260,7 @@ The direction of the response follows from the shape of @eq-emax. The kill rate 
 
 Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different $\tau$ into one compartment. At an adipose $K_p$ of 200 ($\tau = 514$ min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around $EC_{50}$ (@fig-lipophilic A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (@fig-lipophilic B). The error was 4% at an adipose $K_p$ of 60 and 29% at 100.
 
-![Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose $K_p = 200$, full garden and six compartments; the dotted line is the $EC_{50}$ of the saturating effect. (B) Across adipose $K_p$, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.](figures/fig4_lipophilic.png){#fig-lipophilic}
+![Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose $K_p = 200$, full garden and six compartments; the dotted line is the $EC_{50}$ of the saturating effect. (B) Across adipose $K_p$, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.](figures/fig4_lipophilic.png){#fig-lipophilic fig-alt="Two panels: tumor concentration with an adipose Kp of 200 for the full and six-compartment gardens, and the six-compartment error across adipose Kp."}
 
 ### Edits on the tumor itself move the answer most {#sec-tumor}
 
@@ -268,7 +268,7 @@ Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-
 
 With the saturating effect they moved it more than anything on the ladder (@fig-edits). A membrane with $PS/Q = 0.1$ lowered the tumor's peak to a quarter and the day-21 weight by 22%; at $PS/Q = 0.01$ the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.
 
-![With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose $K_p$ 60 to 200), six compartments against full; shaping the tumor's arrow ($PS/Q$ from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.](figures/fig5_edits.png){#fig-edits}
+![With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose $K_p$ 60 to 200), six compartments against full; shaping the tumor's arrow ($PS/Q$ from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.](figures/fig5_edits.png){#fig-edits fig-alt="Dot plot of the change in day-21 tumor weight for each edit: body edits stay within a few percent and edits on the tumor reach nearly minus 100 percent."}
 
 I would not read these numbers as predictions about a slow membrane; the parameters are illustrative, and a 97% change says mostly that this graft is sensitive. The ranking is what I take from it. In the default garden, collapsing twelve compartments of the body changed the tumor prediction by about 4% at most. One choice about the tumor's own arrow, with the body untouched, changed it by more than 20%.
 

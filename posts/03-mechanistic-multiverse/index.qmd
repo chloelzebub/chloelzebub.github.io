@@ -22,7 +22,7 @@ language:
 
 > **Series.** Getting a drug into a tumor. [Post 02](../02-compartmental-gardening/index.qmd) extracted a body model for one question, one gardening edit at a time. Every such edit is a choice, and this post asks what happens to the predictions when choices go the other way. Post 04 asks what the resulting set of models can replace.
 
-> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Repository: [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code).
+> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Code for this post: [blog-code/posts/03-mechanistic-multiverse](https://github.com/chloelzebub/blog-code/tree/main/posts/03-mechanistic-multiverse).
 
 ## Introduction {#sec-intro}
 
@@ -38,7 +38,7 @@ Mechanistic multiverse analysis borrows from all of these. What it adds is an ar
 
 The question for this post: for a tumor treated with five daily doses, which predictions about the tumor after the data end are shared by every model the data allow, and which split, and on which assumption?
 
-![Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.](figures/fig1_overview.png){#fig-overview}
+![Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.](figures/fig1_overview.png){#fig-overview fig-alt="Eight sketched panels in a loop: switchboard, multiverse, data filter, Rashomon set, shared or split answers, measure next, rank switches and honest range."}
 
 ## The multiverse {#sec-multiverse}
 
@@ -104,7 +104,7 @@ The tumor concentration peaks about 3 min after each dose and the tumor changes 
 
 Of 48 configurations, 16 fit within the cutoff (@fig-fits). Exponential growth failed by a wide margin ($\Delta\chi^2 = 60$): the untreated tumors slowed down within two weeks. Logistic growth ($\Delta\chi^2 = 4.7$) and immediate cell death ($n = 0$, $\Delta\chi^2 = 5.4$) failed narrowly. Both drug-effect laws and both resistance options survived, with a resistant fraction of 0.1 costing 0.2 and a fraction of 0.3 ruled out ($\Delta\chi^2 = 5.2$). The best fit was a power law with a linear effect and one transit compartment; the truth's configuration was 0.3 behind it.
 
-![The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration's best fit, continued past the end of the data. Red: in the set ($\Delta\chi^2 \le 4$); gray: ruled out. Ticks mark the doses.](figures/fig2_fits.png){#fig-fits}
+![The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration's best fit, continued past the end of the data. Red: in the set ($\Delta\chi^2 \le 4$); gray: ruled out. Ticks mark the doses.](figures/fig2_fits.png){#fig-fits fig-alt="Two panels of tumor volume over 28 days, untreated and treated, with data to day 14 and every model's fit continued past it; fits in the set are colored and ruled-out fits are gray."}
 
 The saturating effect survived with any $EC_{50}$ from 0.05 to 20 µg/mL, all within $\Delta\chi^2 = 0.03$ of each other. One dose level cannot tell a drug that saturates from one that does not.
 
@@ -118,7 +118,7 @@ I asked the set four questions about times or doses the data did not cover (@fig
 
 **Q3, one large dose against five small ones, split on the drug-effect law.** Giving all 1250 µg on day 7 left the day-21 tumor between 1.0 and 2.0 times the size it reached with five daily doses (truth 1.37). Linear members all said 1.08 to 1.12, since a linear effect responds to total exposure (post 02) and the two schedules deliver the same exposure. Saturating members said anything from 1.0 to 2.0, since a saturating drug wastes most of a large peak. No member said the single dose was better.
 
-![Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.](figures/fig3_robust.png){#fig-answers}
+![Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.](figures/fig3_robust.png){#fig-answers fig-alt="Four dot strips, one per question, with one dot per model in the set; day-28 volume separates by growth law and the dosing comparison by drug-effect law."}
 
 The single best fit (power law, linear effect) predicted 5230 mm³ for Q1 and 1.12 for Q3, against a truth of 2650 and 1.37. On both split questions it gave one answer from the wrong side of the split. The set did not know the right answer either, but it showed which questions the data could not answer and which assumption was responsible.
 
@@ -126,7 +126,7 @@ The single best fit (power law, linear effect) predicted 5230 mm³ for Q1 and 1.
 
 The cutoff decides how many configurations survive and how wide the split answers are (@fig-cutoff). The set held 12 configurations at a cutoff of 0.5, 16 from 1 to 4.6, 20 at 5 once logistic growth entered, and 28 at 5.5 once immediate death entered. The split answers widened as the cutoff loosened: the spread of Q1 went from 1.8-fold at a cutoff of 1 to 3.1-fold at 4. The shared answers were shared only up to a point. At a cutoff of 4.5 the upper end of regrowth moved from 5.3 to 6.6 days, and at 5.4 members whose tumor regrew immediately after the last dose entered the set, opening Q2 to 0.05–6.6 days. A shared answer is shared for a given cutoff. The equifinality literature in hydrology makes a similar point about its limits of acceptability [@bevenManifestoEquifinalityThesis2006].
 
-![Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.](figures/fig4_cutoff.png){#fig-cutoff}
+![Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.](figures/fig4_cutoff.png){#fig-cutoff fig-alt="Two step plots against the fit cutoff: the number of configurations in the set, and the spread of answers for two questions."}
 
 ### What changes with another draw of the noise {#sec-seeds}
 

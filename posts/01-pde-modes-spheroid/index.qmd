@@ -23,7 +23,7 @@ language:
 
 > **Series.** Getting a drug into a tumor. This is the first post; post 02 moves from a dish to a mouse and asks how small the body model around a tumor can be.
 
-> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Repository: [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code).
+> **Code and data.** Every figure is made by one script in `code/figs/`. All data are simulated. Code for this post: [blog-code/posts/01-pde-modes-spheroid](https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid).
 
 ## Introduction {#sec-intro}
 
@@ -81,7 +81,7 @@ $$ {#eq-pde}
 
 Each term keeps its compartment meaning. The left side is how fast the concentration changes at radius $r$. The first term on the right is the net flow from neighboring shells, and the $r^2$ factors are the shell surface areas. The last term is uptake by cells. The condition at $r = R$ is the outermost shell touching the bath, and the innermost shell having no inner neighbor becomes nothing flowing across $r = 0$. The PDE is the compartment chain with infinitely many compartments.
 
-![A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.](figures/fig1_sketch.png){#fig-pipeline}
+![A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.](figures/fig1_sketch.png){#fig-pipeline fig-alt="Sketch of a spheroid with its top cap lifted and dots on the cut face, denser at the edge than at the center, with insets of a one-compartment model, a chain of shells and three mode shapes."}
 
 ::: {#nte-shells .callout-note collapse="true"}
 ## The shell geometry and the edge of the ball
@@ -121,7 +121,7 @@ The decay rate grows like $n^2$, so high modes vanish quickly. The derivation of
 
 Naturally, the trade-off is at early times. At $t = 0.02$ in units of $R^2/D$, one mode predicted a negative concentration at the center, three modes were close, and ten matched the full solution (@fig-modes B). The number of modes to keep therefore depends on how early the reduced model has to be right.
 
-![Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at $t = 0.02$ (units of $R^2/D$, Thiele modulus $\phi = 2$) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.](figures/fig2_modes.png){#fig-modes}
+![Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at $t = 0.02$ (units of $R^2/D$, Thiele modulus $\phi = 2$) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.](figures/fig2_modes.png){#fig-modes fig-alt="Two panels: the first three mode shapes across the radius, and a concentration profile rebuilt from 1, 3 and 10 modes against the full solution."}
 
 ::: {#nte-modes .callout-note collapse="true"}
 ## Where the modes come from
@@ -248,7 +248,7 @@ To see what the rule says in practice, take model units ($R = D = 1$, $k = 4$) a
 
 : The good-enough rule at $\varepsilon = 10^{-3}$, model units. {#tbl-rule}
 
-![Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time @eq-rule predicts for an accuracy of $10^{-3}$.](figures/fig3_good_enough.png){#fig-rule}
+![Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time @eq-rule predicts for an accuracy of $10^{-3}$.](figures/fig3_good_enough.png){#fig-rule fig-alt="Line plot of the largest error over time for 1, 2, 3 and 10 modes, with open circles where the rule predicts each curve reaches the target accuracy."}
 
 However, the rule is silent before the cutoff, and there a few modes can be wrong in kind as well as in size. A few smooth shapes cannot draw a sharp drug front, so at $t = 0.02$ one mode put a negative concentration at the center (@fig-modes B). Below the cutoff, a reduced model needs a check that it stays physical before it can be trusted.
 
@@ -343,7 +343,7 @@ Binding slows diffusion by $1+\beta \approx 261$, and internalization becomes an
 
 The four molecules reached the center of a 200 µm spheroid on time scales from seconds to more than a day (@fig-core-time, @tbl-core).
 
-![The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.](figures/fig4_core_time.png){#fig-core-time}
+![The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.](figures/fig4_core_time.png){#fig-core-time fig-alt="Line plot of concentration at the spheroid center over time for four molecules, each as a fraction of its steady state."}
 
 | Molecule | Center at steady state (fraction of bath) | Slowest time | Center 90% of the way | Modes for 1% from 10 min / 1 h |
 |---|---|---|---|---|
@@ -361,7 +361,7 @@ Doxorubicin took longer than I first estimated. My first estimate treated its bi
 
 IgG reached only 7% of the surface level at the center, even at low concentrations: binding slowed its diffusion, and internalization removed it on the way in (@nte-igg). Paclitaxel approached the medium concentration over about 30 h. The model has no uptake term for it, so its center level of 1.0 is an upper bound.
 
-![Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.](figures/fig5_core_radius.png){#fig-core-radius}
+![Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.](figures/fig5_core_radius.png){#fig-core-radius fig-alt="Line plot of steady-state concentration at the center against spheroid radius, with a dashed line at the oxygen diffusion limit."}
 
 Doxorubicin was where the modes stopped compressing. Every spatial mode had a slow branch with a rate between $0.84\,k_{-2}$ and $k_{-2}$, so the spectrum had no gap (@nte-dox), the condition a slow–fast reduction needs [@snowdenMethodsModelReduction2017], and describing total drug at the center took one mode per shell. Free drug alone needed three to four modes. When binding is slower than diffusion, the bound pool fills at nearly the same rate everywhere, and there is no small set of modes to keep.
 
@@ -377,7 +377,7 @@ $$ {#eq-auc}
 
 What the schedule does change is the peak (@fig-pulses). For paclitaxel, the center peaked at 6%, 33% and 86% of its continuous-exposure level for pulses of 1, 6 and 24 h, and after a 1 h pulse the peak came about 9 h after washout. After a 1 h pulse of IgG, the center peaked about 12 h after washout. Total doxorubicin at the center fell to half within about 2 h of washout as bound drug released, while free drug left within minutes.
 
-![Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which @eq-auc fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.](figures/fig6_pulses.png){#fig-pulses}
+![Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which @eq-auc fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.](figures/fig6_pulses.png){#fig-pulses fig-alt="Two panels: paclitaxel at the center over time for pulses of 1, 6 and 24 hours, and the peak at the center against pulse length."}
 
 Each switch of the bath restarts the truncation error, so for a dosing schedule the good-enough rule applies to the time since the last switch (@nte-auc).
 
@@ -396,7 +396,7 @@ This is the steady-state problem with the bath value replaced by $T_p C_\text{ba
 
 **The error resets at washout.**
 
-![](figures/figbox_washout_error.png){width=100%}
+![](figures/figbox_washout_error.png){width=100% fig-alt="Plot of the modal error over time for a pulse, showing the error rising again at washout."}
 
 With three modes, the error at the center had decayed to $2\times10^{-4}$ by the end of a 6 h paclitaxel pulse. At washout the negative step starts its own early-time error, which jumps back to order one and then decays at the same rate as before.
 :::
@@ -408,11 +408,11 @@ With early data, too few modes biased the fitted parameters, and nothing in the 
 
 With late sampling, one mode recovered $k$ within 3% (4.11 against a true value of 4), and two or more modes matched the 50-shell grid (@fig-twin). With early sampling, the fitted $k$ was 106 with one mode, 47 with two and 20 with three. The fit made up for the missing fast modes by inflating $k$ and $D$, and it still converged. Ten modes gave an unbiased fit, at about 0.03 ms per evaluation against 30 ms for the grid.
 
-![With early samples, too few modes bias the fit. Fitted $k$ over true $k$ for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.](figures/fig7_twin_bias.png){#fig-twin}
+![With early samples, too few modes bias the fit. Fitted $k$ over true $k$ for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.](figures/fig7_twin_bias.png){#fig-twin fig-alt="Plot of fitted over true uptake rate for fits with 1, 2, 3 and 10 modes and the 50-shell grid, grouped by sampling design."}
 
 The number of modes needed for an unbiased fit followed the good-enough rule within about one mode, across nine choices of the earliest sample time and two noise levels (@fig-modes-needed). In doxorubicin's units ($R^2/D \approx 800$ s for free drug at $R = 200$ µm), a first sample at about 8 s would need five to six modes. The rule needs only the first sample time and rough values of $D$ and $k$, so it can be checked before any data are collected.
 
-![The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, @eq-rule-M.](figures/fig8_modes_needed.png){#fig-modes-needed}
+![The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, @eq-rule-M.](figures/fig8_modes_needed.png){#fig-modes-needed fig-alt="Plot of the number of modes needed against the earliest sample time, with circles for fits and steps for the rule."}
 
 ### The units of the data decide what late samples identify {#sec-units}
 
@@ -425,7 +425,7 @@ My first explanation of what late data can identify was that they pin down only 
 
 **Identifiability.** Relative standard errors of the decay rate and of $k/D$ for four designs.
 
-![](figures/figbox_identifiability.png){width=100%}
+![](figures/figbox_identifiability.png){width=100% fig-alt="Table-style figure of relative standard errors of the decay rate and of k over D for four sampling designs."}
 
 The time course at any depth is dominated by the slowest mode, so it pins down $|\lambda_1| = D\pi^2/R^2 + k$. A second, independent combination is needed to separate $D$ from $k$. With absolute concentrations, the steady-state level at the center, $\phi/\sinh\phi$, depends on $k/D$ and supplies it. With data in arbitrary units, an unknown scale factor absorbs that level, and only the shape of the time course remains. A second depth restores the information through the ratio of the two depths' steady levels, which the scale factor cancels. Standard errors here come from the Fisher information, $F = S^\top S/\sigma^2$, with $S$ the sensitivities of the data to $\log D$, $\log k$ and, for arbitrary units, the log scale factor.
 :::
