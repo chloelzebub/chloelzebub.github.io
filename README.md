@@ -1,14 +1,15 @@
-# Blog website (Quarto)
+# Math at the bench: site source
 
-Preview on your Mac:   cd ~/Desktop/Blog/site && quarto preview
-Build the site:        quarto render        (writes _site/)
+Quarto source for https://chloelzebub.github.io, a blog by Chloe George in which each post takes one
+modeling method to one biological question.
 
-Each post lives in posts/NN-name/ as index.qmd with its figures/ and refs.bib.
-posts/01-pde-modes-spheroid/index.qmd is a copy of draft/handoff_v2.qmd with:
-  - figure paths ../figures/ -> figures/, bibliography -> refs.bib
-  - listing fields added to the header (description, categories, image, date)
-  - PDF settings removed (the site is HTML only; render_drafts.sh still makes PDFs)
-When the draft changes, copy the body over again (or ask Claude to sync it).
+    quarto preview        # local preview
+    quarto render         # build into _site/
 
-Before going live: set the GitHub and LinkedIn links in _quarto.yml, write about.qmd,
-add site-url (your domain) and turn on the RSS feed (listing: feed: true in index.qmd).
+Each post lives in `posts/NN-name/` as `index.qmd` with its `figures/` and `refs.bib`. Figures are made
+ahead of time by the code in [blog-code](https://github.com/chloelzebub/blog-code); rendering the site
+computes nothing. The built site is on the `gh-pages` branch.
+
+## License
+
+Text and figures: CC BY 4.0 (see LICENSE). Code: MIT, in blog-code.
