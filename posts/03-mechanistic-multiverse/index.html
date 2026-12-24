@@ -96,6 +96,10 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
+<script>
+// Apply the saved font choice before the page paints.
+try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -157,12 +161,12 @@ window.Quarto = {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img" aria-label="GitHub profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -171,7 +175,7 @@ window.Quarto = {
 <span class="menu-text">ORCID</span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -265,7 +269,7 @@ window.Quarto = {
 <p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/02-compartmental-gardening/index.html">Post 02</a> extracted a body model for one question, one gardening edit at a time. Every such edit is a choice, and this post asks what happens to the predictions when choices go the other way. Post 04 asks what the resulting set of models can replace.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/03-mechanistic-multiverse">blog-code/posts/03-mechanistic-multiverse</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -275,10 +279,10 @@ window.Quarto = {
 <p>Mechanistic modeling has its own versions, and I point to a few sources here. In hydrology, the equifinality thesis and the GLUE method keep every acceptable model structure and parameter set <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(<a href="#ref-bevenManifestoEquifinalityThesis2006" role="doc-biblioref">Beven 2006</a>)</span>. In systems biology there are ensembles of parameter sets <span class="citation" data-cites="gutenkunstUniversallySloppyParameter2007">(<a href="#ref-gutenkunstUniversallySloppyParameter2007" role="doc-biblioref">Gutenkunst et al. 2007</a>)</span>, libraries of alternative mechanistic models <span class="citation" data-cites="kuepferEnsembleModelingAnalysis2007">(<a href="#ref-kuepferEnsembleModelingAnalysis2007" role="doc-biblioref">Kuepfer et al. 2007</a>)</span> and topological sensitivity analysis, which varies the model structure <span class="citation" data-cites="babtieTopologicalSensitivityAnalysis2014">(<a href="#ref-babtieTopologicalSensitivityAnalysis2014" role="doc-biblioref">Babtie et al. 2014</a>)</span>. Multimodel inference has been applied to hypotheses about tumor growth <span class="citation" data-cites="beikUnifiedTumorGrowth2023">(<a href="#ref-beikUnifiedTumorGrowth2023" role="doc-biblioref">Beik et al. 2023</a>)</span>, and model averaging to dose selection in pharmacometrics <span class="citation" data-cites="aokiModelSelectionAveraging2017">(<a href="#ref-aokiModelSelectionAveraging2017" role="doc-biblioref">Aoki et al. 2017</a>)</span>.</p>
 <p>Mechanistic multiverse analysis borrows from all of these. What it adds is an arrangement: the assumptions go on a switchboard before fitting, every configuration within a cutoff is kept without weights, and each prediction is reported as shared or split, with the switch responsible.</p>
 <p>The question for this post: for a tumor treated with five daily doses, which predictions about the tumor after the data end are shared by every model the data allow, and which split, and on which assumption?</p>
-<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Eight sketched panels in a loop: switchboard, multiverse, data filter, Rashomon set, shared or split answers, measure next, rank switches and honest range.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig1_overview.png" class="img-fluid figure-img">
+<img src="figures/fig1_overview.png" class="img-fluid figure-img" alt="Eight sketched panels in a loop: switchboard, multiverse, data filter, Rashomon set, shared or split answers, measure next, rank switches and honest range.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.
@@ -418,10 +422,10 @@ Deep dive&nbsp;2: Integrating a fast drug and a slow tumor
 <section id="sec-filter" class="level3" data-number="3.1">
 <h3 data-number="3.1" class="anchored" data-anchor-id="sec-filter"><span class="header-section-number">3.1</span> The data ruled out two-thirds of the configurations</h3>
 <p>Of 48 configurations, 16 fit within the cutoff (<a href="#fig-fits" class="quarto-xref">Figure&nbsp;2</a>). Exponential growth failed by a wide margin (<span class="math inline">\(\Delta\chi^2 = 60\)</span>): the untreated tumors slowed down within two weeks. Logistic growth (<span class="math inline">\(\Delta\chi^2 = 4.7\)</span>) and immediate cell death (<span class="math inline">\(n = 0\)</span>, <span class="math inline">\(\Delta\chi^2 = 5.4\)</span>) failed narrowly. Both drug-effect laws and both resistance options survived, with a resistant fraction of 0.1 costing 0.2 and a fraction of 0.3 ruled out (<span class="math inline">\(\Delta\chi^2 = 5.2\)</span>). The best fit was a power law with a linear effect and one transit compartment; the truth’s configuration was 0.3 behind it.</p>
-<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels of tumor volume over 28 days, untreated and treated, with data to day 14 and every model's fit continued past it; fits in the set are colored and ruled-out fits are gray.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig2_fits.png" class="img-fluid figure-img">
+<img src="figures/fig2_fits.png" class="img-fluid figure-img" alt="Two panels of tumor volume over 28 days, untreated and treated, with data to day 14 and every model's fit continued past it; fits in the set are colored and ruled-out fits are gray.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration’s best fit, continued past the end of the data. Red: in the set (<span class="math inline">\(\Delta\chi^2 \le 4\)</span>); gray: ruled out. Ticks mark the doses.
@@ -436,10 +440,10 @@ Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 1
 <p><strong>Q2, regrowth, and Q4, the nadir, were shared.</strong> Every member had the treated tumor back at its day-7 volume 2.5 to 5.3 days after the last dose (truth 3.5), and shrinking to between 0.66 and 0.86 of that volume (truth 0.74). Both are close in time to the data, and every surviving configuration has to reproduce the dip the treated arm shows.</p>
 <p><strong>Q1, untreated volume at day 28, split on the growth law.</strong> Gompertz members predicted 2160 to 3760 mm³ and power-law members 4390 to 6700 mm³ (truth 2650). The two laws fit the first two weeks equally well and part ways after them, because a Gompertz tumor approaches a ceiling and a power-law tumor does not.</p>
 <p><strong>Q3, one large dose against five small ones, split on the drug-effect law.</strong> Giving all 1250 µg on day 7 left the day-21 tumor between 1.0 and 2.0 times the size it reached with five daily doses (truth 1.37). Linear members all said 1.08 to 1.12, since a linear effect responds to total exposure (post 02) and the two schedules deliver the same exposure. Saturating members said anything from 1.0 to 2.0, since a saturating drug wastes most of a large peak. No member said the single dose was better.</p>
-<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four dot strips, one per question, with one dot per model in the set; day-28 volume separates by growth law and the dosing comparison by drug-effect law.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig3_robust.png" class="img-fluid figure-img">
+<img src="figures/fig3_robust.png" class="img-fluid figure-img" alt="Four dot strips, one per question, with one dot per model in the set; day-28 volume separates by growth law and the dosing comparison by drug-effect law.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.
@@ -451,10 +455,10 @@ Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume split
 <section id="sec-cutoff" class="level3" data-number="3.3">
 <h3 data-number="3.3" class="anchored" data-anchor-id="sec-cutoff"><span class="header-section-number">3.3</span> The cutoff is a choice too</h3>
 <p>The cutoff decides how many configurations survive and how wide the split answers are (<a href="#fig-cutoff" class="quarto-xref">Figure&nbsp;4</a>). The set held 12 configurations at a cutoff of 0.5, 16 from 1 to 4.6, 20 at 5 once logistic growth entered, and 28 at 5.5 once immediate death entered. The split answers widened as the cutoff loosened: the spread of Q1 went from 1.8-fold at a cutoff of 1 to 3.1-fold at 4. The shared answers were shared only up to a point. At a cutoff of 4.5 the upper end of regrowth moved from 5.3 to 6.6 days, and at 5.4 members whose tumor regrew immediately after the last dose entered the set, opening Q2 to 0.05–6.6 days. A shared answer is shared for a given cutoff. The equifinality literature in hydrology makes a similar point about its limits of acceptability <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(<a href="#ref-bevenManifestoEquifinalityThesis2006" role="doc-biblioref">Beven 2006</a>)</span>.</p>
-<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two step plots against the fit cutoff: the number of configurations in the set, and the spread of answers for two questions.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig4_cutoff.png" class="img-fluid figure-img">
+<img src="figures/fig4_cutoff.png" class="img-fluid figure-img" alt="Two step plots against the fit cutoff: the number of configurations in the set, and the spread of answers for two questions.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.
@@ -578,6 +582,37 @@ Steegen, Sara, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel. 2016. <spa
 </section>
 
 </main> <!-- /main -->
+<script>
+// Font switch: Montserrat (default) or OpenDyslexic. The choice is remembered in this browser.
+(function () {
+  var root = document.documentElement;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-link font-toggle";
+  btn.title = "Switch the text to OpenDyslexic, a typeface designed for dyslexic readers. Nothing is installed; the font loads in the page. See the About page.";
+  function show() {
+    var on = root.classList.contains("font-dyslexic");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  btn.addEventListener("click", function () {
+    var on = root.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    show();
+  });
+  show();
+  var list = document.querySelector("#navbarCollapse ul.navbar-nav.ms-auto");
+  if (list) {
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    li.appendChild(btn);
+    list.insertBefore(li, list.firstChild);
+  } else {
+    btn.classList.add("font-toggle-floating");
+    document.body.appendChild(btn);
+  }
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1058,7 +1093,7 @@ Steegen, Sara, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel. 2016. <spa
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+<p>© 2026 Chloe George · Text&nbsp;CC&nbsp;BY&nbsp;4.0 · Code&nbsp;MIT</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

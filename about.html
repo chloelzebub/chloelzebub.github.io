@@ -74,6 +74,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script>
+// Apply the saved font choice before the page paints.
+try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
 
 
 <link rel="stylesheet" href="styles.css">
@@ -106,12 +110,12 @@ ul.task-list li input[type="checkbox"] {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img" aria-label="GitHub profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -120,7 +124,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">ORCID</span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="./index.xml"> <i class="bi bi-rss" role="img">
+    <a class="nav-link" href="./index.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -173,6 +177,10 @@ ul.task-list li input[type="checkbox"] {
 <p>Each post takes one modeling method to one biological question. The posts are written like short papers: the question, the method built from pieces a pharmacologist already knows, the results, and the case that breaks it. Every figure is drawn for its post, and the code for every number is public on <a href="https://github.com/chloelzebub/blog-code">GitHub</a>.</p>
 <p>The first series, <em>Getting a drug into a tumor</em>, starts with <a href="./posts/01-pde-modes-spheroid/index.html">replacing a diffusion PDE with a few modes</a>.</p>
 </section>
+<section id="reading-options" class="level2">
+<h2 class="anchored" data-anchor-id="reading-options">Reading options</h2>
+<p>The button in the top bar, “Dyslexia-friendly font”, switches the site’s text from Montserrat to <a href="https://opendyslexic.org">OpenDyslexic</a>, a free typeface designed for dyslexic readers. Nothing is installed on your device: the font loads in the page the first time the button is used, and the choice is remembered in your browser. Press the button again to switch back.</p>
+</section>
 <section id="contact" class="level2">
 <h2 class="anchored" data-anchor-id="contact">Contact</h2>
 <p><a href="https://www.linkedin.com/in/chloe-george-9a25a4393">LinkedIn</a> · <a href="https://github.com/chloelzebub">GitHub</a> · <a href="https://orcid.org/0009-0005-4689-5481">ORCID</a></p>
@@ -182,6 +190,37 @@ ul.task-list li input[type="checkbox"] {
 </section>
 
 </main> <!-- /main -->
+<script>
+// Font switch: Montserrat (default) or OpenDyslexic. The choice is remembered in this browser.
+(function () {
+  var root = document.documentElement;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-link font-toggle";
+  btn.title = "Switch the text to OpenDyslexic, a typeface designed for dyslexic readers. Nothing is installed; the font loads in the page. See the About page.";
+  function show() {
+    var on = root.classList.contains("font-dyslexic");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  btn.addEventListener("click", function () {
+    var on = root.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    show();
+  });
+  show();
+  var list = document.querySelector("#navbarCollapse ul.navbar-nav.ms-auto");
+  if (list) {
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    li.appendChild(btn);
+    list.insertBefore(li, list.firstChild);
+  } else {
+    btn.classList.add("font-toggle-floating");
+    document.body.appendChild(btn);
+  }
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -662,7 +701,7 @@ ul.task-list li input[type="checkbox"] {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+<p>© 2026 Chloe George · Text&nbsp;CC&nbsp;BY&nbsp;4.0 · Code&nbsp;MIT</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

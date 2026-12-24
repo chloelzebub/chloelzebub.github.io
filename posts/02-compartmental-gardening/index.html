@@ -96,6 +96,10 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
+<script>
+// Apply the saved font choice before the page paints.
+try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -157,12 +161,12 @@ window.Quarto = {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img" aria-label="GitHub profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -171,7 +175,7 @@ window.Quarto = {
 <span class="menu-text">ORCID</span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -264,7 +268,7 @@ window.Quarto = {
 <p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/01-pde-modes-spheroid/index.html">Post 01</a> asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/02-compartmental-gardening">blog-code/posts/02-compartmental-gardening</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -298,10 +302,10 @@ Biology note&nbsp;1: PBPK models
 \tag{1}\]</span></span></p>
 <p>where each arrow from <span class="math inline">\(s\)</span> to <span class="math inline">\(d\)</span> adds <span class="math inline">\(Q/(V_sK_{p,s})\)</span> to entry <span class="math inline">\((d,s)\)</span> of <span class="math inline">\(M\)</span> and subtracts it from entry <span class="math inline">\((s,s)\)</span>. This is the shell chain of post 01 with a different wiring: tissues sit side by side between arterial and venous blood instead of in a line. Each column of <span class="math inline">\(M\)</span> sums to zero except where clearance removes drug, which is mass balance, and the eigenvalues of <span class="math inline">\(M\)</span> are the garden’s time scales. They run from about one second to 96 minutes.</p>
 <p>The full garden, the finest model in this post, has 15 compartments (<a href="#fig-garden" class="quarto-xref">Figure&nbsp;1</a>, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a “rest of body” compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (<a href="#nte-params" class="quarto-xref">Deep dive&nbsp;1</a>). The dose is a 250 µg bolus (10 mg/kg) into venous blood.</p>
-<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Wiring diagram of fifteen tissue compartments between arterial and venous blood, marked for pruning and massing, beside the six-compartment version with a growth-inhibition module attached to the tumor.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig1_garden.png" class="img-fluid figure-img">
+<img src="figures/fig1_garden.png" class="img-fluid figure-img" alt="Wiring diagram of fifteen tissue compartments between arterial and venous blood, marked for pruning and massing, beside the six-compartment version with a growth-inhibition module attached to the tumor.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.
@@ -432,10 +436,10 @@ Deep dive&nbsp;1: The illustrative garden
 VK_p\,\frac{dC_\text{out}}{dt} = Q\,(C_\text{art} - C_\text{out}), \qquad \tau = \frac{VK_p}{Q},
 \tag{2}\]</span></span></p>
 <p>so <span class="math inline">\(\tau\)</span> is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (<a href="#fig-tau" class="quarto-xref">Figure&nbsp;2</a>).</p>
-<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot plot of each compartment's time constant on a log axis, from the lung at 0.02 minutes to muscle, skin and adipose near 20 minutes.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig2_time_constants.png" class="img-fluid figure-img">
+<img src="figures/fig2_time_constants.png" class="img-fluid figure-img" alt="Dot plot of each compartment's time constant on a log axis, from the lung at 0.02 minutes to muscle, skin and adipose near 20 minutes.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment’s <span class="math inline">\(\tau = VK_p/Q\)</span>. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.
@@ -711,10 +715,10 @@ Deep dive&nbsp;6: Why exposure survives every edit
 <p>I think this is because the drug is fast and the tumor is slow. Each dose passes through the tumor in minutes to hours, while the tumor grows and its damaged cells die over days. Over one dose the proliferating cells are multiplied by about <span class="math inline">\(e^{-k_2\,\text{AUC}}\)</span>, ignoring growth during the dose, and nothing else about the curve enters. Simeoni and colleagues make the related observation for tumors treated in their exponential phase: the delay in tumor growth depends on the drug’s AUC and not on the shape of its concentration curve <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>.</p>
 <p>The explanation predicts where the result should start to fail: when an edit stretches the exposure toward the tumor’s own time scale. It did. Across every edit in this post, the largest change with the linear effect was 1.3%, for a tumor core that exchanges so slowly with the rim that its concentration peaks 3.4 h after the dose (<a href="#sec-tumor" class="quarto-xref">Section&nbsp;5.4</a>).</p>
 <p>With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.</p>
-<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: tumor concentration after one dose for gardens of 15, 4 and 3 compartments, and the error in peak concentration and day-21 tumor weight against compartments left.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig3_ladder.png" class="img-fluid figure-img">
+<img src="figures/fig3_ladder.png" class="img-fluid figure-img" alt="Two panels: tumor concentration after one dose for gardens of 15, 4 and 3 compartments, and the error in peak concentration and day-21 tumor weight against compartments left.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor’s peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.
@@ -727,10 +731,10 @@ Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose i
 <p>With the saturating effect the ladder held to four compartments, within 0.6%, and the step to three moved day-21 weight by 4.2% (<a href="#fig-ladder" class="quarto-xref">Figure&nbsp;3</a> B). Merging the liver into blood lowers and delays the tumor’s peak, and a saturating effect responds to that even though the area is the same.</p>
 <p>The direction of the response follows from the shape of <a href="#eq-emax" class="quarto-xref">Equation&nbsp;6</a>. The kill rate is a concave function of concentration, so of two curves with the same area, the flatter one kills more: concentration far above <span class="math inline">\(EC_{50}\)</span> adds almost nothing, and time spent near <span class="math inline">\(EC_{50}\)</span> counts in full.</p>
 <p>Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different <span class="math inline">\(\tau\)</span> into one compartment. At an adipose <span class="math inline">\(K_p\)</span> of 200 (<span class="math inline">\(\tau = 514\)</span> min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around <span class="math inline">\(EC_{50}\)</span> (<a href="#fig-lipophilic" class="quarto-xref">Figure&nbsp;4</a> A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (<a href="#fig-lipophilic" class="quarto-xref">Figure&nbsp;4</a> B). The error was 4% at an adipose <span class="math inline">\(K_p\)</span> of 60 and 29% at 100.</p>
-<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: tumor concentration with an adipose Kp of 200 for the full and six-compartment gardens, and the six-compartment error across adipose Kp.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig4_lipophilic.png" class="img-fluid figure-img">
+<img src="figures/fig4_lipophilic.png" class="img-fluid figure-img" alt="Two panels: tumor concentration with an adipose Kp of 200 for the full and six-compartment gardens, and the six-compartment error across adipose Kp.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose <span class="math inline">\(K_p = 200\)</span>, full garden and six compartments; the dotted line is the <span class="math inline">\(EC_{50}\)</span> of the saturating effect. (B) Across adipose <span class="math inline">\(K_p\)</span>, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.
@@ -742,10 +746,10 @@ Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a line
 <h3 data-number="5.4" class="anchored" data-anchor-id="sec-tumor"><span class="header-section-number">5.4</span> Edits on the tumor itself move the answer most</h3>
 <p>Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-limited tumor by a vascular and an extravascular space joined by a membrane with permeability-surface product <span class="math inline">\(PS\)</span>. Dividing it splits off a core, 60% of the volume, that exchanges only with the rim. Neither changes tumor exposure (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;6</a>), and with the linear effect neither moved day-21 weight by more than 1.3%.</p>
 <p>With the saturating effect they moved it more than anything on the ladder (<a href="#fig-edits" class="quarto-xref">Figure&nbsp;5</a>). A membrane with <span class="math inline">\(PS/Q = 0.1\)</span> lowered the tumor’s peak to a quarter and the day-21 weight by 22%; at <span class="math inline">\(PS/Q = 0.01\)</span> the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.</p>
-<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot plot of the change in day-21 tumor weight for each edit: body edits stay within a few percent and edits on the tumor reach nearly minus 100 percent.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig5_edits.png" class="img-fluid figure-img">
+<img src="figures/fig5_edits.png" class="img-fluid figure-img" alt="Dot plot of the change in day-21 tumor weight for each edit: body edits stay within a few percent and edits on the tumor reach nearly minus 100 percent.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose <span class="math inline">\(K_p\)</span> 60 to 200), six compartments against full; shaping the tumor’s arrow (<span class="math inline">\(PS/Q\)</span> from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.
@@ -790,7 +794,7 @@ Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction 
 Cao, Yanguang, and William J. Jusko. 2012. <span>“Applications of Minimal Physiologically-Based Pharmacokinetic Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 39 (6): 711–23. <a href="https://doi.org/10.1007/s10928-012-9280-2">https://doi.org/10.1007/s10928-012-9280-2</a>.
 </div>
 <div id="ref-jonesBasicConceptsPhysiologically2013" class="csl-entry" role="listitem">
-Jones, Hm, and K Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
+Jones, H. M., and K. Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
 </div>
 <div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry" role="listitem">
 Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
@@ -804,6 +808,37 @@ Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. <span>�
 </section>
 
 </main> <!-- /main -->
+<script>
+// Font switch: Montserrat (default) or OpenDyslexic. The choice is remembered in this browser.
+(function () {
+  var root = document.documentElement;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-link font-toggle";
+  btn.title = "Switch the text to OpenDyslexic, a typeface designed for dyslexic readers. Nothing is installed; the font loads in the page. See the About page.";
+  function show() {
+    var on = root.classList.contains("font-dyslexic");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  btn.addEventListener("click", function () {
+    var on = root.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    show();
+  });
+  show();
+  var list = document.querySelector("#navbarCollapse ul.navbar-nav.ms-auto");
+  if (list) {
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    li.appendChild(btn);
+    list.insertBefore(li, list.firstChild);
+  } else {
+    btn.classList.add("font-toggle-floating");
+    document.body.appendChild(btn);
+  }
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1284,7 +1319,7 @@ Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. <span>�
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+<p>© 2026 Chloe George · Text&nbsp;CC&nbsp;BY&nbsp;4.0 · Code&nbsp;MIT</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

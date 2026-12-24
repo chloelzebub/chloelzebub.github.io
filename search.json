@@ -14,6 +14,13 @@
     "text": "This blog\nEach post takes one modeling method to one biological question. The posts are written like short papers: the question, the method built from pieces a pharmacologist already knows, the results, and the case that breaks it. Every figure is drawn for its post, and the code for every number is public on GitHub.\nThe first series, Getting a drug into a tumor, starts with replacing a diffusion PDE with a few modes."
   },
   {
+    "objectID": "about.html#reading-options",
+    "href": "about.html#reading-options",
+    "title": "About",
+    "section": "Reading options",
+    "text": "Reading options\nThe button in the top bar, “Dyslexia-friendly font”, switches the site’s text from Montserrat to OpenDyslexic, a free typeface designed for dyslexic readers. Nothing is installed on your device: the font loads in the page the first time the button is used, and the choice is remembered in your browser. Press the button again to switch back."
+  },
+  {
     "objectID": "about.html#contact",
     "href": "about.html#contact",
     "title": "About",
@@ -200,7 +207,7 @@
     "href": "posts/02-compartmental-gardening/index.html#references",
     "title": "How small can a body model be?",
     "section": "References",
-    "text": "References\n\n\nCao, Yanguang, and William J. Jusko. 2012. “Applications of Minimal Physiologically-Based Pharmacokinetic Models.” Journal of Pharmacokinetics and Pharmacodynamics 39 (6): 711–23. https://doi.org/10.1007/s10928-012-9280-2.\n\n\nJones, Hm, and K Rowland-Yeo. 2013. “Basic Concepts in Physiologically Based Pharmacokinetic Modeling in Drug Discovery and Development.” CPT: Pharmacometrics & Systems Pharmacology 2 (8): 1–12. https://doi.org/10.1038/psp.2013.41.\n\n\nSimeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. “Predictive Pharmacokinetic-Pharmacodynamic Modeling of Tumor Growth Kinetics in Xenograft Models After Administration of Anticancer Agents.” Cancer Research 64 (3): 1094–101. https://doi.org/10.1158/0008-5472.CAN-03-2524.\n\n\nSnowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. “Model Reduction in Mathematical Pharmacology: Integration, Reduction and Linking of PBPK and Systems Biology Models.” Journal of Pharmacokinetics and Pharmacodynamics 45 (4): 537–55. https://doi.org/10.1007/s10928-018-9584-y."
+    "text": "References\n\n\nCao, Yanguang, and William J. Jusko. 2012. “Applications of Minimal Physiologically-Based Pharmacokinetic Models.” Journal of Pharmacokinetics and Pharmacodynamics 39 (6): 711–23. https://doi.org/10.1007/s10928-012-9280-2.\n\n\nJones, H. M., and K. Rowland-Yeo. 2013. “Basic Concepts in Physiologically Based Pharmacokinetic Modeling in Drug Discovery and Development.” CPT: Pharmacometrics & Systems Pharmacology 2 (8): 1–12. https://doi.org/10.1038/psp.2013.41.\n\n\nSimeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. “Predictive Pharmacokinetic-Pharmacodynamic Modeling of Tumor Growth Kinetics in Xenograft Models After Administration of Anticancer Agents.” Cancer Research 64 (3): 1094–101. https://doi.org/10.1158/0008-5472.CAN-03-2524.\n\n\nSnowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. “Model Reduction in Mathematical Pharmacology: Integration, Reduction and Linking of PBPK and Systems Biology Models.” Journal of Pharmacokinetics and Pharmacodynamics 45 (4): 537–55. https://doi.org/10.1007/s10928-018-9584-y."
   },
   {
     "objectID": "index.html",

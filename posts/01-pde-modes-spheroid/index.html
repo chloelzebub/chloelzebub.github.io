@@ -96,6 +96,10 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
+<script>
+// Apply the saved font choice before the page paints.
+try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -157,12 +161,12 @@ window.Quarto = {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img" aria-label="GitHub profile">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -171,7 +175,7 @@ window.Quarto = {
 <span class="menu-text">ORCID</span></a>
   </li>  
   <li class="nav-item compact">
-    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img" aria-label="RSS feed">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -270,7 +274,7 @@ window.Quarto = {
 <p><strong>Series.</strong> Getting a drug into a tumor. This is the first post; post 02 moves from a dish to a mouse and asks how small the body model around a tumor can be.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid">blog-code/posts/01-pde-modes-spheroid</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -325,10 +329,10 @@ Biology note&nbsp;1: Tumor spheroids
 \frac{\partial C}{\partial t} = \frac{D}{r^2}\frac{\partial}{\partial r}\!\left(r^2\frac{\partial C}{\partial r}\right) - k\,C, \qquad C(R,t) = C_\text{bath}.
 \tag{4}\]</span></span></p>
 <p>Each term keeps its compartment meaning. The left side is how fast the concentration changes at radius <span class="math inline">\(r\)</span>. The first term on the right is the net flow from neighboring shells, and the <span class="math inline">\(r^2\)</span> factors are the shell surface areas. The last term is uptake by cells. The condition at <span class="math inline">\(r = R\)</span> is the outermost shell touching the bath, and the innermost shell having no inner neighbor becomes nothing flowing across <span class="math inline">\(r = 0\)</span>. The PDE is the compartment chain with infinitely many compartments.</p>
-<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Sketch of a spheroid with its top cap lifted and dots on the cut face, denser at the edge than at the center, with insets of a one-compartment model, a chain of shells and three mode shapes.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig1_sketch.png" class="img-fluid figure-img">
+<img src="figures/fig1_sketch.png" class="img-fluid figure-img" alt="Sketch of a spheroid with its top cap lifted and dots on the cut face, denser at the edge than at the center, with insets of a one-compartment model, a chain of shells and three mode shapes.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.
@@ -374,10 +378,10 @@ V_i = \tfrac43\pi\left(r_{i+\frac12}^3 - r_{i-\frac12}^3\right), \qquad A_{i\pm\
 \tag{6}\]</span></span></p>
 <p>The decay rate grows like <span class="math inline">\(n^2\)</span>, so high modes vanish quickly. The derivation of <a href="#eq-sphere-modes" class="quarto-xref">Equation&nbsp;6</a> is in <a href="#nte-modes" class="quarto-xref">Deep dive&nbsp;2</a>, and the coefficients are in <a href="#nte-coeffs" class="quarto-xref">Deep dive&nbsp;3</a>.</p>
 <p>Naturally, the trade-off is at early times. At <span class="math inline">\(t = 0.02\)</span> in units of <span class="math inline">\(R^2/D\)</span>, one mode predicted a negative concentration at the center, three modes were close, and ten matched the full solution (<a href="#fig-modes" class="quarto-xref">Figure&nbsp;2</a> B). The number of modes to keep therefore depends on how early the reduced model has to be right.</p>
-<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: the first three mode shapes across the radius, and a concentration profile rebuilt from 1, 3 and 10 modes against the full solution.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig2_modes.png" class="img-fluid figure-img">
+<img src="figures/fig2_modes.png" class="img-fluid figure-img" alt="Two panels: the first three mode shapes across the radius, and a concentration profile rebuilt from 1, 3 and 10 modes against the full solution.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at <span class="math inline">\(t = 0.02\)</span> (units of <span class="math inline">\(R^2/D\)</span>, Thiele modulus <span class="math inline">\(\phi = 2\)</span>) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.
@@ -539,10 +543,10 @@ Table&nbsp;1: The good-enough rule at <span class="math inline">\(\varepsilon = 
 </div>
 </figure>
 </div>
-<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of the largest error over time for 1, 2, 3 and 10 modes, with open circles where the rule predicts each curve reaches the target accuracy.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig3_good_enough.png" class="img-fluid figure-img">
+<img src="figures/fig3_good_enough.png" class="img-fluid figure-img" alt="Line plot of the largest error over time for 1, 2, 3 and 10 modes, with open circles where the rule predicts each curve reaches the target accuracy.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time <a href="#eq-rule" class="quarto-xref">Equation&nbsp;8</a> predicts for an accuracy of <span class="math inline">\(10^{-3}\)</span>.
@@ -743,10 +747,10 @@ Deep dive&nbsp;7: IgG: the fast-binding shortcut
 <section id="sec-core" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="sec-core"><span class="header-section-number">6.1</span> Which molecules reach the core, and how fast</h3>
 <p>The four molecules reached the center of a 200 µm spheroid on time scales from seconds to more than a day (<a href="#fig-core-time" class="quarto-xref">Figure&nbsp;4</a>, <a href="#tbl-core" class="quarto-xref">Table&nbsp;3</a>).</p>
-<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of concentration at the spheroid center over time for four molecules, each as a fraction of its steady state.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig4_core_time.png" class="img-fluid figure-img">
+<img src="figures/fig4_core_time.png" class="img-fluid figure-img" alt="Line plot of concentration at the spheroid center over time for four molecules, each as a fraction of its steady state.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.
@@ -820,10 +824,10 @@ Table&nbsp;3: Four molecules at <span class="math inline">\(R = 200\)</span> µm
 <p>Oxygen reached steady state within seconds, with the center at 26% of the medium. In a spheroid of radius 233 µm, the diffusion limit, the center would reach zero (<a href="#fig-core-radius" class="quarto-xref">Figure&nbsp;5</a>; <a href="#nte-oxygen" class="quarto-xref">Deep dive&nbsp;5</a>).</p>
 <p>Doxorubicin took longer than I first estimated. My first estimate treated its binding as fast, as I did for IgG, and gave a fill time near 24 min. The two-species model disagreed: free drug reached the center within minutes, but total drug took about 6 h. The bound pool fills at about the unbinding rate (<span class="math inline">\(1/k_{-2} \approx 2\)</span> h), and on that time scale binding is slow (<a href="#nte-dox" class="quarto-xref">Deep dive&nbsp;6</a>).</p>
 <p>IgG reached only 7% of the surface level at the center, even at low concentrations: binding slowed its diffusion, and internalization removed it on the way in (<a href="#nte-igg" class="quarto-xref">Deep dive&nbsp;7</a>). Paclitaxel approached the medium concentration over about 30 h. The model has no uptake term for it, so its center level of 1.0 is an upper bound.</p>
-<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of steady-state concentration at the center against spheroid radius, with a dashed line at the oxygen diffusion limit.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig5_core_radius.png" class="img-fluid figure-img">
+<img src="figures/fig5_core_radius.png" class="img-fluid figure-img" alt="Line plot of steady-state concentration at the center against spheroid radius, with a dashed line at the oxygen diffusion limit.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.
@@ -840,10 +844,10 @@ Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and th
 \tag{10}\]</span></span></p>
 <p>(<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>). Exposure at the center relative to the surface is therefore fixed by the molecule, whatever the schedule; in the simulations this held to four digits for four molecules and four pulse lengths. The identity rests on the model being linear, so it no longer holds once binding saturates (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;8</a>).</p>
 <p>What the schedule does change is the peak (<a href="#fig-pulses" class="quarto-xref">Figure&nbsp;6</a>). For paclitaxel, the center peaked at 6%, 33% and 86% of its continuous-exposure level for pulses of 1, 6 and 24 h, and after a 1 h pulse the peak came about 9 h after washout. After a 1 h pulse of IgG, the center peaked about 12 h after washout. Total doxorubicin at the center fell to half within about 2 h of washout as bound drug released, while free drug left within minutes.</p>
-<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: paclitaxel at the center over time for pulses of 1, 6 and 24 hours, and the peak at the center against pulse length.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig6_pulses.png" class="img-fluid figure-img">
+<img src="figures/fig6_pulses.png" class="img-fluid figure-img" alt="Two panels: paclitaxel at the center over time for pulses of 1, 6 and 24 hours, and the peak at the center against pulse length.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which <a href="#eq-auc" class="quarto-xref">Equation&nbsp;10</a> fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.
@@ -870,7 +874,7 @@ Deep dive&nbsp;8: Pulses, the exposure identity, and washout
 \]</span></p>
 <p>This is the steady-state problem with the bath value replaced by <span class="math inline">\(T_p C_\text{bath}\)</span>, so <span class="math inline">\(\text{AUC}(r) = T_p\,C_\text{ss}(r)\)</span>. The same argument holds for any bath schedule with finite total exposure, and for the two-species doxorubicin model. It fails as soon as the model is nonlinear.</p>
 <p><strong>The error resets at washout.</strong></p>
-<p><img src="figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%"></p>
+<p><img src="figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%" alt="Plot of the modal error over time for a pulse, showing the error rising again at washout."></p>
 <p>With three modes, the error at the center had decayed to <span class="math inline">\(2\times10^{-4}\)</span> by the end of a 6 h paclitaxel pulse. At washout the negative step starts its own early-time error, which jumps back to order one and then decays at the same rate as before.</p>
 </div>
 </div>
@@ -880,10 +884,10 @@ Deep dive&nbsp;8: Pulses, the exposure identity, and washout
 <h3 data-number="6.3" class="anchored" data-anchor-id="sec-fit"><span class="header-section-number">6.3</span> Too few modes bias a fit that still converges</h3>
 <p>With early data, too few modes biased the fitted parameters, and nothing in the fit itself flagged the problem. A reduced model is most useful if it can stand in for the full one when fitting parameters, so I fitted both to the same synthetic data from a known truth, <span class="math inline">\(D = 1\)</span> and <span class="math inline">\(k = 4\)</span> in model units. The data were concentrations at the center and at half the radius, at six times with 1% noise, sampled either early, from <span class="math inline">\(t = 0.005\)</span> to <span class="math inline">\(0.15\)</span>, or late, from <span class="math inline">\(t = 0.1\)</span> to <span class="math inline">\(0.8\)</span> (<a href="#nte-identifiability" class="quarto-xref">Deep dive&nbsp;9</a>).</p>
 <p>With late sampling, one mode recovered <span class="math inline">\(k\)</span> within 3% (4.11 against a true value of 4), and two or more modes matched the 50-shell grid (<a href="#fig-twin" class="quarto-xref">Figure&nbsp;7</a>). With early sampling, the fitted <span class="math inline">\(k\)</span> was 106 with one mode, 47 with two and 20 with three. The fit made up for the missing fast modes by inflating <span class="math inline">\(k\)</span> and <span class="math inline">\(D\)</span>, and it still converged. Ten modes gave an unbiased fit, at about 0.03 ms per evaluation against 30 ms for the grid.</p>
-<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Plot of fitted over true uptake rate for fits with 1, 2, 3 and 10 modes and the 50-shell grid, grouped by sampling design.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig7_twin_bias.png" class="img-fluid figure-img">
+<img src="figures/fig7_twin_bias.png" class="img-fluid figure-img" alt="Plot of fitted over true uptake rate for fits with 1, 2, 3 and 10 modes and the 50-shell grid, grouped by sampling design.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <span class="math inline">\(k\)</span> over true <span class="math inline">\(k\)</span> for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.
@@ -891,10 +895,10 @@ Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <span clas
 </figure>
 </div>
 <p>The number of modes needed for an unbiased fit followed the good-enough rule within about one mode, across nine choices of the earliest sample time and two noise levels (<a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a>). In doxorubicin’s units (<span class="math inline">\(R^2/D \approx 800\)</span> s for free drug at <span class="math inline">\(R = 200\)</span> µm), a first sample at about 8 s would need five to six modes. The rule needs only the first sample time and rough values of <span class="math inline">\(D\)</span> and <span class="math inline">\(k\)</span>, so it can be checked before any data are collected.</p>
-<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Plot of the number of modes needed against the earliest sample time, with circles for fits and steps for the rule.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="figures/fig8_modes_needed.png" class="img-fluid figure-img">
+<img src="figures/fig8_modes_needed.png" class="img-fluid figure-img" alt="Plot of the number of modes needed against the earliest sample time, with circles for fits and steps for the rule.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;8: The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, <a href="#eq-rule-M" class="quarto-xref">Equation&nbsp;9</a>.
@@ -919,7 +923,7 @@ Deep dive&nbsp;9: The twin experiment, and why units decide what can be identifi
 <div class="callout-body-container callout-body">
 <p><strong>Design.</strong> A twin experiment fits a model to data generated by a known truth, so the error of the fit can be measured directly. The truth was the 400-mode series, checked against a 400-shell grid (difference <span class="math inline">\(5\times10^{-6}\)</span>). Data: concentration at <span class="math inline">\(r = 0\)</span> and <span class="math inline">\(r = 0.5\)</span>, six times spaced geometrically, Gaussian noise with standard deviation 0.01. Fitted parameters: <span class="math inline">\(\log D\)</span> and <span class="math inline">\(\log k\)</span>, by nonlinear least squares, from the same starting point for every model. Twenty noisy data sets per design for the modal models, five for the grid. “Unbiased” in <a href="#fig-modes-needed" class="quarto-xref">Figure&nbsp;8</a> means the mean error in <span class="math inline">\(\log k\)</span> was below half its spread across data sets.</p>
 <p><strong>Identifiability.</strong> Relative standard errors of the decay rate and of <span class="math inline">\(k/D\)</span> for four designs.</p>
-<p><img src="figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%"></p>
+<p><img src="figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%" alt="Table-style figure of relative standard errors of the decay rate and of k over D for four sampling designs."></p>
 <p>The time course at any depth is dominated by the slowest mode, so it pins down <span class="math inline">\(|\lambda_1| = D\pi^2/R^2 + k\)</span>. A second, independent combination is needed to separate <span class="math inline">\(D\)</span> from <span class="math inline">\(k\)</span>. With absolute concentrations, the steady-state level at the center, <span class="math inline">\(\phi/\sinh\phi\)</span>, depends on <span class="math inline">\(k/D\)</span> and supplies it. With data in arbitrary units, an unknown scale factor absorbs that level, and only the shape of the time course remains. A second depth restores the information through the ratio of the two depths’ steady levels, which the scale factor cancels. Standard errors here come from the Fisher information, <span class="math inline">\(F = S^\top S/\sigma^2\)</span>, with <span class="math inline">\(S\)</span> the sensitivities of the data to <span class="math inline">\(\log D\)</span>, <span class="math inline">\(\log k\)</span> and, for arbitrary units, the log scale factor.</p>
 </div>
 </div>
@@ -984,6 +988,37 @@ Venkatasubramanian, Raja, Michael A. Henson, and Neil S. Forbes. 2008. <span>“
 </section>
 
 </main> <!-- /main -->
+<script>
+// Font switch: Montserrat (default) or OpenDyslexic. The choice is remembered in this browser.
+(function () {
+  var root = document.documentElement;
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-link font-toggle";
+  btn.title = "Switch the text to OpenDyslexic, a typeface designed for dyslexic readers. Nothing is installed; the font loads in the page. See the About page.";
+  function show() {
+    var on = root.classList.contains("font-dyslexic");
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  btn.addEventListener("click", function () {
+    var on = root.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    show();
+  });
+  show();
+  var list = document.querySelector("#navbarCollapse ul.navbar-nav.ms-auto");
+  if (list) {
+    var li = document.createElement("li");
+    li.className = "nav-item";
+    li.appendChild(btn);
+    list.insertBefore(li, list.firstChild);
+  } else {
+    btn.classList.add("font-toggle-floating");
+    document.body.appendChild(btn);
+  }
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1464,7 +1499,7 @@ Venkatasubramanian, Raja, Michael A. Henson, and Neil S. Forbes. 2008. <span>“
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+<p>© 2026 Chloe George · Text&nbsp;CC&nbsp;BY&nbsp;4.0 · Code&nbsp;MIT</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

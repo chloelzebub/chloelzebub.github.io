@@ -25,7 +25,7 @@
 <p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/02-compartmental-gardening/index.html">Post 02</a> extracted a body model for one question, one gardening edit at a time. Every such edit is a choice, and this post asks what happens to the predictions when choices go the other way. Post 04 asks what the resulting set of models can replace.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/03-mechanistic-multiverse">blog-code/posts/03-mechanistic-multiverse</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -35,10 +35,10 @@
 <p>Mechanistic modeling has its own versions, and I point to a few sources here. In hydrology, the equifinality thesis and the GLUE method keep every acceptable model structure and parameter set <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(Beven 2006)</span>. In systems biology there are ensembles of parameter sets <span class="citation" data-cites="gutenkunstUniversallySloppyParameter2007">(Gutenkunst et al. 2007)</span>, libraries of alternative mechanistic models <span class="citation" data-cites="kuepferEnsembleModelingAnalysis2007">(Kuepfer et al. 2007)</span> and topological sensitivity analysis, which varies the model structure <span class="citation" data-cites="babtieTopologicalSensitivityAnalysis2014">(Babtie et al. 2014)</span>. Multimodel inference has been applied to hypotheses about tumor growth <span class="citation" data-cites="beikUnifiedTumorGrowth2023">(Beik et al. 2023)</span>, and model averaging to dose selection in pharmacometrics <span class="citation" data-cites="aokiModelSelectionAveraging2017">(Aoki et al. 2017)</span>.</p>
 <p>Mechanistic multiverse analysis borrows from all of these. What it adds is an arrangement: the assumptions go on a switchboard before fitting, every configuration within a cutoff is kept without weights, and each prediction is reported as shared or split, with the switch responsible.</p>
 <p>The question for this post: for a tumor treated with five daily doses, which predictions about the tumor after the data end are shared by every model the data allow, and which split, and on which assumption?</p>
-<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Eight sketched panels in a loop: switchboard, multiverse, data filter, Rashomon set, shared or split answers, measure next, rank switches and honest range.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig1_overview.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig1_overview.png" class="img-fluid figure-img" alt="Eight sketched panels in a loop: switchboard, multiverse, data filter, Rashomon set, shared or split answers, measure next, rank switches and honest range.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.
@@ -171,10 +171,10 @@ Deep dive&nbsp;2: Integrating a fast drug and a slow tumor
 <section id="sec-filter" class="level3" data-number="3.1">
 <h3 data-number="3.1" class="anchored" data-anchor-id="sec-filter"><span class="header-section-number">3.1</span> The data ruled out two-thirds of the configurations</h3>
 <p>Of 48 configurations, 16 fit within the cutoff (Figure&nbsp;2). Exponential growth failed by a wide margin (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%2060">): the untreated tumors slowed down within two weeks. Logistic growth (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%204.7">) and immediate cell death (<img src="https://latex.codecogs.com/png.latex?n%20=%200">, <img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%205.4">) failed narrowly. Both drug-effect laws and both resistance options survived, with a resistant fraction of 0.1 costing 0.2 and a fraction of 0.3 ruled out (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%205.2">). The best fit was a power law with a linear effect and one transit compartment; the truth’s configuration was 0.3 behind it.</p>
-<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels of tumor volume over 28 days, untreated and treated, with data to day 14 and every model's fit continued past it; fits in the set are colored and ruled-out fits are gray.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig2_fits.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig2_fits.png" class="img-fluid figure-img" alt="Two panels of tumor volume over 28 days, untreated and treated, with data to day 14 and every model's fit continued past it; fits in the set are colored and ruled-out fits are gray.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration’s best fit, continued past the end of the data. Red: in the set (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20%5Cle%204">); gray: ruled out. Ticks mark the doses.
@@ -189,10 +189,10 @@ Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 1
 <p><strong>Q2, regrowth, and Q4, the nadir, were shared.</strong> Every member had the treated tumor back at its day-7 volume 2.5 to 5.3 days after the last dose (truth 3.5), and shrinking to between 0.66 and 0.86 of that volume (truth 0.74). Both are close in time to the data, and every surviving configuration has to reproduce the dip the treated arm shows.</p>
 <p><strong>Q1, untreated volume at day 28, split on the growth law.</strong> Gompertz members predicted 2160 to 3760 mm³ and power-law members 4390 to 6700 mm³ (truth 2650). The two laws fit the first two weeks equally well and part ways after them, because a Gompertz tumor approaches a ceiling and a power-law tumor does not.</p>
 <p><strong>Q3, one large dose against five small ones, split on the drug-effect law.</strong> Giving all 1250 µg on day 7 left the day-21 tumor between 1.0 and 2.0 times the size it reached with five daily doses (truth 1.37). Linear members all said 1.08 to 1.12, since a linear effect responds to total exposure (post 02) and the two schedules deliver the same exposure. Saturating members said anything from 1.0 to 2.0, since a saturating drug wastes most of a large peak. No member said the single dose was better.</p>
-<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four dot strips, one per question, with one dot per model in the set; day-28 volume separates by growth law and the dosing comparison by drug-effect law.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig3_robust.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig3_robust.png" class="img-fluid figure-img" alt="Four dot strips, one per question, with one dot per model in the set; day-28 volume separates by growth law and the dosing comparison by drug-effect law.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.
@@ -204,10 +204,10 @@ Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume split
 <section id="sec-cutoff" class="level3" data-number="3.3">
 <h3 data-number="3.3" class="anchored" data-anchor-id="sec-cutoff"><span class="header-section-number">3.3</span> The cutoff is a choice too</h3>
 <p>The cutoff decides how many configurations survive and how wide the split answers are (Figure&nbsp;4). The set held 12 configurations at a cutoff of 0.5, 16 from 1 to 4.6, 20 at 5 once logistic growth entered, and 28 at 5.5 once immediate death entered. The split answers widened as the cutoff loosened: the spread of Q1 went from 1.8-fold at a cutoff of 1 to 3.1-fold at 4. The shared answers were shared only up to a point. At a cutoff of 4.5 the upper end of regrowth moved from 5.3 to 6.6 days, and at 5.4 members whose tumor regrew immediately after the last dose entered the set, opening Q2 to 0.05–6.6 days. A shared answer is shared for a given cutoff. The equifinality literature in hydrology makes a similar point about its limits of acceptability <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(Beven 2006)</span>.</p>
-<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two step plots against the fit cutoff: the number of configurations in the set, and the spread of answers for two questions.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig4_cutoff.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig4_cutoff.png" class="img-fluid figure-img" alt="Two step plots against the fit cutoff: the number of configurations in the set, and the spread of answers for two questions.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.
@@ -353,7 +353,7 @@ Steegen, Sara, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel. 2016. <spa
 <p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/01-pde-modes-spheroid/index.html">Post 01</a> asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/02-compartmental-gardening">blog-code/posts/02-compartmental-gardening</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -385,10 +385,10 @@ Biology note&nbsp;1: PBPK models
 <p><span id="eq-garden"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7Bd%5Cmathbf%7BA%7D%7D%7Bdt%7D%20=%20M%5C,%5Cmathbf%7BA%7D,%0A%5Ctag%7B1%7D"></span></p>
 <p>where each arrow from <img src="https://latex.codecogs.com/png.latex?s"> to <img src="https://latex.codecogs.com/png.latex?d"> adds <img src="https://latex.codecogs.com/png.latex?Q/(V_sK_%7Bp,s%7D)"> to entry <img src="https://latex.codecogs.com/png.latex?(d,s)"> of <img src="https://latex.codecogs.com/png.latex?M"> and subtracts it from entry <img src="https://latex.codecogs.com/png.latex?(s,s)">. This is the shell chain of post 01 with a different wiring: tissues sit side by side between arterial and venous blood instead of in a line. Each column of <img src="https://latex.codecogs.com/png.latex?M"> sums to zero except where clearance removes drug, which is mass balance, and the eigenvalues of <img src="https://latex.codecogs.com/png.latex?M"> are the garden’s time scales. They run from about one second to 96 minutes.</p>
 <p>The full garden, the finest model in this post, has 15 compartments (Figure&nbsp;1, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a “rest of body” compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (Deep dive&nbsp;1). The dose is a 250 µg bolus (10 mg/kg) into venous blood.</p>
-<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Wiring diagram of fifteen tissue compartments between arterial and venous blood, marked for pruning and massing, beside the six-compartment version with a growth-inhibition module attached to the tumor.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig1_garden.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig1_garden.png" class="img-fluid figure-img" alt="Wiring diagram of fifteen tissue compartments between arterial and venous blood, marked for pruning and massing, beside the six-compartment version with a growth-inhibition module attached to the tumor.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.
@@ -517,10 +517,10 @@ Deep dive&nbsp;1: The illustrative garden
 <p>The first question for pruning and massing is how fast each compartment follows the blood. For a perfusion-limited tissue,</p>
 <p><span id="eq-tau"><img src="https://latex.codecogs.com/png.latex?%0AVK_p%5C,%5Cfrac%7BdC_%5Ctext%7Bout%7D%7D%7Bdt%7D%20=%20Q%5C,(C_%5Ctext%7Bart%7D%20-%20C_%5Ctext%7Bout%7D),%20%5Cqquad%20%5Ctau%20=%20%5Cfrac%7BVK_p%7D%7BQ%7D,%0A%5Ctag%7B2%7D"></span></p>
 <p>so <img src="https://latex.codecogs.com/png.latex?%5Ctau"> is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (Figure&nbsp;2).</p>
-<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot plot of each compartment's time constant on a log axis, from the lung at 0.02 minutes to muscle, skin and adipose near 20 minutes.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig2_time_constants.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig2_time_constants.png" class="img-fluid figure-img" alt="Dot plot of each compartment's time constant on a log axis, from the lung at 0.02 minutes to muscle, skin and adipose near 20 minutes.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment’s <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20VK_p/Q">. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.
@@ -774,10 +774,10 @@ Deep dive&nbsp;6: Why exposure survives every edit
 <p>I think this is because the drug is fast and the tumor is slow. Each dose passes through the tumor in minutes to hours, while the tumor grows and its damaged cells die over days. Over one dose the proliferating cells are multiplied by about <img src="https://latex.codecogs.com/png.latex?e%5E%7B-k_2%5C,%5Ctext%7BAUC%7D%7D">, ignoring growth during the dose, and nothing else about the curve enters. Simeoni and colleagues make the related observation for tumors treated in their exponential phase: the delay in tumor growth depends on the drug’s AUC and not on the shape of its concentration curve <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>.</p>
 <p>The explanation predicts where the result should start to fail: when an edit stretches the exposure toward the tumor’s own time scale. It did. Across every edit in this post, the largest change with the linear effect was 1.3%, for a tumor core that exchanges so slowly with the rim that its concentration peaks 3.4 h after the dose (Section&nbsp;5.4).</p>
 <p>With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.</p>
-<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: tumor concentration after one dose for gardens of 15, 4 and 3 compartments, and the error in peak concentration and day-21 tumor weight against compartments left.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig3_ladder.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig3_ladder.png" class="img-fluid figure-img" alt="Two panels: tumor concentration after one dose for gardens of 15, 4 and 3 compartments, and the error in peak concentration and day-21 tumor weight against compartments left.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor’s peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.
@@ -790,10 +790,10 @@ Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose i
 <p>With the saturating effect the ladder held to four compartments, within 0.6%, and the step to three moved day-21 weight by 4.2% (Figure&nbsp;3 B). Merging the liver into blood lowers and delays the tumor’s peak, and a saturating effect responds to that even though the area is the same.</p>
 <p>The direction of the response follows from the shape of Equation&nbsp;6. The kill rate is a concave function of concentration, so of two curves with the same area, the flatter one kills more: concentration far above <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> adds almost nothing, and time spent near <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> counts in full.</p>
 <p>Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different <img src="https://latex.codecogs.com/png.latex?%5Ctau"> into one compartment. At an adipose <img src="https://latex.codecogs.com/png.latex?K_p"> of 200 (<img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20514"> min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> (Figure&nbsp;4 A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (Figure&nbsp;4 B). The error was 4% at an adipose <img src="https://latex.codecogs.com/png.latex?K_p"> of 60 and 29% at 100.</p>
-<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: tumor concentration with an adipose Kp of 200 for the full and six-compartment gardens, and the six-compartment error across adipose Kp.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig4_lipophilic.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig4_lipophilic.png" class="img-fluid figure-img" alt="Two panels: tumor concentration with an adipose Kp of 200 for the full and six-compartment gardens, and the six-compartment error across adipose Kp.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose <img src="https://latex.codecogs.com/png.latex?K_p%20=%20200">, full garden and six compartments; the dotted line is the <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> of the saturating effect. (B) Across adipose <img src="https://latex.codecogs.com/png.latex?K_p">, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.
@@ -805,10 +805,10 @@ Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a line
 <h3 data-number="5.4" class="anchored" data-anchor-id="sec-tumor"><span class="header-section-number">5.4</span> Edits on the tumor itself move the answer most</h3>
 <p>Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-limited tumor by a vascular and an extravascular space joined by a membrane with permeability-surface product <img src="https://latex.codecogs.com/png.latex?PS">. Dividing it splits off a core, 60% of the volume, that exchanges only with the rim. Neither changes tumor exposure (Deep dive&nbsp;6), and with the linear effect neither moved day-21 weight by more than 1.3%.</p>
 <p>With the saturating effect they moved it more than anything on the ladder (Figure&nbsp;5). A membrane with <img src="https://latex.codecogs.com/png.latex?PS/Q%20=%200.1"> lowered the tumor’s peak to a quarter and the day-21 weight by 22%; at <img src="https://latex.codecogs.com/png.latex?PS/Q%20=%200.01"> the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.</p>
-<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot plot of the change in day-21 tumor weight for each edit: body edits stay within a few percent and edits on the tumor reach nearly minus 100 percent.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig5_edits.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig5_edits.png" class="img-fluid figure-img" alt="Dot plot of the change in day-21 tumor weight for each edit: body edits stay within a few percent and edits on the tumor reach nearly minus 100 percent.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose <img src="https://latex.codecogs.com/png.latex?K_p"> 60 to 200), six compartments against full; shaping the tumor’s arrow (<img src="https://latex.codecogs.com/png.latex?PS/Q"> from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.
@@ -853,7 +853,7 @@ Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction 
 Cao, Yanguang, and William J. Jusko. 2012. <span>“Applications of Minimal Physiologically-Based Pharmacokinetic Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 39 (6): 711–23. <a href="https://doi.org/10.1007/s10928-012-9280-2">https://doi.org/10.1007/s10928-012-9280-2</a>.
 </div>
 <div id="ref-jonesBasicConceptsPhysiologically2013" class="csl-entry">
-Jones, Hm, and K Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
+Jones, H. M., and K. Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
 </div>
 <div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry">
 Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
@@ -890,7 +890,7 @@ Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. <span>�
 <p><strong>Series.</strong> Getting a drug into a tumor. This is the first post; post 02 moves from a dish to a mouse and asks how small the body model around a tumor can be.</p>
 </blockquote>
 <blockquote class="blockquote">
-<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Code for this post: <a href="https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid">blog-code/posts/01-pde-modes-spheroid</a>.</p>
 </blockquote>
 <section id="sec-intro" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
@@ -937,10 +937,10 @@ Biology note&nbsp;1: Tumor spheroids
 <p>To tie the chain back to the PDE, I took the limit of thin shells. As <img src="https://latex.codecogs.com/png.latex?h%20%5Cto%200">, the vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BC%7D"> becomes a smooth function <img src="https://latex.codecogs.com/png.latex?C(r,t)">, and Equation&nbsp;2 becomes the radial diffusion equation</p>
 <p><span id="eq-pde"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7B%5Cpartial%20C%7D%7B%5Cpartial%20t%7D%20=%20%5Cfrac%7BD%7D%7Br%5E2%7D%5Cfrac%7B%5Cpartial%7D%7B%5Cpartial%20r%7D%5C!%5Cleft(r%5E2%5Cfrac%7B%5Cpartial%20C%7D%7B%5Cpartial%20r%7D%5Cright)%20-%20k%5C,C,%20%5Cqquad%20C(R,t)%20=%20C_%5Ctext%7Bbath%7D.%0A%5Ctag%7B4%7D"></span></p>
 <p>Each term keeps its compartment meaning. The left side is how fast the concentration changes at radius <img src="https://latex.codecogs.com/png.latex?r">. The first term on the right is the net flow from neighboring shells, and the <img src="https://latex.codecogs.com/png.latex?r%5E2"> factors are the shell surface areas. The last term is uptake by cells. The condition at <img src="https://latex.codecogs.com/png.latex?r%20=%20R"> is the outermost shell touching the bath, and the innermost shell having no inner neighbor becomes nothing flowing across <img src="https://latex.codecogs.com/png.latex?r%20=%200">. The PDE is the compartment chain with infinitely many compartments.</p>
-<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-pipeline" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Sketch of a spheroid with its top cap lifted and dots on the cut face, denser at the edge than at the center, with insets of a one-compartment model, a chain of shells and three mode shapes.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig1_sketch.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig1_sketch.png" class="img-fluid figure-img" alt="Sketch of a spheroid with its top cap lifted and dots on the cut face, denser at the edge than at the center, with insets of a one-compartment model, a chain of shells and three mode shapes.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: A spheroid is a chain of shells, and the chain has modes. A spheroid with its top cap lifted; the density of dots on the cut face is the steady-state drug concentration, high at the edge and low at the center, and red arrows mark drug entering from the bath. Insets: the one-compartment model, the same ball as a chain of shells, and the first three modes.
@@ -978,10 +978,10 @@ Deep dive&nbsp;1: The shell geometry and the edge of the ball
 <p><span id="eq-sphere-modes"><img src="https://latex.codecogs.com/png.latex?%0A%5Cphi_n(r)%20=%20%5Cfrac%7B%5Csin(n%5Cpi%20r/R)%7D%7Br%7D,%20%5Cqquad%20%5Clambda_n%20=%20-D%5Cleft(%5Cfrac%7Bn%5Cpi%7D%7BR%7D%5Cright)%5E2%20-%20k,%20%5Cqquad%20n%20=%201,%202,%203,%20%5Cdots%0A%5Ctag%7B6%7D"></span></p>
 <p>The decay rate grows like <img src="https://latex.codecogs.com/png.latex?n%5E2">, so high modes vanish quickly. The derivation of Equation&nbsp;6 is in Deep dive&nbsp;2, and the coefficients are in Deep dive&nbsp;3.</p>
 <p>Naturally, the trade-off is at early times. At <img src="https://latex.codecogs.com/png.latex?t%20=%200.02"> in units of <img src="https://latex.codecogs.com/png.latex?R%5E2/D">, one mode predicted a negative concentration at the center, three modes were close, and ten matched the full solution (Figure&nbsp;2 B). The number of modes to keep therefore depends on how early the reduced model has to be right.</p>
-<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-modes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: the first three mode shapes across the radius, and a concentration profile rebuilt from 1, 3 and 10 modes against the full solution.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig2_modes.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig2_modes.png" class="img-fluid figure-img" alt="Two panels: the first three mode shapes across the radius, and a concentration profile rebuilt from 1, 3 and 10 modes against the full solution.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Ten modes rebuild an early profile; one mode puts a negative concentration at the center. (A) The first three mode shapes of a ball in a bath. (B) The concentration profile at <img src="https://latex.codecogs.com/png.latex?t%20=%200.02"> (units of <img src="https://latex.codecogs.com/png.latex?R%5E2/D">, Thiele modulus <img src="https://latex.codecogs.com/png.latex?%5Cphi%20=%202">) rebuilt from 1, 3 and 10 modes; the thick gray line is the full solution.
@@ -1119,10 +1119,10 @@ Table&nbsp;1: The good-enough rule at <img src="https://latex.codecogs.com/png.l
 </div>
 </figure>
 </div>
-<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-rule" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of the largest error over time for 1, 2, 3 and 10 modes, with open circles where the rule predicts each curve reaches the target accuracy.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig3_good_enough.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig3_good_enough.png" class="img-fluid figure-img" alt="Line plot of the largest error over time for 1, 2, 3 and 10 modes, with open circles where the rule predicts each curve reaches the target accuracy.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Each error curve crosses the target accuracy where the good-enough rule predicts. Largest error over the ball for 1, 2, 3 and 10 modes. Open circles mark the time Equation&nbsp;8 predicts for an accuracy of <img src="https://latex.codecogs.com/png.latex?10%5E%7B-3%7D">.
@@ -1313,10 +1313,10 @@ Deep dive&nbsp;7: IgG: the fast-binding shortcut
 <section id="sec-core" class="level3" data-number="6.1">
 <h3 data-number="6.1" class="anchored" data-anchor-id="sec-core"><span class="header-section-number">6.1</span> Which molecules reach the core, and how fast</h3>
 <p>The four molecules reached the center of a 200 µm spheroid on time scales from seconds to more than a day (Figure&nbsp;4, Table&nbsp;3).</p>
-<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-core-time" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of concentration at the spheroid center over time for four molecules, each as a fraction of its steady state.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig4_core_time.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig4_core_time.png" class="img-fluid figure-img" alt="Line plot of concentration at the spheroid center over time for four molecules, each as a fraction of its steady state.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-time-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: The four molecules reach the center on time scales from seconds to more than a day. Curves show each molecule at the center of a spheroid of radius 200 µm, as the fraction of the way to its steady state.
@@ -1390,10 +1390,10 @@ Table&nbsp;3: Four molecules at <img src="https://latex.codecogs.com/png.latex?R
 <p>Oxygen reached steady state within seconds, with the center at 26% of the medium. In a spheroid of radius 233 µm, the diffusion limit, the center would reach zero (Figure&nbsp;5; Deep dive&nbsp;5).</p>
 <p>Doxorubicin took longer than I first estimated. My first estimate treated its binding as fast, as I did for IgG, and gave a fill time near 24 min. The two-species model disagreed: free drug reached the center within minutes, but total drug took about 6 h. The bound pool fills at about the unbinding rate (<img src="https://latex.codecogs.com/png.latex?1/k_%7B-2%7D%20%5Capprox%202"> h), and on that time scale binding is slow (Deep dive&nbsp;6).</p>
 <p>IgG reached only 7% of the surface level at the center, even at low concentrations: binding slowed its diffusion, and internalization removed it on the way in (Deep dive&nbsp;7). Paclitaxel approached the medium concentration over about 30 h. The model has no uptake term for it, so its center level of 1.0 is an upper bound.</p>
-<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-core-radius" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line plot of steady-state concentration at the center against spheroid radius, with a dashed line at the oxygen diffusion limit.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig5_core_radius.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig5_core_radius.png" class="img-fluid figure-img" alt="Line plot of steady-state concentration at the center against spheroid radius, with a dashed line at the oxygen diffusion limit.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-core-radius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and the IgG level falls steadily with size. Free concentration at the center at steady state against spheroid radius; the dashed line marks the oxygen diffusion limit.
@@ -1408,10 +1408,10 @@ Figure&nbsp;5: Oxygen at the center falls to zero at the diffusion limit, and th
 <p><span id="eq-auc"><img src="https://latex.codecogs.com/png.latex?%0A%5Cint_0%5E%5Cinfty%20C(r,t)%5C,dt%20=%20T_p%5C,C_%5Ctext%7Bss%7D(r)%0A%5Ctag%7B10%7D"></span></p>
 <p>(Deep dive&nbsp;8). Exposure at the center relative to the surface is therefore fixed by the molecule, whatever the schedule; in the simulations this held to four digits for four molecules and four pulse lengths. The identity rests on the model being linear, so it no longer holds once binding saturates (Deep dive&nbsp;8).</p>
 <p>What the schedule does change is the peak (Figure&nbsp;6). For paclitaxel, the center peaked at 6%, 33% and 86% of its continuous-exposure level for pulses of 1, 6 and 24 h, and after a 1 h pulse the peak came about 9 h after washout. After a 1 h pulse of IgG, the center peaked about 12 h after washout. Total doxorubicin at the center fell to half within about 2 h of washout as bound drug released, while free drug left within minutes.</p>
-<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-pulses" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels: paclitaxel at the center over time for pulses of 1, 6 and 24 hours, and the peak at the center against pulse length.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig6_pulses.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig6_pulses.png" class="img-fluid figure-img" alt="Two panels: paclitaxel at the center over time for pulses of 1, 6 and 24 hours, and the peak at the center against pulse length.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pulses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: Pulse length sets the peak at the center. (A) Paclitaxel at the center of a 200 µm spheroid for pulses of 1, 6 and 24 h; the stippled area is the exposure from the 24 h pulse, which Equation&nbsp;10 fixes at 24 h times the continuous level. (B) Peak at the center against pulse length, as a fraction of the continuous-exposure level.
@@ -1436,7 +1436,7 @@ Deep dive&nbsp;8: Pulses, the exposure identity, and washout
 <p><img src="https://latex.codecogs.com/png.latex?%0A0%20=%20%5Cfrac%7BD%7D%7Br%5E2%7D%5Cfrac%7Bd%7D%7Bdr%7D%5C!%5Cleft(r%5E2%5Cfrac%7Bd%5C,%5Ctext%7BAUC%7D%7D%7Bdr%7D%5Cright)%20-%20k%5C,%5Ctext%7BAUC%7D,%20%5Cqquad%20%5Ctext%7BAUC%7D(R)%20=%20T_p%5C,C_%5Ctext%7Bbath%7D.%0A"></p>
 <p>This is the steady-state problem with the bath value replaced by <img src="https://latex.codecogs.com/png.latex?T_p%20C_%5Ctext%7Bbath%7D">, so <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BAUC%7D(r)%20=%20T_p%5C,C_%5Ctext%7Bss%7D(r)">. The same argument holds for any bath schedule with finite total exposure, and for the two-species doxorubicin model. It fails as soon as the model is nonlinear.</p>
 <p><strong>The error resets at washout.</strong></p>
-<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%"></p>
+<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_washout_error.png" class="img-fluid" style="width:100.0%" alt="Plot of the modal error over time for a pulse, showing the error rising again at washout."></p>
 <p>With three modes, the error at the center had decayed to <img src="https://latex.codecogs.com/png.latex?2%5Ctimes10%5E%7B-4%7D"> by the end of a 6 h paclitaxel pulse. At washout the negative step starts its own early-time error, which jumps back to order one and then decays at the same rate as before.</p>
 </div>
 </div>
@@ -1446,10 +1446,10 @@ Deep dive&nbsp;8: Pulses, the exposure identity, and washout
 <h3 data-number="6.3" class="anchored" data-anchor-id="sec-fit"><span class="header-section-number">6.3</span> Too few modes bias a fit that still converges</h3>
 <p>With early data, too few modes biased the fitted parameters, and nothing in the fit itself flagged the problem. A reduced model is most useful if it can stand in for the full one when fitting parameters, so I fitted both to the same synthetic data from a known truth, <img src="https://latex.codecogs.com/png.latex?D%20=%201"> and <img src="https://latex.codecogs.com/png.latex?k%20=%204"> in model units. The data were concentrations at the center and at half the radius, at six times with 1% noise, sampled either early, from <img src="https://latex.codecogs.com/png.latex?t%20=%200.005"> to <img src="https://latex.codecogs.com/png.latex?0.15">, or late, from <img src="https://latex.codecogs.com/png.latex?t%20=%200.1"> to <img src="https://latex.codecogs.com/png.latex?0.8"> (Deep dive&nbsp;9).</p>
 <p>With late sampling, one mode recovered <img src="https://latex.codecogs.com/png.latex?k"> within 3% (4.11 against a true value of 4), and two or more modes matched the 50-shell grid (Figure&nbsp;7). With early sampling, the fitted <img src="https://latex.codecogs.com/png.latex?k"> was 106 with one mode, 47 with two and 20 with three. The fit made up for the missing fast modes by inflating <img src="https://latex.codecogs.com/png.latex?k"> and <img src="https://latex.codecogs.com/png.latex?D">, and it still converged. Ten modes gave an unbiased fit, at about 0.03 ms per evaluation against 30 ms for the grid.</p>
-<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-twin" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Plot of fitted over true uptake rate for fits with 1, 2, 3 and 10 modes and the 50-shell grid, grouped by sampling design.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig7_twin_bias.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig7_twin_bias.png" class="img-fluid figure-img" alt="Plot of fitted over true uptake rate for fits with 1, 2, 3 and 10 modes and the 50-shell grid, grouped by sampling design.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-twin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <img src="https://latex.codecogs.com/png.latex?k"> over true <img src="https://latex.codecogs.com/png.latex?k"> for 20 noisy data sets per design, for 1, 2, 3 and 10 modes and the 50-shell grid.
@@ -1457,10 +1457,10 @@ Figure&nbsp;7: With early samples, too few modes bias the fit. Fitted <img src="
 </figure>
 </div>
 <p>The number of modes needed for an unbiased fit followed the good-enough rule within about one mode, across nine choices of the earliest sample time and two noise levels (Figure&nbsp;8). In doxorubicin’s units (<img src="https://latex.codecogs.com/png.latex?R%5E2/D%20%5Capprox%20800"> s for free drug at <img src="https://latex.codecogs.com/png.latex?R%20=%20200"> µm), a first sample at about 8 s would need five to six modes. The rule needs only the first sample time and rough values of <img src="https://latex.codecogs.com/png.latex?D"> and <img src="https://latex.codecogs.com/png.latex?k">, so it can be checked before any data are collected.</p>
-<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-modes-needed" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Plot of the number of modes needed against the earliest sample time, with circles for fits and steps for the rule.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig8_modes_needed.png" class="img-fluid figure-img">
+<img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/fig8_modes_needed.png" class="img-fluid figure-img" alt="Plot of the number of modes needed against the earliest sample time, with circles for fits and steps for the rule.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-modes-needed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;8: The number of modes an unbiased fit needs follows the good-enough rule. Modes needed against the earliest sample time; open circles are fits and steps are the rule, Equation&nbsp;9.
@@ -1485,7 +1485,7 @@ Deep dive&nbsp;9: The twin experiment, and why units decide what can be identifi
 <div class="callout-body-container callout-body">
 <p><strong>Design.</strong> A twin experiment fits a model to data generated by a known truth, so the error of the fit can be measured directly. The truth was the 400-mode series, checked against a 400-shell grid (difference <img src="https://latex.codecogs.com/png.latex?5%5Ctimes10%5E%7B-6%7D">). Data: concentration at <img src="https://latex.codecogs.com/png.latex?r%20=%200"> and <img src="https://latex.codecogs.com/png.latex?r%20=%200.5">, six times spaced geometrically, Gaussian noise with standard deviation 0.01. Fitted parameters: <img src="https://latex.codecogs.com/png.latex?%5Clog%20D"> and <img src="https://latex.codecogs.com/png.latex?%5Clog%20k">, by nonlinear least squares, from the same starting point for every model. Twenty noisy data sets per design for the modal models, five for the grid. “Unbiased” in Figure&nbsp;8 means the mean error in <img src="https://latex.codecogs.com/png.latex?%5Clog%20k"> was below half its spread across data sets.</p>
 <p><strong>Identifiability.</strong> Relative standard errors of the decay rate and of <img src="https://latex.codecogs.com/png.latex?k/D"> for four designs.</p>
-<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%"></p>
+<p><img src="https://chloelzebub.github.io/posts/01-pde-modes-spheroid/figures/figbox_identifiability.png" class="img-fluid" style="width:100.0%" alt="Table-style figure of relative standard errors of the decay rate and of k over D for four sampling designs."></p>
 <p>The time course at any depth is dominated by the slowest mode, so it pins down <img src="https://latex.codecogs.com/png.latex?%7C%5Clambda_1%7C%20=%20D%5Cpi%5E2/R%5E2%20+%20k">. A second, independent combination is needed to separate <img src="https://latex.codecogs.com/png.latex?D"> from <img src="https://latex.codecogs.com/png.latex?k">. With absolute concentrations, the steady-state level at the center, <img src="https://latex.codecogs.com/png.latex?%5Cphi/%5Csinh%5Cphi">, depends on <img src="https://latex.codecogs.com/png.latex?k/D"> and supplies it. With data in arbitrary units, an unknown scale factor absorbs that level, and only the shape of the time course remains. A second depth restores the information through the ratio of the two depths’ steady levels, which the scale factor cancels. Standard errors here come from the Fisher information, <img src="https://latex.codecogs.com/png.latex?F%20=%20S%5E%5Ctop%20S/%5Csigma%5E2">, with <img src="https://latex.codecogs.com/png.latex?S"> the sensitivities of the data to <img src="https://latex.codecogs.com/png.latex?%5Clog%20D">, <img src="https://latex.codecogs.com/png.latex?%5Clog%20k"> and, for arbitrary units, the log scale factor.</p>
 </div>
 </div>
