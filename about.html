@@ -177,6 +177,11 @@ try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentE
 <p>Each post takes one modeling method to one biological question. The posts are written like short papers: the question, the method built from pieces a pharmacologist already knows, the results, and the case that breaks it. Every figure is drawn for its post, and the code for every number is public on <a href="https://github.com/chloelzebub/blog-code">GitHub</a>.</p>
 <p>The first series, <em>Getting a drug into a tumor</em>, starts with <a href="./posts/01-pde-modes-spheroid/index.html">replacing a diffusion PDE with a few modes</a>.</p>
 </section>
+<section id="skill-files" class="level2">
+<h2 class="anchored" data-anchor-id="skill-files">Skill files</h2>
+<p>Alongside the posts I’m building a set of skill files: plain-text instructions an AI model can follow to apply a method from this series to someone else’s model. Each one comes from a post or from the work around it, and each says what it was tested on and where it stops. They are working aids. They propose and show their evidence, and the modeler decides.</p>
+<p>I draft them with an LLM and test them before they go up, and the tests and their limits sit in the same folder. I’ll add more as the series and some related work go on. They are at <a href="https://github.com/chloelzebub/blog-code/tree/main/skills">blog-code/skills</a>.</p>
+</section>
 <section id="reading-options" class="level2">
 <h2 class="anchored" data-anchor-id="reading-options">Reading options</h2>
 <p>The button in the top bar, “Dyslexia-friendly font”, switches the site’s text from Montserrat to <a href="https://opendyslexic.org">OpenDyslexic</a>, a free typeface designed for dyslexic readers. Nothing is installed on your device: the font loads in the page the first time the button is used, and the choice is remembered in your browser. Press the button again to switch back.</p>

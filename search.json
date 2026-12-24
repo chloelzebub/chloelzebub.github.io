@@ -14,6 +14,13 @@
     "text": "This blog\nEach post takes one modeling method to one biological question. The posts are written like short papers: the question, the method built from pieces a pharmacologist already knows, the results, and the case that breaks it. Every figure is drawn for its post, and the code for every number is public on GitHub.\nThe first series, Getting a drug into a tumor, starts with replacing a diffusion PDE with a few modes."
   },
   {
+    "objectID": "about.html#skill-files",
+    "href": "about.html#skill-files",
+    "title": "About",
+    "section": "Skill files",
+    "text": "Skill files\nAlongside the posts I’m building a set of skill files: plain-text instructions an AI model can follow to apply a method from this series to someone else’s model. Each one comes from a post or from the work around it, and each says what it was tested on and where it stops. They are working aids. They propose and show their evidence, and the modeler decides.\nI draft them with an LLM and test them before they go up, and the tests and their limits sit in the same folder. I’ll add more as the series and some related work go on. They are at blog-code/skills."
+  },
+  {
     "objectID": "about.html#reading-options",
     "href": "about.html#reading-options",
     "title": "About",
