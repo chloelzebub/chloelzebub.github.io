@@ -10,7 +10,543 @@
 <atom:link href="https://chloelzebub.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Modeling methods applied to biological problems.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 13 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Wed, 23 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>How small can a body model be?</title>
+  <dc:creator>Chloe George</dc:creator>
+  <link>https://chloelzebub.github.io/posts/02-compartmental-gardening/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><strong>Summary.</strong> A whole-body PBPK model for a drug and a tumor can easily have 15 compartments, and more at finer levels of granularity. As a modeler, I often wonder what level of complexity is necessary to answer a question. The finest model is still helpful to have; my recommendation is a hierarchical model that collapses or expands based on the question. I call this principle ‘adaptive complexity’: build out to your heart’s content and readapt the model based on context. Doing so for the compartments of a model is what I call compartmental gardening, and it’s what I explore in this post. Starting from a fine whole-body PBPK model with a tumor, I extract a model for a given question with six verbs: arrange, prune, mass, divide, shape, and graft. Every edit preserved tumor exposure (AUC) exactly, provided the liver’s clearance was converted when the liver was massed with the blood. For a drug whose effect is linear in concentration, three compartments predicted the same tumor as 15 within 0.01%. For a drug whose effect saturates, the shape of the concentration curve mattered: four compartments were within 0.6% and three were 4% off, massing a lipophilic adipose was up to 60% off, and choices about the tumor’s own membrane or core moved the answer by up to 98%. How far a model can collapse depends on the question; here, on the drug-effect model grafted onto the tumor.</p>
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/01-pde-modes-spheroid/index.html">Post 01</a> asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>A physiologically based pharmacokinetic (PBPK) model describes the body as tissues connected by the circulating blood, each tissue a compartment with its own volume, blood flow and affinity for the drug (Biology note&nbsp;1). The tissue list is long because the model is meant to serve many questions, and it grows with each further level of granularity. As a modeler, I often wonder what level of complexity one question needs. The finest model is still worth having. My recommendation is a hierarchical model that collapses or expands with the question, a principle I call adaptive complexity: build out as far as the biology is known, then readapt the model to the context.</p>
+<p>Compartmental gardening is the practice of adaptive complexity on a model’s compartments. I call a model’s set of compartments and arrows its garden, and I sort the edits that extract a smaller garden for a given question into six verbs: arrange, prune, mass, divide, shape and graft (Section&nbsp;3). None of the edits is new. Lumping tissues with similar kinetics is common practice for reducing PBPK models <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013 caoApplicationsMinimalPhysiologicallybased2012">(Jones and Rowland-Yeo 2013; Cao and Jusko 2012)</span>, and pruning is a quasi-steady-state reduction (Deep dive&nbsp;2). The verbs are my way of keeping track of which edit was made and what it has to preserve.</p>
+<p>The question here is the one from post 01, moved from a dish to a mouse: does enough drug reach a tumor to slow its growth? Starting from a fine whole-body garden for a generic small molecule given by intravenous bolus, I ask how few compartments predict the same tumor response, and what an edit has to preserve for that to hold.</p>
+<p>The answer has two parts. Tumor exposure survives every edit I tried, exactly, and I show why (Section&nbsp;5.1). Whether exposure is enough depends on the drug-effect model grafted onto the tumor: a linear effect sees only the exposure (Section&nbsp;5.2), and a saturating effect sees the shape of the curve (Section&nbsp;5.3, Section&nbsp;5.4).</p>
+<div id="tip-pbpk" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: PBPK models
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A PBPK model consists of compartments that correspond to tissues, connected by the circulating blood. Each compartment has a tissue volume and a blood flow specific to the species <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(Jones and Rowland-Yeo 2013)</span>. The drug enters through one number per tissue, the tissue-to-plasma partition coefficient <img src="https://latex.codecogs.com/png.latex?K_p">: the ratio of total drug concentration in the tissue to that in plasma at steady state. <img src="https://latex.codecogs.com/png.latex?K_p"> values can be measured, or predicted from tissue composition and the drug’s physicochemical properties <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(Jones and Rowland-Yeo 2013)</span>.</p>
+<p>A tissue is usually modeled in one of two ways. In a perfusion-limited tissue, blood flow is the limiting process, which tends to hold for small lipophilic molecules. In a permeability-limited tissue, crossing the cell membrane is the limiting process, which tends to hold for larger polar molecules. Generic models used in drug discovery take all tissues as perfusion-limited and the liver and kidney as the only sites of clearance <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(Jones and Rowland-Yeo 2013)</span>. The garden in this post follows that pattern, with clearance in the liver only.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-garden" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-garden"><span class="header-section-number">2</span> The garden</h2>
+<p>Each compartment has a volume <img src="https://latex.codecogs.com/png.latex?V"> and a partition coefficient <img src="https://latex.codecogs.com/png.latex?K_p">, how strongly the tissue holds drug relative to plasma. Blood leaving a compartment carries the concentration <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bout%7D%20=%20A/(VK_p)">, where <img src="https://latex.codecogs.com/png.latex?A"> is the amount of drug in it. An arrow from compartment <img src="https://latex.codecogs.com/png.latex?s"> to compartment <img src="https://latex.codecogs.com/png.latex?d"> with blood flow <img src="https://latex.codecogs.com/png.latex?Q"> moves drug at the rate <img src="https://latex.codecogs.com/png.latex?Q%5C,C_%7B%5Ctext%7Bout%7D,s%7D">, and clearance acts on the same <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bout%7D">. Stacking the amounts into a vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BA%7D"> gives one linear system,</p>
+<p><span id="eq-garden"><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7Bd%5Cmathbf%7BA%7D%7D%7Bdt%7D%20=%20M%5C,%5Cmathbf%7BA%7D,%0A%5Ctag%7B1%7D"></span></p>
+<p>where each arrow from <img src="https://latex.codecogs.com/png.latex?s"> to <img src="https://latex.codecogs.com/png.latex?d"> adds <img src="https://latex.codecogs.com/png.latex?Q/(V_sK_%7Bp,s%7D)"> to entry <img src="https://latex.codecogs.com/png.latex?(d,s)"> of <img src="https://latex.codecogs.com/png.latex?M"> and subtracts it from entry <img src="https://latex.codecogs.com/png.latex?(s,s)">. This is the shell chain of post 01 with a different wiring: tissues sit side by side between arterial and venous blood instead of in a line. Each column of <img src="https://latex.codecogs.com/png.latex?M"> sums to zero except where clearance removes drug, which is mass balance, and the eigenvalues of <img src="https://latex.codecogs.com/png.latex?M"> are the garden’s time scales. They run from about one second to 96 minutes.</p>
+<p>The full garden, the finest model in this post, has 15 compartments (Figure&nbsp;1, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a “rest of body” compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (Deep dive&nbsp;1). The dose is a 250 µg bolus (10 mg/kg) into venous blood.</p>
+<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig1_garden.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.
+</figcaption>
+</figure>
+</div>
+<div id="nte-params" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: The illustrative garden
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Volumes, fractions of cardiac output and <img src="https://latex.codecogs.com/png.latex?K_p">, for a cardiac output of 10 mL/min. These values are illustrative and are not taken from a physiology table.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tissue</th>
+<th><img src="https://latex.codecogs.com/png.latex?V"> (mL)</th>
+<th>Flow fraction</th>
+<th><img src="https://latex.codecogs.com/png.latex?K_p"></th>
+<th><img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20VK_p/Q"> (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>heart</td>
+<td>0.12</td>
+<td>0.066</td>
+<td>2</td>
+<td>0.36</td>
+</tr>
+<tr class="even">
+<td>brain</td>
+<td>0.42</td>
+<td>0.033</td>
+<td>0.5</td>
+<td>0.64</td>
+</tr>
+<tr class="odd">
+<td>kidney</td>
+<td>0.42</td>
+<td>0.091</td>
+<td>4</td>
+<td>1.85</td>
+</tr>
+<tr class="even">
+<td>bone</td>
+<td>2.70</td>
+<td>0.110</td>
+<td>1</td>
+<td>2.45</td>
+</tr>
+<tr class="odd">
+<td>muscle</td>
+<td>9.60</td>
+<td>0.159</td>
+<td>3</td>
+<td>18.1</td>
+</tr>
+<tr class="even">
+<td>skin</td>
+<td>4.10</td>
+<td>0.058</td>
+<td>3</td>
+<td>21.2</td>
+</tr>
+<tr class="odd">
+<td>adipose</td>
+<td>1.80</td>
+<td>0.070</td>
+<td>8</td>
+<td>20.6</td>
+</tr>
+<tr class="even">
+<td>gut (to liver)</td>
+<td>1.05</td>
+<td>0.140</td>
+<td>3</td>
+<td>2.25</td>
+</tr>
+<tr class="odd">
+<td>spleen (to liver)</td>
+<td>0.09</td>
+<td>0.011</td>
+<td>3</td>
+<td>2.45</td>
+</tr>
+<tr class="even">
+<td>tumor</td>
+<td>0.30</td>
+<td>0.010</td>
+<td>2</td>
+<td>6.0</td>
+</tr>
+<tr class="odd">
+<td>liver</td>
+<td>1.37</td>
+<td>0.020 arterial</td>
+<td>5</td>
+<td>4.0</td>
+</tr>
+</tbody>
+</table>
+<p>Blood: venous 1.2 mL, arterial 0.6 mL; lung 0.18 mL with <img src="https://latex.codecogs.com/png.latex?K_p%20=%201">; rest of body 1.0 mL with <img src="https://latex.codecogs.com/png.latex?K_p%20=%201"> and the remaining 23.2% of cardiac output. The liver’s intrinsic clearance is <img src="https://latex.codecogs.com/png.latex?CL_%5Ctext%7Bint%7D%20=%201.7"> mL/min, acting on the concentration in blood leaving the liver.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-verbs" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-verbs"><span class="header-section-number">3</span> Six edits</h2>
+<p>Gardening has six verbs, one for each kind of edit a modeler makes to a wiring diagram. Four change the diagram, one changes what an arrow does, and one adds new wiring.</p>
+<ul>
+<li><strong>Arrange</strong>: choose which compartments are in the garden at all. The question picks them; the tumor is in because the question is about the tumor.</li>
+<li><strong>Prune</strong>: cut the arrows of a compartment that keeps pace with blood, and keep its storage in blood.</li>
+<li><strong>Mass</strong>: merge compartments that behave alike into one.</li>
+<li><strong>Divide</strong>: split a compartment whose inside matters, such as a tumor’s rim and core.</li>
+<li><strong>Shape</strong>: choose the law an arrow follows, such as perfusion-limited or permeability-limited transport.</li>
+<li><strong>Graft</strong>: attach a module the garden drives, here a tumor growth-inhibition model.</li>
+</ul>
+<p>The first question for pruning and massing is how fast each compartment follows the blood. For a perfusion-limited tissue,</p>
+<p><span id="eq-tau"><img src="https://latex.codecogs.com/png.latex?%0AVK_p%5C,%5Cfrac%7BdC_%5Ctext%7Bout%7D%7D%7Bdt%7D%20=%20Q%5C,(C_%5Ctext%7Bart%7D%20-%20C_%5Ctext%7Bout%7D),%20%5Cqquad%20%5Ctau%20=%20%5Cfrac%7BVK_p%7D%7BQ%7D,%0A%5Ctag%7B2%7D"></span></p>
+<p>so <img src="https://latex.codecogs.com/png.latex?%5Ctau"> is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (Figure&nbsp;2).</p>
+<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig2_time_constants.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment’s <img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20VK_p/Q">. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.
+</figcaption>
+</figure>
+</div>
+<p><strong>Prune.</strong> A compartment with <img src="https://latex.codecogs.com/png.latex?%5Ctau"> much shorter than the earliest time of interest stays in step with blood, so <img src="https://latex.codecogs.com/png.latex?A_%5Ctext%7Btissue%7D%20%5Capprox%20VK_p%5C,C_%5Ctext%7Bblood%7D">. Its arrows carry a lot of blood back and forth but almost no net drug once the short catch-up is over. Pruning cuts them and adds the tissue’s storage to blood, <img src="https://latex.codecogs.com/png.latex?(VK_p)_%5Ctext%7Bblood%7D%20%5Cleftarrow%20(VK_p)_%5Ctext%7Bblood%7D%20+%20VK_p">. This is the quasi-steady-state step behind Michaelis–Menten kinetics (Deep dive&nbsp;2).</p>
+<p><strong>Mass.</strong> Compartments with similar <img src="https://latex.codecogs.com/png.latex?%5Ctau"> that sit in the same place in the flow move together, and lumping tissues with similar kinetics is the usual route to a smaller PBPK model <span class="citation" data-cites="caoApplicationsMinimalPhysiologicallybased2012 snowdenModelReductionMathematical2018">(Cao and Jusko 2012; Snowden et al. 2018)</span>. Merging sums volumes, storage and flows,</p>
+<p><span id="eq-mass"><img src="https://latex.codecogs.com/png.latex?%0AV_L%20=%20%5Csum_i%20V_i,%20%5Cqquad%20K_%7Bp,L%7D%20=%20%5Cfrac%7B%5Csum_i%20V_iK_%7Bp,i%7D%7D%7B%5Csum_i%20V_i%7D,%20%5Cqquad%20Q_L%20=%20%5Csum_i%20Q_i%20,%0A%5Ctag%7B3%7D"></span></p>
+<p>and arrows inside the new compartment disappear. When the <img src="https://latex.codecogs.com/png.latex?%5Ctau_i"> are equal this is exact (Deep dive&nbsp;3). “Same place in the flow” matters as much as <img src="https://latex.codecogs.com/png.latex?%5Ctau">: gut and spleen both drain into the liver, so they can be massed with each other but not with bone, which drains into venous blood.</p>
+<p><strong>Clearance has to be converted.</strong> In the full garden the liver clears only what blood brings it, so its clearance seen from blood is limited by hepatic blood flow <img src="https://latex.codecogs.com/png.latex?Q_h">. Merging the liver into blood removes that limit, and the intrinsic clearance has to be replaced by the blood clearance of the well-stirred liver model,</p>
+<p><span id="eq-wellstirred"><img src="https://latex.codecogs.com/png.latex?%0ACL_%5Ctext%7Bblood%7D%20=%20%5Cfrac%7BQ_h%5C,CL_%5Ctext%7Bint%7D%7D%7BQ_h%20+%20CL_%5Ctext%7Bint%7D%7D%20,%0A%5Ctag%7B4%7D"></span></p>
+<p>which is 0.85 mL/min here, half of <img src="https://latex.codecogs.com/png.latex?CL_%5Ctext%7Bint%7D">. Cao and Jusko’s minimal PBPK model with a liver compartment is built on the same well-stirred relation <span class="citation" data-cites="caoApplicationsMinimalPhysiologicallybased2012">(Cao and Jusko 2012)</span>. In this garden the conversion is exact, as Section&nbsp;5.1 shows.</p>
+<div id="nte-qss" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Pruning is a quasi-steady-state reduction
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Michaelis–Menten kinetics come from pruning the enzyme–substrate complex. With <img src="https://latex.codecogs.com/png.latex?E%20+%20S%20%5Crightleftharpoons%20C%20%5Cto%20E%20+%20P">,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7BdC%7D%7Bdt%7D%20=%20k_1%20E%20S%20-%20(k_%7B-1%7D%20+%20k_2)C,%20%5Cqquad%20E%20=%20E_0%20-%20C%20.%0A"></p>
+<p>If the complex equilibrates fast compared with the substrate, set <img src="https://latex.codecogs.com/png.latex?dC/dt%20%5Capprox%200"> and solve: <img src="https://latex.codecogs.com/png.latex?C%20=%20E_0S/(K_m%20+%20S)"> with <img src="https://latex.codecogs.com/png.latex?K_m%20=%20(k_%7B-1%7D%20+%20k_2)/k_1">, and the rate of product formation is <img src="https://latex.codecogs.com/png.latex?k_2C%20=%20V_%5Ctext%7Bmax%7DS/(K_m%20+%20S)">. The complex’s two arrows are replaced by its equilibrium value.</p>
+<p>Pruning a tissue is the same move. Setting <img src="https://latex.codecogs.com/png.latex?dC_%5Ctext%7Bout%7D/dt%20%5Capprox%200"> in Equation&nbsp;2 gives <img src="https://latex.codecogs.com/png.latex?C_%5Ctext%7Bout%7D%20=%20C_%5Ctext%7Bart%7D">, so the tissue holds <img src="https://latex.codecogs.com/png.latex?VK_p%5C,C_%5Ctext%7Bart%7D"> and its arrows carry no net drug. Adding that storage to blood keeps the mass balance right; dropping the tissue altogether would not. In both cases the error lasts about one time constant of the pruned variable after each change in its input.</p>
+</div>
+</div>
+</div>
+<div id="nte-mass" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;3: Massing is exact when the time constants match
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write each tissue as <img src="https://latex.codecogs.com/png.latex?%5Cdot%20A_i%20=%20Q_iC_%5Ctext%7Bart%7D%20-%20A_i/%5Ctau_i">. If every <img src="https://latex.codecogs.com/png.latex?%5Ctau_i%20=%20%5Ctau">, the sum <img src="https://latex.codecogs.com/png.latex?A_L%20=%20%5Csum_i%20A_i"> obeys</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cdot%20A_L%20=%20%5CBig(%5Csum_i%20Q_i%5CBig)C_%5Ctext%7Bart%7D%20-%20%5Cfrac%7BA_L%7D%7B%5Ctau%7D,%0A"></p>
+<p>which is one tissue with flow <img src="https://latex.codecogs.com/png.latex?Q_L"> and time constant <img src="https://latex.codecogs.com/png.latex?%5Ctau">, so <img src="https://latex.codecogs.com/png.latex?V_LK_%7Bp,L%7D%20=%20%5Ctau%20Q_L">, as in Equation&nbsp;3. With unequal <img src="https://latex.codecogs.com/png.latex?%5Ctau_i"> the merged compartment has the summed storage of its members but a single time constant, and the error grows with their spread.</p>
+<p>In matrix terms, massing applies a lumping matrix <img src="https://latex.codecogs.com/png.latex?L"> with one row per new compartment and ones over its members. It is exact when a smaller matrix <img src="https://latex.codecogs.com/png.latex?%5Chat%20M"> exists with <img src="https://latex.codecogs.com/png.latex?LM%20=%20%5Chat%20M%20L">, so that the lumped amounts obey a closed system of their own. Proper lumping of this kind is the commonly applied method for reducing PBPK models <span class="citation" data-cites="snowdenModelReductionMathematical2018">(Snowden et al. 2018)</span>.</p>
+<p>Checked in the code: with skin’s <img src="https://latex.codecogs.com/png.latex?K_p"> adjusted so that its <img src="https://latex.codecogs.com/png.latex?%5Ctau"> equals muscle’s, the massed and unmassed gardens differ by <img src="https://latex.codecogs.com/png.latex?3%5Ctimes10%5E%7B-14%7D"> µg/mL in plasma.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-ladder" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-ladder"><span class="header-section-number">4</span> The ladder and the graft</h2>
+<p>Starting from the full garden, I applied the edits one at a time, each step one verb on one or two compartments, from 15 compartments down to 3 (Table&nbsp;1). The order follows <img src="https://latex.codecogs.com/png.latex?%5Ctau">: fast compartments are pruned first, then compartments with matching <img src="https://latex.codecogs.com/png.latex?%5Ctau"> are massed, and the liver goes into blood last.</p>
+<p>The graft is the tumor growth-inhibition model of Simeoni and colleagues <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>. Untreated tumors grow exponentially and then linearly. Drug moves proliferating cells <img src="https://latex.codecogs.com/png.latex?x_1"> into a chain of three damaged states that die after a delay,</p>
+<p><span id="eq-tgi"><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdot%20x_1%20&amp;=%20%5Cfrac%7B%5Clambda_0%20x_1%7D%7B%5Cbig%5B1%20+%20(%5Clambda_0%20w/%5Clambda_1)%5E%7B%5Cpsi%7D%5Cbig%5D%5E%7B1/%5Cpsi%7D%7D%20-%20%5Ckappa(C)%5C,x_1,%20%5C%5C%0A%5Cdot%20x_2%20&amp;=%20%5Ckappa(C)%5C,x_1%20-%20k_1x_2,%20%5C%5C%0A%5Cdot%20x_%7B3,4%7D%20&amp;=%20k_1(x_%7B2,3%7D%20-%20x_%7B3,4%7D),%0A%5Cend%7Baligned%7D%0A%5Ctag%7B5%7D"></span></p>
+<p>with tumor weight <img src="https://latex.codecogs.com/png.latex?w%20=%20x_1%20+%20x_2%20+%20x_3%20+%20x_4"> and <img src="https://latex.codecogs.com/png.latex?%5Cpsi%20=%2020">, which makes the switch from exponential to linear growth sharp. In the published model the kill rate is linear in concentration, <img src="https://latex.codecogs.com/png.latex?%5Ckappa(C)%20=%20k_2C">. I ran every edit with that linear effect and with a saturating one,</p>
+<p><span id="eq-emax"><img src="https://latex.codecogs.com/png.latex?%0A%5Ckappa(C)%20=%20%5Cfrac%7BE_%5Ctext%7Bmax%7D%5C,C%7D%7BEC_%7B50%7D%20+%20C%7D,%0A%5Ctag%7B6%7D"></span></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D%20=%200.5"> µg/mL, far below the tumor’s peak concentration of 11 µg/mL, so that the effect is saturated at the peak. The concentration <img src="https://latex.codecogs.com/png.latex?C"> is the tumor’s, taken from the garden, and the dosing is five daily 250 µg boluses, on days 0 to 4. I compare tumor weights at day 21, 17 days after the last dose. The graft’s parameters are illustrative (Deep dive&nbsp;4), and Deep dive&nbsp;5 describes the numerical checks.</p>
+<div id="tbl-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The reduction ladder, each row against the full garden; N is the number of compartments left. “Peak ratio” is the tumor’s peak concentration against the full garden’s. Tumor exposure (AUC) is unchanged in every row except the last, where it is halved. “Worst fold” is the largest ratio between the two tumor curves where the full curve is above 1% of its peak, after the first 30 min, while the curves are still rising to their peaks. Full garden at day 21: 0.697 g with the linear effect, 1.289 g with the saturating effect, 2.40 g with no drug.
+</figcaption>
+<div aria-describedby="tbl-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Verb</th>
+<th>N</th>
+<th>Peak ratio</th>
+<th>Worst fold</th>
+<th>Day-21 change, linear</th>
+<th>Day-21 change, saturating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>venous + arterial</td>
+<td>mass</td>
+<td>14</td>
+<td>0.999</td>
+<td>1.000</td>
+<td>0.00%</td>
+<td>−0.01%</td>
+</tr>
+<tr class="even">
+<td>lung, heart, brain, rest</td>
+<td>prune</td>
+<td>13 → 10</td>
+<td>0.999–1.014</td>
+<td>1.000</td>
+<td>0.00%</td>
+<td>−0.01% to 0.00%</td>
+</tr>
+<tr class="odd">
+<td>kidney</td>
+<td>prune</td>
+<td>9</td>
+<td>1.036</td>
+<td>1.001</td>
+<td>0.00%</td>
+<td>+0.02%</td>
+</tr>
+<tr class="even">
+<td>muscle + skin + adipose</td>
+<td>mass</td>
+<td>7</td>
+<td>1.036</td>
+<td>1.003</td>
+<td>0.00%</td>
+<td>+0.03%</td>
+</tr>
+<tr class="odd">
+<td>gut + spleen</td>
+<td>mass</td>
+<td>6</td>
+<td>1.035</td>
+<td>1.003</td>
+<td>0.00%</td>
+<td>+0.03%</td>
+</tr>
+<tr class="even">
+<td>bone</td>
+<td>prune</td>
+<td>5</td>
+<td>1.046</td>
+<td>1.004</td>
+<td>0.00%</td>
+<td>+0.07%</td>
+</tr>
+<tr class="odd">
+<td>portal + liver</td>
+<td>mass</td>
+<td>4</td>
+<td>1.073</td>
+<td>1.034</td>
+<td>0.00%</td>
+<td>+0.6%</td>
+</tr>
+<tr class="even">
+<td>liver into blood, clearance converted</td>
+<td>mass</td>
+<td>3</td>
+<td>0.855</td>
+<td>1.22</td>
+<td>−0.01%</td>
+<td>−4.2%</td>
+</tr>
+<tr class="odd">
+<td>liver into blood, clearance carried over</td>
+<td>mass</td>
+<td>3</td>
+<td>0.755</td>
+<td>14.4</td>
+<td>+118%</td>
+<td>+32%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="nte-graft" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;4: The graft’s parameters
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><img src="https://latex.codecogs.com/png.latex?%5Clambda_0%20=%200.30">/day, <img src="https://latex.codecogs.com/png.latex?%5Clambda_1%20=%200.10"> g/day, <img src="https://latex.codecogs.com/png.latex?k_1%20=%201">/day, starting weight <img src="https://latex.codecogs.com/png.latex?w_0%20=%200.3"> g. Linear effect: <img src="https://latex.codecogs.com/png.latex?k_2%20=%202.5"> mL/µg/day. Saturating effect: <img src="https://latex.codecogs.com/png.latex?E_%5Ctext%7Bmax%7D%20=%204">/day, <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D%20=%200.5"> µg/mL. These are illustrative. Two of them are close to values fitted for paclitaxel in A2780 xenografts, <img src="https://latex.codecogs.com/png.latex?%5Clambda_0%20=%200.27">–<img src="https://latex.codecogs.com/png.latex?0.31">/day and <img src="https://latex.codecogs.com/png.latex?k_1%20=%200.97">/day <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>; the others are not taken from that paper.</p>
+<p>Two differences from the published model. There the drug effect is driven by plasma concentration, on the assumption that plasma and tumor equilibrate rapidly <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>; here it is driven by the tumor compartment, since the tumor’s concentration is what the garden is for. And the saturating effect is my variation: the published model has the linear effect only.</p>
+</div>
+</div>
+</div>
+<div id="nte-numerics" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;5: Numerical checks
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Mass balance.</strong> Columns of <img src="https://latex.codecogs.com/png.latex?M"> sum to zero outside the liver to <img src="https://latex.codecogs.com/png.latex?4%5Ctimes10%5E%7B-16%7D">.</li>
+<li><strong>Two solvers.</strong> Plasma curves from the eigenvectors of <img src="https://latex.codecogs.com/png.latex?M"> and from a stiff ODE solver agree to <img src="https://latex.codecogs.com/png.latex?6%5Ctimes10%5E%7B-9%7D"> relative.</li>
+<li><strong>Exposure.</strong> AUCs are computed without integrating in time, from <img src="https://latex.codecogs.com/png.latex?%5Cint_0%5E%5Cinfty%20%5Cmathbf%7BA%7D%5C,dt%20=%20-M%5E%7B-1%7D%5Cmathbf%7BA%7D(0)">, and match the closed form of Deep dive&nbsp;6 to <img src="https://latex.codecogs.com/png.latex?10%5E%7B-12%7D">.</li>
+<li><strong>The peak.</strong> The tumor concentration peaks 2.8 min after a bolus, while the tumor changes over days. A concentration sampled every 5 min misses part of each peak: it loses 4% of the exposure in the first ten hours, and in a first version of this analysis it produced apparent differences of up to 5% in day-21 weight between gardens whose exact responses agree to 0.01%. The code evaluates the concentration exactly from the eigenvectors of <img src="https://latex.codecogs.com/png.latex?M"> and restarts an adaptive stiff solver at every dose, with relative tolerance <img src="https://latex.codecogs.com/png.latex?10%5E%7B-9%7D">.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-results" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">5</span> Results</h2>
+<section id="sec-auc" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="sec-auc"><span class="header-section-number">5.1</span> Every edit preserves tumor exposure exactly</h3>
+<p>Tumor AUC was the same in every garden on the ladder, to twelve digits, as long as the liver’s clearance was converted. The reason is that tumor AUC does not depend on most of the garden at all (Deep dive&nbsp;6):</p>
+<p><span id="eq-auc"><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BAUC%7D_%5Ctext%7Btumor%7D%20=%20K_%7Bp,%5Ctext%7Btumor%7D%7D%5C,%5Cfrac%7B%5Ctext%7BDose%7D%7D%7BCL_%5Ctext%7Bblood%7D%7D%20,%0A%5Ctag%7B7%7D"></span></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?CL_%5Ctext%7Bblood%7D"> the well-stirred clearance of Equation&nbsp;4. No volume appears in Equation&nbsp;7, no flow outside the liver, and no partition coefficient other than the tumor’s. Pruning and massing change volumes, flows and partition coefficients of other tissues, so they cannot change tumor exposure. Merging the liver into blood does change the liver’s balance, and Equation&nbsp;4 is the conversion that leaves Equation&nbsp;7 as it was. To see what the conversion is worth, carry the intrinsic clearance over unchanged: clearance from blood doubles and tumor exposure is halved (Table&nbsp;1, last row).</p>
+<div id="nte-auc" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;6: Why exposure survives every edit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Integrate Equation&nbsp;1 from <img src="https://latex.codecogs.com/png.latex?t%20=%200"> to <img src="https://latex.codecogs.com/png.latex?%5Cinfty">. All drug is eventually cleared, so <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BA%7D(%5Cinfty)%20=%200"> and</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A-%5Cmathbf%7BA%7D(0)%20=%20M%5Cint_0%5E%5Cinfty%20%5Cmathbf%7BA%7D%5C,dt%20.%0A"></p>
+<p>Row by row, this is each compartment’s balance written for exposures instead of concentrations. Write <img src="https://latex.codecogs.com/png.latex?%5Cbar%20C_i"> for the AUC of the blood leaving compartment <img src="https://latex.codecogs.com/png.latex?i">.</p>
+<p><strong>A tissue that does not clear drug.</strong> Blood arrives with exposure <img src="https://latex.codecogs.com/png.latex?%5Cbar%20C_%5Ctext%7Bart%7D"> and leaves with <img src="https://latex.codecogs.com/png.latex?%5Cbar%20C_i">, and nothing accumulates in the end: <img src="https://latex.codecogs.com/png.latex?Q_i(%5Cbar%20C_%5Ctext%7Bart%7D%20-%20%5Cbar%20C_i)%20=%200">. So <img src="https://latex.codecogs.com/png.latex?%5Cbar%20C_i%20=%20%5Cbar%20C_%5Ctext%7Bart%7D"> for every such tissue, whatever its volume, flow or <img src="https://latex.codecogs.com/png.latex?K_p">. The tissue’s own concentration is <img src="https://latex.codecogs.com/png.latex?K_%7Bp,i%7D"> times that of the blood leaving it, so its exposure is <img src="https://latex.codecogs.com/png.latex?K_%7Bp,i%7D%5C,%5Cbar%20C_%5Ctext%7Bart%7D">.</p>
+<p><strong>The liver.</strong> Its inflows, from the hepatic artery and from gut and spleen, all carry <img src="https://latex.codecogs.com/png.latex?%5Cbar%20C_%5Ctext%7Bart%7D">, and it loses drug to venous blood and to clearance: <img src="https://latex.codecogs.com/png.latex?Q_h%5C,%5Cbar%20C_%5Ctext%7Bart%7D%20=%20(Q_h%20+%20CL_%5Ctext%7Bint%7D)%5C,%5Cbar%20C_%5Ctext%7Bliver%7D">.</p>
+<p><strong>The whole body.</strong> Everything dosed is cleared: <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BDose%7D%20=%20CL_%5Ctext%7Bint%7D%5C,%5Cbar%20C_%5Ctext%7Bliver%7D">.</p>
+<p>Combining the last two,</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbar%20C_%5Ctext%7Bart%7D%20=%20%5Ctext%7BDose%7D%5C,%5Cfrac%7BQ_h%20+%20CL_%5Ctext%7Bint%7D%7D%7BQ_h%5C,CL_%5Ctext%7Bint%7D%7D%20=%20%5Cfrac%7B%5Ctext%7BDose%7D%7D%7BCL_%5Ctext%7Bblood%7D%7D,%0A"></p>
+<p>and the tumor’s exposure is <img src="https://latex.codecogs.com/png.latex?K_%7Bp,%5Ctext%7Btumor%7D%7D"> times this, which is Equation&nbsp;7. With the numbers of this garden, <img src="https://latex.codecogs.com/png.latex?2%20%5Ctimes%20250/0.8525%20=%20586.5"> µg·min/mL, which is what the code returns.</p>
+<p>The same argument covers the two edits on the tumor itself. A membrane between a vascular and an extravascular space passes no net drug in the end, so both spaces have the exposure they had before. A core that exchanges only with the rim has the rim’s exposure. Shaping and dividing change when the tumor sees drug and leave the total alone.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-linear" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="sec-linear"><span class="header-section-number">5.2</span> A linear drug effect sees only the exposure</h3>
+<p>With the linear effect, every converted garden on the ladder predicted the same tumor: day-21 weights agreed with the full garden to 0.01% all the way down to three compartments (Table&nbsp;1), although the three-compartment tumor curve differed from the full one by up to 22% and its peak was 15% lower (Figure&nbsp;3 A).</p>
+<p>I think this is because the drug is fast and the tumor is slow. Each dose passes through the tumor in minutes to hours, while the tumor grows and its damaged cells die over days. Over one dose the proliferating cells are multiplied by about <img src="https://latex.codecogs.com/png.latex?e%5E%7B-k_2%5C,%5Ctext%7BAUC%7D%7D">, ignoring growth during the dose, and nothing else about the curve enters. Simeoni and colleagues make the related observation for tumors treated in their exponential phase: the delay in tumor growth depends on the drug’s AUC and not on the shape of its concentration curve <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>.</p>
+<p>The explanation predicts where the result should start to fail: when an edit stretches the exposure toward the tumor’s own time scale. It did. Across every edit in this post, the largest change with the linear effect was 1.3%, for a tumor core that exchanges so slowly with the rim that its concentration peaks 3.4 h after the dose (Section&nbsp;5.4).</p>
+<p>With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.</p>
+<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig3_ladder.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor’s peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-saturating" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="sec-saturating"><span class="header-section-number">5.3</span> A saturating effect sees the shape of the curve</h3>
+<p>With the saturating effect the ladder held to four compartments, within 0.6%, and the step to three moved day-21 weight by 4.2% (Figure&nbsp;3 B). Merging the liver into blood lowers and delays the tumor’s peak, and a saturating effect responds to that even though the area is the same.</p>
+<p>The direction of the response follows from the shape of Equation&nbsp;6. The kill rate is a concave function of concentration, so of two curves with the same area, the flatter one kills more: concentration far above <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> adds almost nothing, and time spent near <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> counts in full.</p>
+<p>Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different <img src="https://latex.codecogs.com/png.latex?%5Ctau"> into one compartment. At an adipose <img src="https://latex.codecogs.com/png.latex?K_p"> of 200 (<img src="https://latex.codecogs.com/png.latex?%5Ctau%20=%20514"> min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> (Figure&nbsp;4 A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (Figure&nbsp;4 B). The error was 4% at an adipose <img src="https://latex.codecogs.com/png.latex?K_p"> of 60 and 29% at 100.</p>
+<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig4_lipophilic.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose <img src="https://latex.codecogs.com/png.latex?K_p%20=%20200">, full garden and six compartments; the dotted line is the <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> of the saturating effect. (B) Across adipose <img src="https://latex.codecogs.com/png.latex?K_p">, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-tumor" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="sec-tumor"><span class="header-section-number">5.4</span> Edits on the tumor itself move the answer most</h3>
+<p>Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-limited tumor by a vascular and an extravascular space joined by a membrane with permeability-surface product <img src="https://latex.codecogs.com/png.latex?PS">. Dividing it splits off a core, 60% of the volume, that exchanges only with the rim. Neither changes tumor exposure (Deep dive&nbsp;6), and with the linear effect neither moved day-21 weight by more than 1.3%.</p>
+<p>With the saturating effect they moved it more than anything on the ladder (Figure&nbsp;5). A membrane with <img src="https://latex.codecogs.com/png.latex?PS/Q%20=%200.1"> lowered the tumor’s peak to a quarter and the day-21 weight by 22%; at <img src="https://latex.codecogs.com/png.latex?PS/Q%20=%200.01"> the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.</p>
+<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig5_edits.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose <img src="https://latex.codecogs.com/png.latex?K_p"> 60 to 200), six compartments against full; shaping the tumor’s arrow (<img src="https://latex.codecogs.com/png.latex?PS/Q"> from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.
+</figcaption>
+</figure>
+</div>
+<p>I would not read these numbers as predictions about a slow membrane; the parameters are illustrative, and a 97% change says mostly that this graft is sensitive. The ranking is what I take from it. In the default garden, collapsing twelve compartments of the body changed the tumor prediction by about 4% at most. One choice about the tumor’s own arrow, with the body untouched, changed it by more than 20%.</p>
+</section>
+<section id="sec-small" class="level3" data-number="5.5">
+<h3 data-number="5.5" class="anchored" data-anchor-id="sec-small"><span class="header-section-number">5.5</span> How small is small enough</h3>
+<p>The answer depends on the question, which here means the graft, and it can be read off before simulating.</p>
+<ol type="1">
+<li><strong>Linear effect, drug much faster than the tumor.</strong> Only exposure matters, and Equation&nbsp;7 says what exposure needs: the tumor’s <img src="https://latex.codecogs.com/png.latex?K_p"> and the blood clearance. Three compartments are enough.</li>
+<li><strong>Saturating effect.</strong> The curve matters near <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D">. Reduce while the reduced tumor curve stays close to the full one at those concentrations, and check on the grafted output. Here that allowed four compartments at a 1% tolerance and three at 5%.</li>
+<li><strong>Either effect.</strong> Settle the tumor’s own arrow first. No tolerance on the body model is worth setting while a choice at the tumor moves the answer by 20%.</li>
+</ol>
+<p>Post 01’s good-enough rule came from the first mode left out. The rule here comes from the graft: find what the grafted model responds to, and keep that.</p>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">6</span> Discussion</h2>
+<p>For this question, a fifteen-compartment garden collapsed to three with tumor exposure unchanged, exactly, and with the tumor response unchanged to within 0.01% when the drug effect was linear. The edits that were safe could be read off the time constants: prune what keeps pace with blood, mass what has matching <img src="https://latex.codecogs.com/png.latex?%5Ctau"> and drains to the same place. The edit that was not safe could be read off the wiring: merging an eliminating organ into blood removes its flow limit, and the clearance has to be converted.</p>
+<p>My first idea was that exposure would be too crude a judge of a reduction. For a linear effect that idea was wrong, for a reason with a short proof (Deep dive&nbsp;6). It was right for a saturating effect, where the same exposure delivered as a flatter curve gave a different tumor. Which case applies is decided by the drug’s pharmacology, so the question sets how far the garden can collapse.</p>
+<p>Three limits apply to every number here. The physiology and the graft’s parameters are illustrative, so the specific values will move with a real mouse and a real drug; Equation&nbsp;7 and the ranking of edits will not. The tumor’s volume in the garden is fixed while the grafted tumor grows and shrinks. And I tested one saturating effect, with <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> well below the peak; an <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> near or above the peak would behave more like the linear case.</p>
+<p>Where I would use this: keep the fine model as the reference, and before fitting to sparse tumor data, extract the garden the question needs. When the question changes, go back to the fine model and garden again; that is adaptive complexity in practice. What I would check, in order:</p>
+<ol type="1">
+<li><strong>The graft.</strong> Is the effect linear in concentration over the range the tumor sees? If so, exposure is the target.</li>
+<li><strong>Eliminating organs.</strong> Convert clearance with Equation&nbsp;4 when a clearing organ is merged into blood.</li>
+<li><strong>Time constants.</strong> Prune compartments with <img src="https://latex.codecogs.com/png.latex?%5Ctau"> well under the earliest time of interest; mass compartments with matching <img src="https://latex.codecogs.com/png.latex?%5Ctau"> that drain to the same place. For a lipophilic drug, check the slow tissues’ <img src="https://latex.codecogs.com/png.latex?%5Ctau"> before massing them.</li>
+<li><strong>The tumor’s arrow.</strong> Perfusion-limited or permeability-limited, one compartment or rim and core: decide these before the body model, and treat them as assumptions to vary.</li>
+</ol>
+<p>Every choice in that list could have gone another way. Post 03 takes that literally: it turns each assumption into a switch, runs every combination, and asks which predictions survive.</p>
+</section>
+<section id="sec-code" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">7</span> Code and data availability</h2>
+<p>All results come from simulations. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <code>posts/02-compartmental-gardening/</code>; <code>python run.py 02</code> from the repository root runs the analyses and then one script per figure. <code>code/garden.py</code> holds the garden, the six edits and the graft; <code>code/ladder_results.py</code>, <code>code/adipose_sweep.py</code> and <code>code/shape_divide.py</code> write the tables in <code>results/</code>. Tests are in <code>code/tests/</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-caoApplicationsMinimalPhysiologicallybased2012" class="csl-entry">
+Cao, Yanguang, and William J. Jusko. 2012. <span>“Applications of Minimal Physiologically-Based Pharmacokinetic Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 39 (6): 711–23. <a href="https://doi.org/10.1007/s10928-012-9280-2">https://doi.org/10.1007/s10928-012-9280-2</a>.
+</div>
+<div id="ref-jonesBasicConceptsPhysiologically2013" class="csl-entry">
+Jones, Hm, and K Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
+</div>
+<div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry">
+Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
+</div>
+<div id="ref-snowdenModelReductionMathematical2018" class="csl-entry">
+Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. <span>“Model Reduction in Mathematical Pharmacology: <span>Integration</span>, Reduction and Linking of <span>PBPK</span> and Systems Biology Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 45 (4): 537–55. <a href="https://doi.org/10.1007/s10928-018-9584-y">https://doi.org/10.1007/s10928-018-9584-y</a>.
+</div>
+</div>
+
+
+</section>
+
+ ]]></description>
+  <category>model reduction</category>
+  <category>PBPK</category>
+  <category>tumor growth inhibition</category>
+  <category>adaptive complexity</category>
+  <guid>https://chloelzebub.github.io/posts/02-compartmental-gardening/</guid>
+  <pubDate>Wed, 23 Dec 2026 05:00:00 GMT</pubDate>
+  <media:content url="https://chloelzebub.github.io/posts/02-compartmental-gardening/figures/fig1_garden.png" medium="image" type="image/png" height="92" width="144"/>
+</item>
 <item>
   <title>Replacing a diffusion PDE with a few modes</title>
   <dc:creator>Chloe George</dc:creator>

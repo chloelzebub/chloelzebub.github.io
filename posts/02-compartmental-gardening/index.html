@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Chloe George">
+<meta name="dcterms.date" content="2026-12-23">
+<meta name="description" content="Compartmental gardening: six verbs for editing a whole-body PBPK model down to what one tumor question needs, and what each edit has to preserve.">
+
+<title>How small can a body model be? – Chloe George</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-2707df9c95646d264a779e2869ed37ec.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chloe George</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://orcid.org/0009-0005-4689-5481"> 
+<span class="menu-text">ORCID</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sec-intro" id="toc-sec-intro" class="nav-link active" data-scroll-target="#sec-intro"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#sec-garden" id="toc-sec-garden" class="nav-link" data-scroll-target="#sec-garden"><span class="header-section-number">2</span> The garden</a></li>
+  <li><a href="#sec-verbs" id="toc-sec-verbs" class="nav-link" data-scroll-target="#sec-verbs"><span class="header-section-number">3</span> Six edits</a></li>
+  <li><a href="#sec-ladder" id="toc-sec-ladder" class="nav-link" data-scroll-target="#sec-ladder"><span class="header-section-number">4</span> The ladder and the graft</a></li>
+  <li><a href="#sec-results" id="toc-sec-results" class="nav-link" data-scroll-target="#sec-results"><span class="header-section-number">5</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#sec-auc" id="toc-sec-auc" class="nav-link" data-scroll-target="#sec-auc"><span class="header-section-number">5.1</span> Every edit preserves tumor exposure exactly</a></li>
+  <li><a href="#sec-linear" id="toc-sec-linear" class="nav-link" data-scroll-target="#sec-linear"><span class="header-section-number">5.2</span> A linear drug effect sees only the exposure</a></li>
+  <li><a href="#sec-saturating" id="toc-sec-saturating" class="nav-link" data-scroll-target="#sec-saturating"><span class="header-section-number">5.3</span> A saturating effect sees the shape of the curve</a></li>
+  <li><a href="#sec-tumor" id="toc-sec-tumor" class="nav-link" data-scroll-target="#sec-tumor"><span class="header-section-number">5.4</span> Edits on the tumor itself move the answer most</a></li>
+  <li><a href="#sec-small" id="toc-sec-small" class="nav-link" data-scroll-target="#sec-small"><span class="header-section-number">5.5</span> How small is small enough</a></li>
+  </ul></li>
+  <li><a href="#sec-discussion" id="toc-sec-discussion" class="nav-link" data-scroll-target="#sec-discussion"><span class="header-section-number">6</span> Discussion</a></li>
+  <li><a href="#sec-code" id="toc-sec-code" class="nav-link" data-scroll-target="#sec-code"><span class="header-section-number">7</span> Code and data availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">How small can a body model be?</h1>
+<p class="subtitle lead">Gardening a PBPK model down to a tumor</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">model reduction</div>
+    <div class="quarto-category">PBPK</div>
+    <div class="quarto-category">tumor growth inhibition</div>
+    <div class="quarto-category">adaptive complexity</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Compartmental gardening: six verbs for editing a whole-body PBPK model down to what one tumor question needs, and what each edit has to preserve.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Chloe George </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 23, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Summary.</strong> A whole-body PBPK model for a drug and a tumor can easily have 15 compartments, and more at finer levels of granularity. As a modeler, I often wonder what level of complexity is necessary to answer a question. The finest model is still helpful to have; my recommendation is a hierarchical model that collapses or expands based on the question. I call this principle ‘adaptive complexity’: build out to your heart’s content and readapt the model based on context. Doing so for the compartments of a model is what I call compartmental gardening, and it’s what I explore in this post. Starting from a fine whole-body PBPK model with a tumor, I extract a model for a given question with six verbs: arrange, prune, mass, divide, shape, and graft. Every edit preserved tumor exposure (AUC) exactly, provided the liver’s clearance was converted when the liver was massed with the blood. For a drug whose effect is linear in concentration, three compartments predicted the same tumor as 15 within 0.01%. For a drug whose effect saturates, the shape of the concentration curve mattered: four compartments were within 0.6% and three were 4% off, massing a lipophilic adipose was up to 60% off, and choices about the tumor’s own membrane or core moved the answer by up to 98%. How far a model can collapse depends on the question; here, on the drug-effect model grafted onto the tumor.</p>
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/01-pde-modes-spheroid/index.html">Post 01</a> asked what reaches the core of a spheroid; this post asks how small the body model around a tumor can be.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>A physiologically based pharmacokinetic (PBPK) model describes the body as tissues connected by the circulating blood, each tissue a compartment with its own volume, blood flow and affinity for the drug (<a href="#tip-pbpk" class="quarto-xref">Biology note&nbsp;1</a>). The tissue list is long because the model is meant to serve many questions, and it grows with each further level of granularity. As a modeler, I often wonder what level of complexity one question needs. The finest model is still worth having. My recommendation is a hierarchical model that collapses or expands with the question, a principle I call adaptive complexity: build out as far as the biology is known, then readapt the model to the context.</p>
+<p>Compartmental gardening is the practice of adaptive complexity on a model’s compartments. I call a model’s set of compartments and arrows its garden, and I sort the edits that extract a smaller garden for a given question into six verbs: arrange, prune, mass, divide, shape and graft (<a href="#sec-verbs" class="quarto-xref">Section&nbsp;3</a>). None of the edits is new. Lumping tissues with similar kinetics is common practice for reducing PBPK models <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013 caoApplicationsMinimalPhysiologicallybased2012">(<a href="#ref-jonesBasicConceptsPhysiologically2013" role="doc-biblioref">Jones and Rowland-Yeo 2013</a>; <a href="#ref-caoApplicationsMinimalPhysiologicallybased2012" role="doc-biblioref">Cao and Jusko 2012</a>)</span>, and pruning is a quasi-steady-state reduction (<a href="#nte-qss" class="quarto-xref">Deep dive&nbsp;2</a>). The verbs are my way of keeping track of which edit was made and what it has to preserve.</p>
+<p>The question here is the one from post 01, moved from a dish to a mouse: does enough drug reach a tumor to slow its growth? Starting from a fine whole-body garden for a generic small molecule given by intravenous bolus, I ask how few compartments predict the same tumor response, and what an edit has to preserve for that to hold.</p>
+<p>The answer has two parts. Tumor exposure survives every edit I tried, exactly, and I show why (<a href="#sec-auc" class="quarto-xref">Section&nbsp;5.1</a>). Whether exposure is enough depends on the drug-effect model grafted onto the tumor: a linear effect sees only the exposure (<a href="#sec-linear" class="quarto-xref">Section&nbsp;5.2</a>), and a saturating effect sees the shape of the curve (<a href="#sec-saturating" class="quarto-xref">Section&nbsp;5.3</a>, <a href="#sec-tumor" class="quarto-xref">Section&nbsp;5.4</a>).</p>
+<div id="tip-pbpk" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: PBPK models
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A PBPK model consists of compartments that correspond to tissues, connected by the circulating blood. Each compartment has a tissue volume and a blood flow specific to the species <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(<a href="#ref-jonesBasicConceptsPhysiologically2013" role="doc-biblioref">Jones and Rowland-Yeo 2013</a>)</span>. The drug enters through one number per tissue, the tissue-to-plasma partition coefficient <span class="math inline">\(K_p\)</span>: the ratio of total drug concentration in the tissue to that in plasma at steady state. <span class="math inline">\(K_p\)</span> values can be measured, or predicted from tissue composition and the drug’s physicochemical properties <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(<a href="#ref-jonesBasicConceptsPhysiologically2013" role="doc-biblioref">Jones and Rowland-Yeo 2013</a>)</span>.</p>
+<p>A tissue is usually modeled in one of two ways. In a perfusion-limited tissue, blood flow is the limiting process, which tends to hold for small lipophilic molecules. In a permeability-limited tissue, crossing the cell membrane is the limiting process, which tends to hold for larger polar molecules. Generic models used in drug discovery take all tissues as perfusion-limited and the liver and kidney as the only sites of clearance <span class="citation" data-cites="jonesBasicConceptsPhysiologically2013">(<a href="#ref-jonesBasicConceptsPhysiologically2013" role="doc-biblioref">Jones and Rowland-Yeo 2013</a>)</span>. The garden in this post follows that pattern, with clearance in the liver only.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-garden" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-garden"><span class="header-section-number">2</span> The garden</h2>
+<p>Each compartment has a volume <span class="math inline">\(V\)</span> and a partition coefficient <span class="math inline">\(K_p\)</span>, how strongly the tissue holds drug relative to plasma. Blood leaving a compartment carries the concentration <span class="math inline">\(C_\text{out} = A/(VK_p)\)</span>, where <span class="math inline">\(A\)</span> is the amount of drug in it. An arrow from compartment <span class="math inline">\(s\)</span> to compartment <span class="math inline">\(d\)</span> with blood flow <span class="math inline">\(Q\)</span> moves drug at the rate <span class="math inline">\(Q\,C_{\text{out},s}\)</span>, and clearance acts on the same <span class="math inline">\(C_\text{out}\)</span>. Stacking the amounts into a vector <span class="math inline">\(\mathbf{A}\)</span> gives one linear system,</p>
+<p><span id="eq-garden"><span class="math display">\[
+\frac{d\mathbf{A}}{dt} = M\,\mathbf{A},
+\tag{1}\]</span></span></p>
+<p>where each arrow from <span class="math inline">\(s\)</span> to <span class="math inline">\(d\)</span> adds <span class="math inline">\(Q/(V_sK_{p,s})\)</span> to entry <span class="math inline">\((d,s)\)</span> of <span class="math inline">\(M\)</span> and subtracts it from entry <span class="math inline">\((s,s)\)</span>. This is the shell chain of post 01 with a different wiring: tissues sit side by side between arterial and venous blood instead of in a line. Each column of <span class="math inline">\(M\)</span> sums to zero except where clearance removes drug, which is mass balance, and the eigenvalues of <span class="math inline">\(M\)</span> are the garden’s time scales. They run from about one second to 96 minutes.</p>
+<p>The full garden, the finest model in this post, has 15 compartments (<a href="#fig-garden" class="quarto-xref">Figure&nbsp;1</a>, left): venous and arterial blood, lung, heart, brain, kidney, bone, muscle, skin, adipose, gut, spleen, liver, a subcutaneous tumor, and a “rest of body” compartment that takes the blood flow the listed tissues do not, so that the flows add up to cardiac output. Gut and spleen drain into the liver, which clears the drug. It could be built out further, for instance by giving every tissue a vascular and an extravascular space; fifteen is where I stopped for this question. The physiology is illustrative: round numbers of the right size for a 25 g mouse, chosen to show how the edits behave (<a href="#nte-params" class="quarto-xref">Deep dive&nbsp;1</a>). The dose is a 250 µg bolus (10 mg/kg) into venous blood.</p>
+<div id="fig-garden" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig1_garden.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-garden-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Six compartments keep what the tumor question needs from fifteen. Left: the full garden; dashed tissues are pruned into blood, and brackets mark tissues massed into one. Right: the six-compartment garden, with the tumor growth-inhibition module grafted onto the tumor.
+</figcaption>
+</figure>
+</div>
+<div id="nte-params" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: The illustrative garden
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Volumes, fractions of cardiac output and <span class="math inline">\(K_p\)</span>, for a cardiac output of 10 mL/min. These values are illustrative and are not taken from a physiology table.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tissue</th>
+<th><span class="math inline">\(V\)</span> (mL)</th>
+<th>Flow fraction</th>
+<th><span class="math inline">\(K_p\)</span></th>
+<th><span class="math inline">\(\tau = VK_p/Q\)</span> (min)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>heart</td>
+<td>0.12</td>
+<td>0.066</td>
+<td>2</td>
+<td>0.36</td>
+</tr>
+<tr class="even">
+<td>brain</td>
+<td>0.42</td>
+<td>0.033</td>
+<td>0.5</td>
+<td>0.64</td>
+</tr>
+<tr class="odd">
+<td>kidney</td>
+<td>0.42</td>
+<td>0.091</td>
+<td>4</td>
+<td>1.85</td>
+</tr>
+<tr class="even">
+<td>bone</td>
+<td>2.70</td>
+<td>0.110</td>
+<td>1</td>
+<td>2.45</td>
+</tr>
+<tr class="odd">
+<td>muscle</td>
+<td>9.60</td>
+<td>0.159</td>
+<td>3</td>
+<td>18.1</td>
+</tr>
+<tr class="even">
+<td>skin</td>
+<td>4.10</td>
+<td>0.058</td>
+<td>3</td>
+<td>21.2</td>
+</tr>
+<tr class="odd">
+<td>adipose</td>
+<td>1.80</td>
+<td>0.070</td>
+<td>8</td>
+<td>20.6</td>
+</tr>
+<tr class="even">
+<td>gut (to liver)</td>
+<td>1.05</td>
+<td>0.140</td>
+<td>3</td>
+<td>2.25</td>
+</tr>
+<tr class="odd">
+<td>spleen (to liver)</td>
+<td>0.09</td>
+<td>0.011</td>
+<td>3</td>
+<td>2.45</td>
+</tr>
+<tr class="even">
+<td>tumor</td>
+<td>0.30</td>
+<td>0.010</td>
+<td>2</td>
+<td>6.0</td>
+</tr>
+<tr class="odd">
+<td>liver</td>
+<td>1.37</td>
+<td>0.020 arterial</td>
+<td>5</td>
+<td>4.0</td>
+</tr>
+</tbody>
+</table>
+<p>Blood: venous 1.2 mL, arterial 0.6 mL; lung 0.18 mL with <span class="math inline">\(K_p = 1\)</span>; rest of body 1.0 mL with <span class="math inline">\(K_p = 1\)</span> and the remaining 23.2% of cardiac output. The liver’s intrinsic clearance is <span class="math inline">\(CL_\text{int} = 1.7\)</span> mL/min, acting on the concentration in blood leaving the liver.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-verbs" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-verbs"><span class="header-section-number">3</span> Six edits</h2>
+<p>Gardening has six verbs, one for each kind of edit a modeler makes to a wiring diagram. Four change the diagram, one changes what an arrow does, and one adds new wiring.</p>
+<ul>
+<li><strong>Arrange</strong>: choose which compartments are in the garden at all. The question picks them; the tumor is in because the question is about the tumor.</li>
+<li><strong>Prune</strong>: cut the arrows of a compartment that keeps pace with blood, and keep its storage in blood.</li>
+<li><strong>Mass</strong>: merge compartments that behave alike into one.</li>
+<li><strong>Divide</strong>: split a compartment whose inside matters, such as a tumor’s rim and core.</li>
+<li><strong>Shape</strong>: choose the law an arrow follows, such as perfusion-limited or permeability-limited transport.</li>
+<li><strong>Graft</strong>: attach a module the garden drives, here a tumor growth-inhibition model.</li>
+</ul>
+<p>The first question for pruning and massing is how fast each compartment follows the blood. For a perfusion-limited tissue,</p>
+<p><span id="eq-tau"><span class="math display">\[
+VK_p\,\frac{dC_\text{out}}{dt} = Q\,(C_\text{art} - C_\text{out}), \qquad \tau = \frac{VK_p}{Q},
+\tag{2}\]</span></span></p>
+<p>so <span class="math inline">\(\tau\)</span> is how long the tissue takes to catch up with arterial blood. Large storage and small flow make a slow tissue. In this garden the time constants run from 0.02 min for the lung to about 20 min for muscle, skin and adipose (<a href="#fig-tau" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div id="fig-tau" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig2_time_constants.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Time constants sort the garden into what to prune, what to mass and what to keep. Each circle is one compartment’s <span class="math inline">\(\tau = VK_p/Q\)</span>. Shaded: under about 2 min, pruned into blood on the way to six compartments. Filled black: compartments massed into one (muscle, skin and adipose; gut and spleen) or kept (liver). Red: the tumor.
+</figcaption>
+</figure>
+</div>
+<p><strong>Prune.</strong> A compartment with <span class="math inline">\(\tau\)</span> much shorter than the earliest time of interest stays in step with blood, so <span class="math inline">\(A_\text{tissue} \approx VK_p\,C_\text{blood}\)</span>. Its arrows carry a lot of blood back and forth but almost no net drug once the short catch-up is over. Pruning cuts them and adds the tissue’s storage to blood, <span class="math inline">\((VK_p)_\text{blood} \leftarrow (VK_p)_\text{blood} + VK_p\)</span>. This is the quasi-steady-state step behind Michaelis–Menten kinetics (<a href="#nte-qss" class="quarto-xref">Deep dive&nbsp;2</a>).</p>
+<p><strong>Mass.</strong> Compartments with similar <span class="math inline">\(\tau\)</span> that sit in the same place in the flow move together, and lumping tissues with similar kinetics is the usual route to a smaller PBPK model <span class="citation" data-cites="caoApplicationsMinimalPhysiologicallybased2012 snowdenModelReductionMathematical2018">(<a href="#ref-caoApplicationsMinimalPhysiologicallybased2012" role="doc-biblioref">Cao and Jusko 2012</a>; <a href="#ref-snowdenModelReductionMathematical2018" role="doc-biblioref">Snowden et al. 2018</a>)</span>. Merging sums volumes, storage and flows,</p>
+<p><span id="eq-mass"><span class="math display">\[
+V_L = \sum_i V_i, \qquad K_{p,L} = \frac{\sum_i V_iK_{p,i}}{\sum_i V_i}, \qquad Q_L = \sum_i Q_i ,
+\tag{3}\]</span></span></p>
+<p>and arrows inside the new compartment disappear. When the <span class="math inline">\(\tau_i\)</span> are equal this is exact (<a href="#nte-mass" class="quarto-xref">Deep dive&nbsp;3</a>). “Same place in the flow” matters as much as <span class="math inline">\(\tau\)</span>: gut and spleen both drain into the liver, so they can be massed with each other but not with bone, which drains into venous blood.</p>
+<p><strong>Clearance has to be converted.</strong> In the full garden the liver clears only what blood brings it, so its clearance seen from blood is limited by hepatic blood flow <span class="math inline">\(Q_h\)</span>. Merging the liver into blood removes that limit, and the intrinsic clearance has to be replaced by the blood clearance of the well-stirred liver model,</p>
+<p><span id="eq-wellstirred"><span class="math display">\[
+CL_\text{blood} = \frac{Q_h\,CL_\text{int}}{Q_h + CL_\text{int}} ,
+\tag{4}\]</span></span></p>
+<p>which is 0.85 mL/min here, half of <span class="math inline">\(CL_\text{int}\)</span>. Cao and Jusko’s minimal PBPK model with a liver compartment is built on the same well-stirred relation <span class="citation" data-cites="caoApplicationsMinimalPhysiologicallybased2012">(<a href="#ref-caoApplicationsMinimalPhysiologicallybased2012" role="doc-biblioref">Cao and Jusko 2012</a>)</span>. In this garden the conversion is exact, as <a href="#sec-auc" class="quarto-xref">Section&nbsp;5.1</a> shows.</p>
+<div id="nte-qss" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Pruning is a quasi-steady-state reduction
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Michaelis–Menten kinetics come from pruning the enzyme–substrate complex. With <span class="math inline">\(E + S \rightleftharpoons C \to E + P\)</span>,</p>
+<p><span class="math display">\[
+\frac{dC}{dt} = k_1 E S - (k_{-1} + k_2)C, \qquad E = E_0 - C .
+\]</span></p>
+<p>If the complex equilibrates fast compared with the substrate, set <span class="math inline">\(dC/dt \approx 0\)</span> and solve: <span class="math inline">\(C = E_0S/(K_m + S)\)</span> with <span class="math inline">\(K_m = (k_{-1} + k_2)/k_1\)</span>, and the rate of product formation is <span class="math inline">\(k_2C = V_\text{max}S/(K_m + S)\)</span>. The complex’s two arrows are replaced by its equilibrium value.</p>
+<p>Pruning a tissue is the same move. Setting <span class="math inline">\(dC_\text{out}/dt \approx 0\)</span> in <a href="#eq-tau" class="quarto-xref">Equation&nbsp;2</a> gives <span class="math inline">\(C_\text{out} = C_\text{art}\)</span>, so the tissue holds <span class="math inline">\(VK_p\,C_\text{art}\)</span> and its arrows carry no net drug. Adding that storage to blood keeps the mass balance right; dropping the tissue altogether would not. In both cases the error lasts about one time constant of the pruned variable after each change in its input.</p>
+</div>
+</div>
+</div>
+<div id="nte-mass" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;3: Massing is exact when the time constants match
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Write each tissue as <span class="math inline">\(\dot A_i = Q_iC_\text{art} - A_i/\tau_i\)</span>. If every <span class="math inline">\(\tau_i = \tau\)</span>, the sum <span class="math inline">\(A_L = \sum_i A_i\)</span> obeys</p>
+<p><span class="math display">\[
+\dot A_L = \Big(\sum_i Q_i\Big)C_\text{art} - \frac{A_L}{\tau},
+\]</span></p>
+<p>which is one tissue with flow <span class="math inline">\(Q_L\)</span> and time constant <span class="math inline">\(\tau\)</span>, so <span class="math inline">\(V_LK_{p,L} = \tau Q_L\)</span>, as in <a href="#eq-mass" class="quarto-xref">Equation&nbsp;3</a>. With unequal <span class="math inline">\(\tau_i\)</span> the merged compartment has the summed storage of its members but a single time constant, and the error grows with their spread.</p>
+<p>In matrix terms, massing applies a lumping matrix <span class="math inline">\(L\)</span> with one row per new compartment and ones over its members. It is exact when a smaller matrix <span class="math inline">\(\hat M\)</span> exists with <span class="math inline">\(LM = \hat M L\)</span>, so that the lumped amounts obey a closed system of their own. Proper lumping of this kind is the commonly applied method for reducing PBPK models <span class="citation" data-cites="snowdenModelReductionMathematical2018">(<a href="#ref-snowdenModelReductionMathematical2018" role="doc-biblioref">Snowden et al. 2018</a>)</span>.</p>
+<p>Checked in the code: with skin’s <span class="math inline">\(K_p\)</span> adjusted so that its <span class="math inline">\(\tau\)</span> equals muscle’s, the massed and unmassed gardens differ by <span class="math inline">\(3\times10^{-14}\)</span> µg/mL in plasma.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-ladder" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-ladder"><span class="header-section-number">4</span> The ladder and the graft</h2>
+<p>Starting from the full garden, I applied the edits one at a time, each step one verb on one or two compartments, from 15 compartments down to 3 (<a href="#tbl-ladder" class="quarto-xref">Table&nbsp;1</a>). The order follows <span class="math inline">\(\tau\)</span>: fast compartments are pruned first, then compartments with matching <span class="math inline">\(\tau\)</span> are massed, and the liver goes into blood last.</p>
+<p>The graft is the tumor growth-inhibition model of Simeoni and colleagues <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>. Untreated tumors grow exponentially and then linearly. Drug moves proliferating cells <span class="math inline">\(x_1\)</span> into a chain of three damaged states that die after a delay,</p>
+<p><span id="eq-tgi"><span class="math display">\[
+\begin{aligned}
+\dot x_1 &amp;= \frac{\lambda_0 x_1}{\big[1 + (\lambda_0 w/\lambda_1)^{\psi}\big]^{1/\psi}} - \kappa(C)\,x_1, \\
+\dot x_2 &amp;= \kappa(C)\,x_1 - k_1x_2, \\
+\dot x_{3,4} &amp;= k_1(x_{2,3} - x_{3,4}),
+\end{aligned}
+\tag{5}\]</span></span></p>
+<p>with tumor weight <span class="math inline">\(w = x_1 + x_2 + x_3 + x_4\)</span> and <span class="math inline">\(\psi = 20\)</span>, which makes the switch from exponential to linear growth sharp. In the published model the kill rate is linear in concentration, <span class="math inline">\(\kappa(C) = k_2C\)</span>. I ran every edit with that linear effect and with a saturating one,</p>
+<p><span id="eq-emax"><span class="math display">\[
+\kappa(C) = \frac{E_\text{max}\,C}{EC_{50} + C},
+\tag{6}\]</span></span></p>
+<p>with <span class="math inline">\(EC_{50} = 0.5\)</span> µg/mL, far below the tumor’s peak concentration of 11 µg/mL, so that the effect is saturated at the peak. The concentration <span class="math inline">\(C\)</span> is the tumor’s, taken from the garden, and the dosing is five daily 250 µg boluses, on days 0 to 4. I compare tumor weights at day 21, 17 days after the last dose. The graft’s parameters are illustrative (<a href="#nte-graft" class="quarto-xref">Deep dive&nbsp;4</a>), and <a href="#nte-numerics" class="quarto-xref">Deep dive&nbsp;5</a> describes the numerical checks.</p>
+<div id="tbl-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The reduction ladder, each row against the full garden; N is the number of compartments left. “Peak ratio” is the tumor’s peak concentration against the full garden’s. Tumor exposure (AUC) is unchanged in every row except the last, where it is halved. “Worst fold” is the largest ratio between the two tumor curves where the full curve is above 1% of its peak, after the first 30 min, while the curves are still rising to their peaks. Full garden at day 21: 0.697 g with the linear effect, 1.289 g with the saturating effect, 2.40 g with no drug.
+</figcaption>
+<div aria-describedby="tbl-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Verb</th>
+<th>N</th>
+<th>Peak ratio</th>
+<th>Worst fold</th>
+<th>Day-21 change, linear</th>
+<th>Day-21 change, saturating</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>venous + arterial</td>
+<td>mass</td>
+<td>14</td>
+<td>0.999</td>
+<td>1.000</td>
+<td>0.00%</td>
+<td>−0.01%</td>
+</tr>
+<tr class="even">
+<td>lung, heart, brain, rest</td>
+<td>prune</td>
+<td>13 → 10</td>
+<td>0.999–1.014</td>
+<td>1.000</td>
+<td>0.00%</td>
+<td>−0.01% to 0.00%</td>
+</tr>
+<tr class="odd">
+<td>kidney</td>
+<td>prune</td>
+<td>9</td>
+<td>1.036</td>
+<td>1.001</td>
+<td>0.00%</td>
+<td>+0.02%</td>
+</tr>
+<tr class="even">
+<td>muscle + skin + adipose</td>
+<td>mass</td>
+<td>7</td>
+<td>1.036</td>
+<td>1.003</td>
+<td>0.00%</td>
+<td>+0.03%</td>
+</tr>
+<tr class="odd">
+<td>gut + spleen</td>
+<td>mass</td>
+<td>6</td>
+<td>1.035</td>
+<td>1.003</td>
+<td>0.00%</td>
+<td>+0.03%</td>
+</tr>
+<tr class="even">
+<td>bone</td>
+<td>prune</td>
+<td>5</td>
+<td>1.046</td>
+<td>1.004</td>
+<td>0.00%</td>
+<td>+0.07%</td>
+</tr>
+<tr class="odd">
+<td>portal + liver</td>
+<td>mass</td>
+<td>4</td>
+<td>1.073</td>
+<td>1.034</td>
+<td>0.00%</td>
+<td>+0.6%</td>
+</tr>
+<tr class="even">
+<td>liver into blood, clearance converted</td>
+<td>mass</td>
+<td>3</td>
+<td>0.855</td>
+<td>1.22</td>
+<td>−0.01%</td>
+<td>−4.2%</td>
+</tr>
+<tr class="odd">
+<td>liver into blood, clearance carried over</td>
+<td>mass</td>
+<td>3</td>
+<td>0.755</td>
+<td>14.4</td>
+<td>+118%</td>
+<td>+32%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="nte-graft" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;4: The graft’s parameters
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\lambda_0 = 0.30\)</span>/day, <span class="math inline">\(\lambda_1 = 0.10\)</span> g/day, <span class="math inline">\(k_1 = 1\)</span>/day, starting weight <span class="math inline">\(w_0 = 0.3\)</span> g. Linear effect: <span class="math inline">\(k_2 = 2.5\)</span> mL/µg/day. Saturating effect: <span class="math inline">\(E_\text{max} = 4\)</span>/day, <span class="math inline">\(EC_{50} = 0.5\)</span> µg/mL. These are illustrative. Two of them are close to values fitted for paclitaxel in A2780 xenografts, <span class="math inline">\(\lambda_0 = 0.27\)</span>–<span class="math inline">\(0.31\)</span>/day and <span class="math inline">\(k_1 = 0.97\)</span>/day <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>; the others are not taken from that paper.</p>
+<p>Two differences from the published model. There the drug effect is driven by plasma concentration, on the assumption that plasma and tumor equilibrate rapidly <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>; here it is driven by the tumor compartment, since the tumor’s concentration is what the garden is for. And the saturating effect is my variation: the published model has the linear effect only.</p>
+</div>
+</div>
+</div>
+<div id="nte-numerics" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;5: Numerical checks
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Mass balance.</strong> Columns of <span class="math inline">\(M\)</span> sum to zero outside the liver to <span class="math inline">\(4\times10^{-16}\)</span>.</li>
+<li><strong>Two solvers.</strong> Plasma curves from the eigenvectors of <span class="math inline">\(M\)</span> and from a stiff ODE solver agree to <span class="math inline">\(6\times10^{-9}\)</span> relative.</li>
+<li><strong>Exposure.</strong> AUCs are computed without integrating in time, from <span class="math inline">\(\int_0^\infty \mathbf{A}\,dt = -M^{-1}\mathbf{A}(0)\)</span>, and match the closed form of <a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;6</a> to <span class="math inline">\(10^{-12}\)</span>.</li>
+<li><strong>The peak.</strong> The tumor concentration peaks 2.8 min after a bolus, while the tumor changes over days. A concentration sampled every 5 min misses part of each peak: it loses 4% of the exposure in the first ten hours, and in a first version of this analysis it produced apparent differences of up to 5% in day-21 weight between gardens whose exact responses agree to 0.01%. The code evaluates the concentration exactly from the eigenvectors of <span class="math inline">\(M\)</span> and restarts an adaptive stiff solver at every dose, with relative tolerance <span class="math inline">\(10^{-9}\)</span>.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-results" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">5</span> Results</h2>
+<section id="sec-auc" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="sec-auc"><span class="header-section-number">5.1</span> Every edit preserves tumor exposure exactly</h3>
+<p>Tumor AUC was the same in every garden on the ladder, to twelve digits, as long as the liver’s clearance was converted. The reason is that tumor AUC does not depend on most of the garden at all (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;6</a>):</p>
+<p><span id="eq-auc"><span class="math display">\[
+\text{AUC}_\text{tumor} = K_{p,\text{tumor}}\,\frac{\text{Dose}}{CL_\text{blood}} ,
+\tag{7}\]</span></span></p>
+<p>with <span class="math inline">\(CL_\text{blood}\)</span> the well-stirred clearance of <a href="#eq-wellstirred" class="quarto-xref">Equation&nbsp;4</a>. No volume appears in <a href="#eq-auc" class="quarto-xref">Equation&nbsp;7</a>, no flow outside the liver, and no partition coefficient other than the tumor’s. Pruning and massing change volumes, flows and partition coefficients of other tissues, so they cannot change tumor exposure. Merging the liver into blood does change the liver’s balance, and <a href="#eq-wellstirred" class="quarto-xref">Equation&nbsp;4</a> is the conversion that leaves <a href="#eq-auc" class="quarto-xref">Equation&nbsp;7</a> as it was. To see what the conversion is worth, carry the intrinsic clearance over unchanged: clearance from blood doubles and tumor exposure is halved (<a href="#tbl-ladder" class="quarto-xref">Table&nbsp;1</a>, last row).</p>
+<div id="nte-auc" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;6: Why exposure survives every edit
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Integrate <a href="#eq-garden" class="quarto-xref">Equation&nbsp;1</a> from <span class="math inline">\(t = 0\)</span> to <span class="math inline">\(\infty\)</span>. All drug is eventually cleared, so <span class="math inline">\(\mathbf{A}(\infty) = 0\)</span> and</p>
+<p><span class="math display">\[
+-\mathbf{A}(0) = M\int_0^\infty \mathbf{A}\,dt .
+\]</span></p>
+<p>Row by row, this is each compartment’s balance written for exposures instead of concentrations. Write <span class="math inline">\(\bar C_i\)</span> for the AUC of the blood leaving compartment <span class="math inline">\(i\)</span>.</p>
+<p><strong>A tissue that does not clear drug.</strong> Blood arrives with exposure <span class="math inline">\(\bar C_\text{art}\)</span> and leaves with <span class="math inline">\(\bar C_i\)</span>, and nothing accumulates in the end: <span class="math inline">\(Q_i(\bar C_\text{art} - \bar C_i) = 0\)</span>. So <span class="math inline">\(\bar C_i = \bar C_\text{art}\)</span> for every such tissue, whatever its volume, flow or <span class="math inline">\(K_p\)</span>. The tissue’s own concentration is <span class="math inline">\(K_{p,i}\)</span> times that of the blood leaving it, so its exposure is <span class="math inline">\(K_{p,i}\,\bar C_\text{art}\)</span>.</p>
+<p><strong>The liver.</strong> Its inflows, from the hepatic artery and from gut and spleen, all carry <span class="math inline">\(\bar C_\text{art}\)</span>, and it loses drug to venous blood and to clearance: <span class="math inline">\(Q_h\,\bar C_\text{art} = (Q_h + CL_\text{int})\,\bar C_\text{liver}\)</span>.</p>
+<p><strong>The whole body.</strong> Everything dosed is cleared: <span class="math inline">\(\text{Dose} = CL_\text{int}\,\bar C_\text{liver}\)</span>.</p>
+<p>Combining the last two,</p>
+<p><span class="math display">\[
+\bar C_\text{art} = \text{Dose}\,\frac{Q_h + CL_\text{int}}{Q_h\,CL_\text{int}} = \frac{\text{Dose}}{CL_\text{blood}},
+\]</span></p>
+<p>and the tumor’s exposure is <span class="math inline">\(K_{p,\text{tumor}}\)</span> times this, which is <a href="#eq-auc" class="quarto-xref">Equation&nbsp;7</a>. With the numbers of this garden, <span class="math inline">\(2 \times 250/0.8525 = 586.5\)</span> µg·min/mL, which is what the code returns.</p>
+<p>The same argument covers the two edits on the tumor itself. A membrane between a vascular and an extravascular space passes no net drug in the end, so both spaces have the exposure they had before. A core that exchanges only with the rim has the rim’s exposure. Shaping and dividing change when the tumor sees drug and leave the total alone.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-linear" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="sec-linear"><span class="header-section-number">5.2</span> A linear drug effect sees only the exposure</h3>
+<p>With the linear effect, every converted garden on the ladder predicted the same tumor: day-21 weights agreed with the full garden to 0.01% all the way down to three compartments (<a href="#tbl-ladder" class="quarto-xref">Table&nbsp;1</a>), although the three-compartment tumor curve differed from the full one by up to 22% and its peak was 15% lower (<a href="#fig-ladder" class="quarto-xref">Figure&nbsp;3</a> A).</p>
+<p>I think this is because the drug is fast and the tumor is slow. Each dose passes through the tumor in minutes to hours, while the tumor grows and its damaged cells die over days. Over one dose the proliferating cells are multiplied by about <span class="math inline">\(e^{-k_2\,\text{AUC}}\)</span>, ignoring growth during the dose, and nothing else about the curve enters. Simeoni and colleagues make the related observation for tumors treated in their exponential phase: the delay in tumor growth depends on the drug’s AUC and not on the shape of its concentration curve <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>.</p>
+<p>The explanation predicts where the result should start to fail: when an edit stretches the exposure toward the tumor’s own time scale. It did. Across every edit in this post, the largest change with the linear effect was 1.3%, for a tumor core that exchanges so slowly with the rim that its concentration peaks 3.4 h after the dose (<a href="#sec-tumor" class="quarto-xref">Section&nbsp;5.4</a>).</p>
+<p>With a linear effect, then, the answer to the title is three compartments, and the one requirement is the converted clearance. Without it the predicted tumor at day 21 was 1.52 g against 0.70 g.</p>
+<div id="fig-ladder" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig3_ladder.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ladder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Three compartments keep the area under the tumor curve and lose its early shape. (A) Tumor concentration after one dose in the full garden and in gardens of four and three compartments; with the clearance converted the curves enclose the same area. (B) Along the ladder, the error in the tumor’s peak concentration and in day-21 tumor weight for the saturating and the linear effect, against the full garden; errors below 0.002% are drawn at 0.002%.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-saturating" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="sec-saturating"><span class="header-section-number">5.3</span> A saturating effect sees the shape of the curve</h3>
+<p>With the saturating effect the ladder held to four compartments, within 0.6%, and the step to three moved day-21 weight by 4.2% (<a href="#fig-ladder" class="quarto-xref">Figure&nbsp;3</a> B). Merging the liver into blood lowers and delays the tumor’s peak, and a saturating effect responds to that even though the area is the same.</p>
+<p>The direction of the response follows from the shape of <a href="#eq-emax" class="quarto-xref">Equation&nbsp;6</a>. The kill rate is a concave function of concentration, so of two curves with the same area, the flatter one kills more: concentration far above <span class="math inline">\(EC_{50}\)</span> adds almost nothing, and time spent near <span class="math inline">\(EC_{50}\)</span> counts in full.</p>
+<p>Massing showed the same thing more strongly. When adipose is much slower than muscle and skin, as for a lipophilic drug, massing the three puts tissues with different <span class="math inline">\(\tau\)</span> into one compartment. At an adipose <span class="math inline">\(K_p\)</span> of 200 (<span class="math inline">\(\tau = 514\)</span> min, against 18 min for muscle), the six-compartment tumor curve was off by up to 3-fold in the hours after a dose, at concentrations around <span class="math inline">\(EC_{50}\)</span> (<a href="#fig-lipophilic" class="quarto-xref">Figure&nbsp;4</a> A). With the linear effect that error moved day-21 weight by 0.15%. With the saturating effect the six-compartment garden predicted a tumor 60% smaller than the full garden did (<a href="#fig-lipophilic" class="quarto-xref">Figure&nbsp;4</a> B). The error was 4% at an adipose <span class="math inline">\(K_p\)</span> of 60 and 29% at 100.</p>
+<div id="fig-lipophilic" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig4_lipophilic.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lipophilic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Massing a slow adipose with faster tissues is harmless for a linear effect and not for a saturating one. (A) Tumor concentration after one dose with adipose <span class="math inline">\(K_p = 200\)</span>, full garden and six compartments; the dotted line is the <span class="math inline">\(EC_{50}\)</span> of the saturating effect. (B) Across adipose <span class="math inline">\(K_p\)</span>, the error of the six-compartment garden in the tumor curve and in day-21 tumor weight; errors below 0.02% are drawn at 0.02%.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-tumor" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="sec-tumor"><span class="header-section-number">5.4</span> Edits on the tumor itself move the answer most</h3>
+<p>Two of the six verbs act on the tumor. Shaping its arrow replaces the perfusion-limited tumor by a vascular and an extravascular space joined by a membrane with permeability-surface product <span class="math inline">\(PS\)</span>. Dividing it splits off a core, 60% of the volume, that exchanges only with the rim. Neither changes tumor exposure (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;6</a>), and with the linear effect neither moved day-21 weight by more than 1.3%.</p>
+<p>With the saturating effect they moved it more than anything on the ladder (<a href="#fig-edits" class="quarto-xref">Figure&nbsp;5</a>). A membrane with <span class="math inline">\(PS/Q = 0.1\)</span> lowered the tumor’s peak to a quarter and the day-21 weight by 22%; at <span class="math inline">\(PS/Q = 0.01\)</span> the weight fell by 97%. For a divided tumor with an exchange of 0.005 mL/min, the answer depended on which part drives the graft: 1% lower than the undivided tumor for the rim, 27% lower for the core, 19% lower for the whole tumor. At the slowest exchange, 0.0005 mL/min, the core-driven weight fell by 98%. Each of these flattens the curve the cells see, and a saturating effect makes more of a flat curve.</p>
+<div id="fig-edits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig5_edits.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction more than collapsing twelve body compartments. Change in day-21 tumor weight for each edit: the ladder against the full garden; massing a lipophilic adipose (adipose <span class="math inline">\(K_p\)</span> 60 to 200), six compartments against full; shaping the tumor’s arrow (<span class="math inline">\(PS/Q\)</span> from 100 to 0.01) and dividing the tumor (three exchange rates; graft on rim, core or whole tumor) against the six-compartment garden. Gray band: the range of every edit with the linear effect.
+</figcaption>
+</figure>
+</div>
+<p>I would not read these numbers as predictions about a slow membrane; the parameters are illustrative, and a 97% change says mostly that this graft is sensitive. The ranking is what I take from it. In the default garden, collapsing twelve compartments of the body changed the tumor prediction by about 4% at most. One choice about the tumor’s own arrow, with the body untouched, changed it by more than 20%.</p>
+</section>
+<section id="sec-small" class="level3" data-number="5.5">
+<h3 data-number="5.5" class="anchored" data-anchor-id="sec-small"><span class="header-section-number">5.5</span> How small is small enough</h3>
+<p>The answer depends on the question, which here means the graft, and it can be read off before simulating.</p>
+<ol type="1">
+<li><strong>Linear effect, drug much faster than the tumor.</strong> Only exposure matters, and <a href="#eq-auc" class="quarto-xref">Equation&nbsp;7</a> says what exposure needs: the tumor’s <span class="math inline">\(K_p\)</span> and the blood clearance. Three compartments are enough.</li>
+<li><strong>Saturating effect.</strong> The curve matters near <span class="math inline">\(EC_{50}\)</span>. Reduce while the reduced tumor curve stays close to the full one at those concentrations, and check on the grafted output. Here that allowed four compartments at a 1% tolerance and three at 5%.</li>
+<li><strong>Either effect.</strong> Settle the tumor’s own arrow first. No tolerance on the body model is worth setting while a choice at the tumor moves the answer by 20%.</li>
+</ol>
+<p>Post 01’s good-enough rule came from the first mode left out. The rule here comes from the graft: find what the grafted model responds to, and keep that.</p>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">6</span> Discussion</h2>
+<p>For this question, a fifteen-compartment garden collapsed to three with tumor exposure unchanged, exactly, and with the tumor response unchanged to within 0.01% when the drug effect was linear. The edits that were safe could be read off the time constants: prune what keeps pace with blood, mass what has matching <span class="math inline">\(\tau\)</span> and drains to the same place. The edit that was not safe could be read off the wiring: merging an eliminating organ into blood removes its flow limit, and the clearance has to be converted.</p>
+<p>My first idea was that exposure would be too crude a judge of a reduction. For a linear effect that idea was wrong, for a reason with a short proof (<a href="#nte-auc" class="quarto-xref">Deep dive&nbsp;6</a>). It was right for a saturating effect, where the same exposure delivered as a flatter curve gave a different tumor. Which case applies is decided by the drug’s pharmacology, so the question sets how far the garden can collapse.</p>
+<p>Three limits apply to every number here. The physiology and the graft’s parameters are illustrative, so the specific values will move with a real mouse and a real drug; <a href="#eq-auc" class="quarto-xref">Equation&nbsp;7</a> and the ranking of edits will not. The tumor’s volume in the garden is fixed while the grafted tumor grows and shrinks. And I tested one saturating effect, with <span class="math inline">\(EC_{50}\)</span> well below the peak; an <span class="math inline">\(EC_{50}\)</span> near or above the peak would behave more like the linear case.</p>
+<p>Where I would use this: keep the fine model as the reference, and before fitting to sparse tumor data, extract the garden the question needs. When the question changes, go back to the fine model and garden again; that is adaptive complexity in practice. What I would check, in order:</p>
+<ol type="1">
+<li><strong>The graft.</strong> Is the effect linear in concentration over the range the tumor sees? If so, exposure is the target.</li>
+<li><strong>Eliminating organs.</strong> Convert clearance with <a href="#eq-wellstirred" class="quarto-xref">Equation&nbsp;4</a> when a clearing organ is merged into blood.</li>
+<li><strong>Time constants.</strong> Prune compartments with <span class="math inline">\(\tau\)</span> well under the earliest time of interest; mass compartments with matching <span class="math inline">\(\tau\)</span> that drain to the same place. For a lipophilic drug, check the slow tissues’ <span class="math inline">\(\tau\)</span> before massing them.</li>
+<li><strong>The tumor’s arrow.</strong> Perfusion-limited or permeability-limited, one compartment or rim and core: decide these before the body model, and treat them as assumptions to vary.</li>
+</ol>
+<p>Every choice in that list could have gone another way. Post 03 takes that literally: it turns each assumption into a switch, runs every combination, and asks which predictions survive.</p>
+</section>
+<section id="sec-code" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">7</span> Code and data availability</h2>
+<p>All results come from simulations. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <code>posts/02-compartmental-gardening/</code>; <code>python run.py 02</code> from the repository root runs the analyses and then one script per figure. <code>code/garden.py</code> holds the garden, the six edits and the graft; <code>code/ladder_results.py</code>, <code>code/adipose_sweep.py</code> and <code>code/shape_divide.py</code> write the tables in <code>results/</code>. Tests are in <code>code/tests/</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-caoApplicationsMinimalPhysiologicallybased2012" class="csl-entry" role="listitem">
+Cao, Yanguang, and William J. Jusko. 2012. <span>“Applications of Minimal Physiologically-Based Pharmacokinetic Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 39 (6): 711–23. <a href="https://doi.org/10.1007/s10928-012-9280-2">https://doi.org/10.1007/s10928-012-9280-2</a>.
+</div>
+<div id="ref-jonesBasicConceptsPhysiologically2013" class="csl-entry" role="listitem">
+Jones, Hm, and K Rowland-Yeo. 2013. <span>“Basic <span>Concepts</span> in <span>Physiologically Based Pharmacokinetic Modeling</span> in <span>Drug Discovery</span> and <span>Development</span>.”</span> <em>CPT: Pharmacometrics &amp; Systems Pharmacology</em> 2 (8): 1–12. <a href="https://doi.org/10.1038/psp.2013.41">https://doi.org/10.1038/psp.2013.41</a>.
+</div>
+<div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry" role="listitem">
+Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
+</div>
+<div id="ref-snowdenModelReductionMathematical2018" class="csl-entry" role="listitem">
+Snowden, Thomas J., Piet H. Van Der Graaf, and Marcus J. Tindall. 2018. <span>“Model Reduction in Mathematical Pharmacology: <span>Integration</span>, Reduction and Linking of <span>PBPK</span> and Systems Biology Models.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 45 (4): 537–55. <a href="https://doi.org/10.1007/s10928-018-9584-y">https://doi.org/10.1007/s10928-018-9584-y</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/chloelzebub\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Views are my own.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
