@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/posts/03-mechanistic-multiverse/index.html",
       "/posts/02-compartmental-gardening/index.html",
       "/posts/01-pde-modes-spheroid/index.html"
     ]

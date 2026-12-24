@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Chloe George">
+<meta name="dcterms.date" content="2026-12-24">
+<meta name="description" content="Put every modeling assumption on a switchboard, fit every configuration, keep all that fit, and see which predictions are shared and which split.">
+
+<title>Mechanistic multiverse analysis – Chloe George</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-2707df9c95646d264a779e2869ed37ec.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Chloe George</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/chloe-george-9a25a4393"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/chloelzebub"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://orcid.org/0009-0005-4689-5481"> 
+<span class="menu-text">ORCID</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sec-intro" id="toc-sec-intro" class="nav-link active" data-scroll-target="#sec-intro"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#sec-multiverse" id="toc-sec-multiverse" class="nav-link" data-scroll-target="#sec-multiverse"><span class="header-section-number">2</span> The multiverse</a>
+  <ul class="collapse">
+  <li><a href="#the-assumption-switchboard" id="toc-the-assumption-switchboard" class="nav-link" data-scroll-target="#the-assumption-switchboard"><span class="header-section-number">2.1</span> The assumption switchboard</a></li>
+  <li><a href="#the-experiment-and-the-filter" id="toc-the-experiment-and-the-filter" class="nav-link" data-scroll-target="#the-experiment-and-the-filter"><span class="header-section-number">2.2</span> The experiment and the filter</a></li>
+  </ul></li>
+  <li><a href="#sec-results" id="toc-sec-results" class="nav-link" data-scroll-target="#sec-results"><span class="header-section-number">3</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#sec-filter" id="toc-sec-filter" class="nav-link" data-scroll-target="#sec-filter"><span class="header-section-number">3.1</span> The data ruled out two-thirds of the configurations</a></li>
+  <li><a href="#sec-answers" id="toc-sec-answers" class="nav-link" data-scroll-target="#sec-answers"><span class="header-section-number">3.2</span> Two answers are shared and two split</a></li>
+  <li><a href="#sec-cutoff" id="toc-sec-cutoff" class="nav-link" data-scroll-target="#sec-cutoff"><span class="header-section-number">3.3</span> The cutoff is a choice too</a></li>
+  <li><a href="#sec-seeds" id="toc-sec-seeds" class="nav-link" data-scroll-target="#sec-seeds"><span class="header-section-number">3.4</span> What changes with another draw of the noise</a></li>
+  </ul></li>
+  <li><a href="#sec-discussion" id="toc-sec-discussion" class="nav-link" data-scroll-target="#sec-discussion"><span class="header-section-number">4</span> Discussion</a></li>
+  <li><a href="#sec-code" id="toc-sec-code" class="nav-link" data-scroll-target="#sec-code"><span class="header-section-number">5</span> Code and data availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Mechanistic multiverse analysis</h1>
+<p class="subtitle lead">An assumption switchboard for 48 tumor models, and the predictions they share</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">mechanistic multiverse analysis</div>
+    <div class="quarto-category">model uncertainty</div>
+    <div class="quarto-category">tumor growth</div>
+    <div class="quarto-category">Rashomon sets</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Put every modeling assumption on a switchboard, fit every configuration, keep all that fit, and see which predictions are shared and which split.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Chloe George </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 24, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Summary.</strong> How do we decide the best model assumptions? How do we settle the score on open biological questions? A model can consider multiple growth laws, a few drug-effect laws, wide ranges for parameters. If we built out a model for each combination, we’d easily have hundreds or thousands of models that may reduce to the same predictions for certain questions. How do we settle this? Taking some inspiration from multiverse analysis and Rashomon sets, I propose a mechanistic analogue: mechanistic multiverse analysis. How this is done: capture all assumptions that build a separate model in an assumption switchboard, then loop over the possible configurations of that switchboard to see what hypotheses collapse or can’t be settled by data in hand and which predictions stand over ranges of assumption sets. In this post, I go through a switchboard with 4 growth laws, 2 drug-effect laws, 3 lengths of the damage chain and an optional resistant subpopulation, landing at a total of 48 tumor growth models. I fitted all 48 models to the same synthetic xenograft experiment, kept every model and parameter set that fit within a stated cutoff, and analyzed the surviving set for their predictions for 4 questions. The data ruled out 32 of the 48 configurations. Two out of four answers were shared across the set of models: when the tumor regrows and how far it shrinks. The other two were not: untreated volume at day 28 varied 3-fold with the growth law and the cost of giving one large dose in place of 5 small ones varied from none to 2-fold based on drug-effect law. The single best-fitting model was wrong on both of those latter two questions.</p>
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/02-compartmental-gardening/index.html">Post 02</a> extracted a body model for one question, one gardening edit at a time. Every such edit is a choice, and this post asks what happens to the predictions when choices go the other way. Post 04 asks what the resulting set of models can replace.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>A mechanistic model is built from choices: which growth law, how the drug acts, how long damaged cells take to die, whether some cells resist. Each choice is defensible, few are tested, and the usual practice is to make them once, fit the one model that results, and report its predictions. Open biological questions sit inside these choices: whether a tumor has a ceiling, whether a drug saturates. A model for every combination comes to hundreds or thousands quickly, and many of them may give the same prediction for a given question. I wanted a way to find out which predictions those are.</p>
+<p>Taking inspiration from multiverse analysis and Rashomon sets, I propose a mechanistic analogue: mechanistic multiverse analysis. Every assumption that could reasonably have gone another way goes onto an assumption switchboard as a switch, a notch or a slider. I then loop over every configuration of the switchboard and let the data rule configurations out without picking a winner. What remains is a set of models that fit the data about equally well and may still disagree about everything the data did not measure (<a href="#fig-overview" class="quarto-xref">Figure&nbsp;1</a>). The set shows which hypotheses the data in hand settle, which they cannot, and which predictions stand across every surviving configuration.</p>
+<p>None of the pieces here are new, and several fields supply them. In statistics, Breiman called the multiplicity of good models the Rashomon effect: many different models can describe the same data with about the same error <span class="citation" data-cites="breimanStatisticalModelingTwo2001">(<a href="#ref-breimanStatisticalModelingTwo2001" role="doc-biblioref">Breiman 2001</a>)</span>. The set of almost-equally-accurate models is now called a Rashomon set, and it has been used to report the range of a conclusion across every well-performing model in place of the conclusion of one <span class="citation" data-cites="fisherAllModelsAre2018 semenovaExistenceSimplerMachine2022">(<a href="#ref-fisherAllModelsAre2018" role="doc-biblioref">Fisher et al. 2018</a>; <a href="#ref-semenovaExistenceSimplerMachine2022" role="doc-biblioref">Semenova et al. 2022</a>)</span>. Steegen and colleagues introduced multiverse analysis, in which a statistical analysis is repeated across every reasonable way of processing the data <span class="citation" data-cites="steegenIncreasingTransparencyMultiverse2016">(<a href="#ref-steegenIncreasingTransparencyMultiverse2016" role="doc-biblioref">Steegen et al. 2016</a>)</span>.</p>
+<p>Mechanistic modeling has its own versions, and I point to a few sources here. In hydrology, the equifinality thesis and the GLUE method keep every acceptable model structure and parameter set <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(<a href="#ref-bevenManifestoEquifinalityThesis2006" role="doc-biblioref">Beven 2006</a>)</span>. In systems biology there are ensembles of parameter sets <span class="citation" data-cites="gutenkunstUniversallySloppyParameter2007">(<a href="#ref-gutenkunstUniversallySloppyParameter2007" role="doc-biblioref">Gutenkunst et al. 2007</a>)</span>, libraries of alternative mechanistic models <span class="citation" data-cites="kuepferEnsembleModelingAnalysis2007">(<a href="#ref-kuepferEnsembleModelingAnalysis2007" role="doc-biblioref">Kuepfer et al. 2007</a>)</span> and topological sensitivity analysis, which varies the model structure <span class="citation" data-cites="babtieTopologicalSensitivityAnalysis2014">(<a href="#ref-babtieTopologicalSensitivityAnalysis2014" role="doc-biblioref">Babtie et al. 2014</a>)</span>. Multimodel inference has been applied to hypotheses about tumor growth <span class="citation" data-cites="beikUnifiedTumorGrowth2023">(<a href="#ref-beikUnifiedTumorGrowth2023" role="doc-biblioref">Beik et al. 2023</a>)</span>, and model averaging to dose selection in pharmacometrics <span class="citation" data-cites="aokiModelSelectionAveraging2017">(<a href="#ref-aokiModelSelectionAveraging2017" role="doc-biblioref">Aoki et al. 2017</a>)</span>.</p>
+<p>Mechanistic multiverse analysis borrows from all of these. What it adds is an arrangement: the assumptions go on a switchboard before fitting, every configuration within a cutoff is kept without weights, and each prediction is reported as shared or split, with the switch responsible.</p>
+<p>The question for this post: for a tumor treated with five daily doses, which predictions about the tumor after the data end are shared by every model the data allow, and which split, and on which assumption?</p>
+<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig1_overview.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-multiverse" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-multiverse"><span class="header-section-number">2</span> The multiverse</h2>
+<section id="the-assumption-switchboard" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="the-assumption-switchboard"><span class="header-section-number">2.1</span> The assumption switchboard</h3>
+<p>Tumor volume <span class="math inline">\(V\)</span> is the sum of proliferating cells <span class="math inline">\(x\)</span>, resistant cells <span class="math inline">\(r\)</span> and damaged cells in transit <span class="math inline">\(d_1, \dots, d_n\)</span>:</p>
+<p><span id="eq-tumor"><span class="math display">\[
+\begin{aligned}
+\dot x &amp;= g(V)\,x - \kappa(C)\,x, \\
+\dot r &amp;= g(V)\,r, \\
+\dot d_1 &amp;= \kappa(C)\,x - k_t d_1, \\
+\dot d_j &amp;= k_t(d_{j-1} - d_j), \quad j = 2, \dots, n,
+\end{aligned}
+\tag{1}\]</span></span></p>
+<p>where <span class="math inline">\(g(V)\)</span> is the per-volume growth rate, <span class="math inline">\(\kappa(C)\)</span> is the kill rate at drug concentration <span class="math inline">\(C\)</span>, and <span class="math inline">\(k_t\)</span> is the rate at which damaged cells move along the chain toward death. With <span class="math inline">\(n = 0\)</span>, killed cells vanish at once. Four assumptions could each go more than one way (<a href="#tbl-log" class="quarto-xref">Table&nbsp;1</a>). On the switchboard, a switch is on or off and a slider moves over a continuous range. A notch sits between the two: several discrete options.</p>
+<div id="tbl-log" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The assumption switchboard. 4 × 2 × 3 × 2 = 48 configurations, each a tumor model.
+</figcaption>
+<div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Assumption</th>
+<th>Kind</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Growth law <span class="math inline">\(g(V)\)</span></td>
+<td>notch</td>
+<td>exponential <span class="math inline">\(a\)</span>; logistic <span class="math inline">\(a(1 - V/K)\)</span>; Gompertz <span class="math inline">\(a\ln(K/V)\)</span>; power law <span class="math inline">\(aV^{\gamma-1}\)</span></td>
+</tr>
+<tr class="even">
+<td>Drug effect <span class="math inline">\(\kappa(C)\)</span></td>
+<td>notch</td>
+<td>linear <span class="math inline">\(kC\)</span>; saturating <span class="math inline">\(E_\text{max}C/(EC_{50} + C)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Damage chain</td>
+<td>notch</td>
+<td><span class="math inline">\(n = 0\)</span>, 1 or 3 transit compartments</td>
+</tr>
+<tr class="even">
+<td>Resistance</td>
+<td>switch</td>
+<td>none; a fraction <span class="math inline">\(f_R\)</span> of cells the drug does not touch</td>
+</tr>
+<tr class="odd">
+<td>Parameters</td>
+<td>sliders</td>
+<td>every rate, capacity and fraction, within wide bounds; initial volume</td>
+</tr>
+<tr class="even">
+<td>Fit cutoff</td>
+<td>slider</td>
+<td><span class="math inline">\(\Delta\chi^2 \le 4\)</span> from the best fit</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The growth laws are among the classical ones that Benzekry and colleagues compared on tumor growth data <span class="citation" data-cites="benzekryClassicalMathematicalModels2014">(<a href="#ref-benzekryClassicalMathematicalModels2014" role="doc-biblioref">Benzekry et al. 2014</a>)</span>, and the damage chain is the transit idea of the Simeoni model grafted in post 02 <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>. The drug concentration in the tumor comes from post 02’s six-compartment garden, so the drug arrives the way it did there: a peak within minutes of each dose that clears within a day (<a href="#nte-numerics" class="quarto-xref">Deep dive&nbsp;2</a>). Post 02’s gardening edits could sit on the switchboard too; here the garden is held fixed.</p>
+<div id="tip-xenograft" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: Xenograft growth experiments
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In a xenograft experiment, tumor cells are implanted in mice and the tumor is followed over time in treated and untreated groups. In the experiments behind the Simeoni model, tumor fragments were implanted subcutaneously, treatment started once tumors were established, and tumor dimensions were measured regularly with calipers and converted to a weight <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(<a href="#ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" role="doc-biblioref">Simeoni et al. 2004</a>)</span>. The synthetic experiment below copies that design: two arms, a short course of daily doses, and volumes every day or two.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-experiment-and-the-filter" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="the-experiment-and-the-filter"><span class="header-section-number">2.2</span> The experiment and the filter</h3>
+<p>The synthetic experiment has two arms, untreated and treated with five daily 250 µg doses on days 7 to 11, each measured as a group mean at nine times up to day 14, with 10% noise on a log scale. The data were made from one configuration on the switchboard (Gompertz growth, saturating effect, one transit compartment, no resistance) with one parameter set. That truth was hidden during fitting and is shown only to check the answers.</p>
+<p>I fitted each of the 48 configurations by least squares on log volume, from six starting points. The set is every configuration and parameter set whose fit is within <span class="math inline">\(\Delta\chi^2 = 4\)</span> of the best fit over all configurations, close to the 95% likelihood-ratio threshold for one parameter (3.84). Parameter sets within a configuration were found two ways (<a href="#nte-sampling" class="quarto-xref">Deep dive&nbsp;1</a>): by sampling around each configuration’s best fit, and by profiling the two parameters the data might not pin down, <span class="math inline">\(EC_{50}\)</span> and the resistant fraction <span class="math inline">\(f_R\)</span>.</p>
+<div id="nte-sampling" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: Finding every parameter set that fits
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A configuration’s best fit is one point; the set needs every parameter set within the cutoff. Sampling around the best fit uses the Laplace approximation: with <span class="math inline">\(J\)</span> the Jacobian of the scaled residuals with respect to the log parameters, draws come from a normal distribution with covariance <span class="math inline">\(4(J^\top J)^{-1}\)</span>, inflated to reach the edges, and are kept if their <span class="math inline">\(\chi^2\)</span> is within the cutoff.</p>
+<p>That is not enough on its own. In my first run, every saturating-effect fit went to the edge of its bounds (<span class="math inline">\(E_\text{max} = 20\)</span>/day, <span class="math inline">\(EC_{50} \approx 20\)</span> µg/mL), where saturation never happens and the law behaves as a linear one. Sampling around those fits found only linear-like members, and the set left out the truth’s own region. Profiling fixed this: for each saturating configuration I refitted with <span class="math inline">\(EC_{50}\)</span> held at eight values from 0.05 to 20 µg/mL, and for each resistant configuration with <span class="math inline">\(f_R\)</span> held at 0.01, 0.03, 0.1 and 0.3, then sampled around each profile point. The set is only as wide as the search that builds it.</p>
+<p>The final set has 164 members across 16 configurations.</p>
+</div>
+</div>
+</div>
+<div id="nte-numerics" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Integrating a fast drug and a slow tumor
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The tumor concentration peaks about 3 min after each dose and the tumor changes over days. A fixed-step solver that samples the concentration at its own stage times misses part of each peak, and the size of the miss depends on the kill law, which would bias the comparison this post is about. The code therefore splits each step: the kill rate <span class="math inline">\(\kappa(C(t))\)</span> is averaged over the step on a fine grid of the exact concentration curve, and that average drives a fourth-order Runge–Kutta step for the tumor. Against an adaptive stiff solver with tight tolerances, the largest relative difference in tumor volume was <span class="math inline">\(1.4\times10^{-4}\)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-results" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">3</span> Results</h2>
+<section id="sec-filter" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="sec-filter"><span class="header-section-number">3.1</span> The data ruled out two-thirds of the configurations</h3>
+<p>Of 48 configurations, 16 fit within the cutoff (<a href="#fig-fits" class="quarto-xref">Figure&nbsp;2</a>). Exponential growth failed by a wide margin (<span class="math inline">\(\Delta\chi^2 = 60\)</span>): the untreated tumors slowed down within two weeks. Logistic growth (<span class="math inline">\(\Delta\chi^2 = 4.7\)</span>) and immediate cell death (<span class="math inline">\(n = 0\)</span>, <span class="math inline">\(\Delta\chi^2 = 5.4\)</span>) failed narrowly. Both drug-effect laws and both resistance options survived, with a resistant fraction of 0.1 costing 0.2 and a fraction of 0.3 ruled out (<span class="math inline">\(\Delta\chi^2 = 5.2\)</span>). The best fit was a power law with a linear effect and one transit compartment; the truth’s configuration was 0.3 behind it.</p>
+<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig2_fits.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration’s best fit, continued past the end of the data. Red: in the set (<span class="math inline">\(\Delta\chi^2 \le 4\)</span>); gray: ruled out. Ticks mark the doses.
+</figcaption>
+</figure>
+</div>
+<p>The saturating effect survived with any <span class="math inline">\(EC_{50}\)</span> from 0.05 to 20 µg/mL, all within <span class="math inline">\(\Delta\chi^2 = 0.03\)</span> of each other. One dose level cannot tell a drug that saturates from one that does not.</p>
+</section>
+<section id="sec-answers" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="sec-answers"><span class="header-section-number">3.2</span> Two answers are shared and two split</h3>
+<p>I asked the set four questions about times or doses the data did not cover (<a href="#fig-answers" class="quarto-xref">Figure&nbsp;3</a>).</p>
+<p><strong>Q2, regrowth, and Q4, the nadir, were shared.</strong> Every member had the treated tumor back at its day-7 volume 2.5 to 5.3 days after the last dose (truth 3.5), and shrinking to between 0.66 and 0.86 of that volume (truth 0.74). Both are close in time to the data, and every surviving configuration has to reproduce the dip the treated arm shows.</p>
+<p><strong>Q1, untreated volume at day 28, split on the growth law.</strong> Gompertz members predicted 2160 to 3760 mm³ and power-law members 4390 to 6700 mm³ (truth 2650). The two laws fit the first two weeks equally well and part ways after them, because a Gompertz tumor approaches a ceiling and a power-law tumor does not.</p>
+<p><strong>Q3, one large dose against five small ones, split on the drug-effect law.</strong> Giving all 1250 µg on day 7 left the day-21 tumor between 1.0 and 2.0 times the size it reached with five daily doses (truth 1.37). Linear members all said 1.08 to 1.12, since a linear effect responds to total exposure (post 02) and the two schedules deliver the same exposure. Saturating members said anything from 1.0 to 2.0, since a saturating drug wastes most of a large peak. No member said the single dose was better.</p>
+<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig3_robust.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.
+</figcaption>
+</figure>
+</div>
+<p>The single best fit (power law, linear effect) predicted 5230 mm³ for Q1 and 1.12 for Q3, against a truth of 2650 and 1.37. On both split questions it gave one answer from the wrong side of the split. The set did not know the right answer either, but it showed which questions the data could not answer and which assumption was responsible.</p>
+</section>
+<section id="sec-cutoff" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="sec-cutoff"><span class="header-section-number">3.3</span> The cutoff is a choice too</h3>
+<p>The cutoff decides how many configurations survive and how wide the split answers are (<a href="#fig-cutoff" class="quarto-xref">Figure&nbsp;4</a>). The set held 12 configurations at a cutoff of 0.5, 16 from 1 to 4.6, 20 at 5 once logistic growth entered, and 28 at 5.5 once immediate death entered. The split answers widened as the cutoff loosened: the spread of Q1 went from 1.8-fold at a cutoff of 1 to 3.1-fold at 4. The shared answers were shared only up to a point. At a cutoff of 4.5 the upper end of regrowth moved from 5.3 to 6.6 days, and at 5.4 members whose tumor regrew immediately after the last dose entered the set, opening Q2 to 0.05–6.6 days. A shared answer is shared for a given cutoff. The equifinality literature in hydrology makes a similar point about its limits of acceptability <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(<a href="#ref-bevenManifestoEquifinalityThesis2006" role="doc-biblioref">Beven 2006</a>)</span>.</p>
+<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figures/fig4_cutoff.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-seeds" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="sec-seeds"><span class="header-section-number">3.4</span> What changes with another draw of the noise</h3>
+<p>Everything above comes from one draw of measurement noise. I refitted all 48 configurations to four more draws from the same truth and recorded which options stayed within the cutoff (<a href="#tbl-seeds" class="quarto-xref">Table&nbsp;2</a>).</p>
+<div id="tbl-seeds" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-seeds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Which conclusions of <a href="#sec-filter" class="quarto-xref">Section&nbsp;3.1</a> repeat when the noise is drawn again.
+</figcaption>
+<div aria-describedby="tbl-seeds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Finding</th>
+<th>Across five noise draws</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exponential growth ruled out</td>
+<td>5 of 5 (<span class="math inline">\(\Delta\chi^2\)</span> from 40 to 100)</td>
+</tr>
+<tr class="even">
+<td>Drug-effect law undecided</td>
+<td>5 of 5 (the two laws within 0.12 of each other)</td>
+</tr>
+<tr class="odd">
+<td>The truth’s configuration in the set</td>
+<td>5 of 5 (<span class="math inline">\(\Delta\chi^2 \le 2.2\)</span>)</td>
+</tr>
+<tr class="even">
+<td>Logistic growth ruled out</td>
+<td>2 of 5; it was the best fit in 2 others</td>
+</tr>
+<tr class="odd">
+<td>Power-law growth ruled out</td>
+<td>1 of 5</td>
+</tr>
+<tr class="even">
+<td>Immediate death ruled out</td>
+<td>4 of 5</td>
+</tr>
+<tr class="odd">
+<td>Configurations in the set</td>
+<td>16, 24, 16, 24, 20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Two conclusions repeated every time: exponential growth is out, and one dose level does not decide the drug-effect law. Which of the remaining growth laws survive depended on the draw, and in no draw was the best-fitting configuration the one the data were made from. Membership near the cutoff is as uncertain as the data, which is a second reason to report the set and not its best member.</p>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">4</span> Discussion</h2>
+<p>Fitting all 48 models turned two single-model predictions into ranges, each with a named driver, and confirmed two others as shared across the set. The data ruled out exponential growth and large resistant fractions in every sense I checked. They could not settle two hypotheses: whether the tumor has a ceiling, and whether the drug saturates. Those were the two switches that decided the split answers.</p>
+<p>Each split answer points at an experiment. Following the untreated arm past day 14 would separate the growth laws; a second dose level would separate the drug-effect laws. Letham and colleagues turn this into a design method for dynamical systems: search for two models that both fit the data and differ most in a prediction, then choose the experiment that would shrink the difference <span class="citation" data-cites="lethamPredictionUncertaintyOptimal2016">(<a href="#ref-lethamPredictionUncertaintyOptimal2016" role="doc-biblioref">Letham et al. 2016</a>)</span>. Post 04 makes that step precise, and asks what the set says about sensitivity, identifiability, model selection and uncertainty.</p>
+<p>Four cautions apply. The data are synthetic and come from a configuration on the switchboard, so the truth was always available to the set; with real data it may not be. The combinations grow fast: 48 configurations were cheap here, and a larger switchboard needs the switches I suspect matter most first. The cutoff is a choice and belongs on the switchboard. And the set is only as wide as the search: my first run missed every saturating member near the truth (<a href="#nte-sampling" class="quarto-xref">Deep dive&nbsp;1</a>).</p>
+<p>Where I would use this: when a prediction will be used beyond the data that built the model. Writing the switchboard before fitting costs little, and the set then reports each prediction together with the assumptions it depends on.</p>
+</section>
+<section id="sec-code" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">5</span> Code and data availability</h2>
+<p>All data are simulated. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <code>posts/03-mechanistic-multiverse/</code>; <code>python run.py 03</code> from the repository root fits all configurations and then runs one script per figure. <code>code/multiverse.py</code> holds the models, the synthetic experiment and the questions; <code>code/run_multiverse.py</code> writes <code>results/</code> (a few minutes on four cores); <code>code/seed_check.py</code> repeats the fits for other noise draws. Tests are in <code>code/tests/</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-aokiModelSelectionAveraging2017" class="csl-entry" role="listitem">
+Aoki, Yasunori, Daniel Röshammar, Bengt Hamrén, and Andrew C. Hooker. 2017. <span>“Model Selection and Averaging of Nonlinear Mixed-Effect Models for Robust Phase <span>III</span> Dose Selection.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 44 (6): 581–97. <a href="https://doi.org/10.1007/s10928-017-9550-0">https://doi.org/10.1007/s10928-017-9550-0</a>.
+</div>
+<div id="ref-babtieTopologicalSensitivityAnalysis2014" class="csl-entry" role="listitem">
+Babtie, Ann C., Paul Kirk, and Michael P. H. Stumpf. 2014. <span>“Topological Sensitivity Analysis for Systems Biology.”</span> <em>Proceedings of the National Academy of Sciences</em> 111 (52): 18507–12. <a href="https://doi.org/10.1073/pnas.1414026112">https://doi.org/10.1073/pnas.1414026112</a>.
+</div>
+<div id="ref-beikUnifiedTumorGrowth2023" class="csl-entry" role="listitem">
+Beik, Samantha P., Leonard A. Harris, Michael A. Kochen, Julien Sage, Vito Quaranta, and Carlos F. Lopez. 2023. <span>“Unified Tumor Growth Mechanisms from Multimodel Inference and Dataset Integration.”</span> <em>PLOS Computational Biology</em> 19 (7): e1011215. <a href="https://doi.org/10.1371/journal.pcbi.1011215">https://doi.org/10.1371/journal.pcbi.1011215</a>.
+</div>
+<div id="ref-benzekryClassicalMathematicalModels2014" class="csl-entry" role="listitem">
+Benzekry, Sébastien, Clare Lamont, Afshin Beheshti, et al. 2014. <span>“Classical <span>Mathematical Models</span> for <span>Description</span> and <span>Prediction</span> of <span>Experimental Tumor Growth</span>.”</span> <em>PLoS Computational Biology</em> 10 (8): e1003800. <a href="https://doi.org/10.1371/journal.pcbi.1003800">https://doi.org/10.1371/journal.pcbi.1003800</a>.
+</div>
+<div id="ref-bevenManifestoEquifinalityThesis2006" class="csl-entry" role="listitem">
+Beven, Keith. 2006. <span>“A Manifesto for the Equifinality Thesis.”</span> <em>Journal of Hydrology</em> 320 (1-2): 18–36. <a href="https://doi.org/10.1016/j.jhydrol.2005.07.007">https://doi.org/10.1016/j.jhydrol.2005.07.007</a>.
+</div>
+<div id="ref-breimanStatisticalModelingTwo2001" class="csl-entry" role="listitem">
+Breiman, Leo. 2001. <span>“Statistical <span>Modeling</span>: <span>The Two Cultures</span> (with Comments and a Rejoinder by the Author).”</span> <em>Statistical Science</em> 16 (3): 199–231. <a href="https://doi.org/10.1214/ss/1009213726">https://doi.org/10.1214/ss/1009213726</a>.
+</div>
+<div id="ref-fisherAllModelsAre2018" class="csl-entry" role="listitem">
+Fisher, Aaron, Cynthia Rudin, and Francesca Dominici. 2018. <em>All <span>Models</span> Are <span>Wrong</span>, but <span>Many</span> Are <span>Useful</span>: <span>Learning</span> a <span>Variable</span>’s <span>Importance</span> by <span>Studying</span> an <span>Entire Class</span> of <span>Prediction Models Simultaneously</span></em>. <a href="https://arxiv.org/abs/1801.01489">https://arxiv.org/abs/1801.01489</a>.
+</div>
+<div id="ref-gutenkunstUniversallySloppyParameter2007" class="csl-entry" role="listitem">
+Gutenkunst, Ryan N, Joshua J Waterfall, Fergal P Casey, Kevin S Brown, Christopher R Myers, and James P Sethna. 2007. <span>“Universally <span>Sloppy Parameter Sensitivities</span> in <span>Systems Biology Models</span>.”</span> <em>PLoS Computational Biology</em> 3 (10): e189. <a href="https://doi.org/10.1371/journal.pcbi.0030189">https://doi.org/10.1371/journal.pcbi.0030189</a>.
+</div>
+<div id="ref-kuepferEnsembleModelingAnalysis2007" class="csl-entry" role="listitem">
+Kuepfer, Lars, Matthias Peter, Uwe Sauer, and Jörg Stelling. 2007. <span>“Ensemble Modeling for Analysis of Cell Signaling Dynamics.”</span> <em>Nature Biotechnology</em> 25 (9): 1001–6. <a href="https://doi.org/10.1038/nbt1330">https://doi.org/10.1038/nbt1330</a>.
+</div>
+<div id="ref-lethamPredictionUncertaintyOptimal2016" class="csl-entry" role="listitem">
+Letham, Benjamin, Portia A. Letham, Cynthia Rudin, and Edward P. Browne. 2016. <span>“Prediction Uncertainty and Optimal Experimental Design for Learning Dynamical Systems.”</span> <em>Chaos: An Interdisciplinary Journal of Nonlinear Science</em> 26 (6). <a href="https://doi.org/10.1063/1.4953795">https://doi.org/10.1063/1.4953795</a>.
+</div>
+<div id="ref-semenovaExistenceSimplerMachine2022" class="csl-entry" role="listitem">
+Semenova, Lesia, Cynthia Rudin, and Ronald Parr. 2022. <span>“On the <span>Existence</span> of <span>Simpler Machine Learning Models</span>.”</span> <em>2022 <span>ACM Conference</span> on <span>Fairness Accountability</span> and <span>Transparency</span></em>, June, 1827–58. <a href="https://doi.org/10.1145/3531146.3533232">https://doi.org/10.1145/3531146.3533232</a>.
+</div>
+<div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry" role="listitem">
+Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
+</div>
+<div id="ref-steegenIncreasingTransparencyMultiverse2016" class="csl-entry" role="listitem">
+Steegen, Sara, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel. 2016. <span>“Increasing <span>Transparency Through</span> a <span>Multiverse Analysis</span>.”</span> <em>Perspectives on Psychological Science</em> 11 (5): 702–12. <a href="https://doi.org/10.1177/1745691616658637">https://doi.org/10.1177/1745691616658637</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/chloelzebub\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Chloe George · Text CC BY 4.0 · Code MIT</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Views are my own.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

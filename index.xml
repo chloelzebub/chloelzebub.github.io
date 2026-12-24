@@ -10,7 +10,335 @@
 <atom:link href="https://chloelzebub.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Modeling methods applied to biological problems.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Wed, 23 Dec 2026 05:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 24 Dec 2026 05:00:00 GMT</lastBuildDate>
+<item>
+  <title>Mechanistic multiverse analysis</title>
+  <dc:creator>Chloe George</dc:creator>
+  <link>https://chloelzebub.github.io/posts/03-mechanistic-multiverse/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><strong>Summary.</strong> How do we decide the best model assumptions? How do we settle the score on open biological questions? A model can consider multiple growth laws, a few drug-effect laws, wide ranges for parameters. If we built out a model for each combination, we’d easily have hundreds or thousands of models that may reduce to the same predictions for certain questions. How do we settle this? Taking some inspiration from multiverse analysis and Rashomon sets, I propose a mechanistic analogue: mechanistic multiverse analysis. How this is done: capture all assumptions that build a separate model in an assumption switchboard, then loop over the possible configurations of that switchboard to see what hypotheses collapse or can’t be settled by data in hand and which predictions stand over ranges of assumption sets. In this post, I go through a switchboard with 4 growth laws, 2 drug-effect laws, 3 lengths of the damage chain and an optional resistant subpopulation, landing at a total of 48 tumor growth models. I fitted all 48 models to the same synthetic xenograft experiment, kept every model and parameter set that fit within a stated cutoff, and analyzed the surviving set for their predictions for 4 questions. The data ruled out 32 of the 48 configurations. Two out of four answers were shared across the set of models: when the tumor regrows and how far it shrinks. The other two were not: untreated volume at day 28 varied 3-fold with the growth law and the cost of giving one large dose in place of 5 small ones varied from none to 2-fold based on drug-effect law. The single best-fitting model was wrong on both of those latter two questions.</p>
+<blockquote class="blockquote">
+<p><strong>Series.</strong> Getting a drug into a tumor. <a href="../../posts/02-compartmental-gardening/index.html">Post 02</a> extracted a body model for one question, one gardening edit at a time. Every such edit is a choice, and this post asks what happens to the predictions when choices go the other way. Post 04 asks what the resulting set of models can replace.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Code and data.</strong> Every figure is made by one script in <code>code/figs/</code>. All data are simulated. Repository: <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>.</p>
+</blockquote>
+<section id="sec-intro" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-intro"><span class="header-section-number">1</span> Introduction</h2>
+<p>A mechanistic model is built from choices: which growth law, how the drug acts, how long damaged cells take to die, whether some cells resist. Each choice is defensible, few are tested, and the usual practice is to make them once, fit the one model that results, and report its predictions. Open biological questions sit inside these choices: whether a tumor has a ceiling, whether a drug saturates. A model for every combination comes to hundreds or thousands quickly, and many of them may give the same prediction for a given question. I wanted a way to find out which predictions those are.</p>
+<p>Taking inspiration from multiverse analysis and Rashomon sets, I propose a mechanistic analogue: mechanistic multiverse analysis. Every assumption that could reasonably have gone another way goes onto an assumption switchboard as a switch, a notch or a slider. I then loop over every configuration of the switchboard and let the data rule configurations out without picking a winner. What remains is a set of models that fit the data about equally well and may still disagree about everything the data did not measure (Figure&nbsp;1). The set shows which hypotheses the data in hand settle, which they cannot, and which predictions stand across every surviving configuration.</p>
+<p>None of the pieces here are new, and several fields supply them. In statistics, Breiman called the multiplicity of good models the Rashomon effect: many different models can describe the same data with about the same error <span class="citation" data-cites="breimanStatisticalModelingTwo2001">(Breiman 2001)</span>. The set of almost-equally-accurate models is now called a Rashomon set, and it has been used to report the range of a conclusion across every well-performing model in place of the conclusion of one <span class="citation" data-cites="fisherAllModelsAre2018 semenovaExistenceSimplerMachine2022">(Fisher et al. 2018; Semenova et al. 2022)</span>. Steegen and colleagues introduced multiverse analysis, in which a statistical analysis is repeated across every reasonable way of processing the data <span class="citation" data-cites="steegenIncreasingTransparencyMultiverse2016">(Steegen et al. 2016)</span>.</p>
+<p>Mechanistic modeling has its own versions, and I point to a few sources here. In hydrology, the equifinality thesis and the GLUE method keep every acceptable model structure and parameter set <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(Beven 2006)</span>. In systems biology there are ensembles of parameter sets <span class="citation" data-cites="gutenkunstUniversallySloppyParameter2007">(Gutenkunst et al. 2007)</span>, libraries of alternative mechanistic models <span class="citation" data-cites="kuepferEnsembleModelingAnalysis2007">(Kuepfer et al. 2007)</span> and topological sensitivity analysis, which varies the model structure <span class="citation" data-cites="babtieTopologicalSensitivityAnalysis2014">(Babtie et al. 2014)</span>. Multimodel inference has been applied to hypotheses about tumor growth <span class="citation" data-cites="beikUnifiedTumorGrowth2023">(Beik et al. 2023)</span>, and model averaging to dose selection in pharmacometrics <span class="citation" data-cites="aokiModelSelectionAveraging2017">(Aoki et al. 2017)</span>.</p>
+<p>Mechanistic multiverse analysis borrows from all of these. What it adds is an arrangement: the assumptions go on a switchboard before fitting, every configuration within a cutoff is kept without weights, and each prediction is reported as shared or split, with the switch responsible.</p>
+<p>The question for this post: for a tumor treated with five daily doses, which predictions about the tumor after the data end are shared by every model the data allow, and which split, and on which assumption?</p>
+<div id="fig-overview" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig1_overview.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Mechanistic multiverse analysis in eight steps. This post covers steps 1 to 5; post 04 covers 6 to 8. Toy shapes, not model output.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-multiverse" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-multiverse"><span class="header-section-number">2</span> The multiverse</h2>
+<section id="the-assumption-switchboard" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="the-assumption-switchboard"><span class="header-section-number">2.1</span> The assumption switchboard</h3>
+<p>Tumor volume <img src="https://latex.codecogs.com/png.latex?V"> is the sum of proliferating cells <img src="https://latex.codecogs.com/png.latex?x">, resistant cells <img src="https://latex.codecogs.com/png.latex?r"> and damaged cells in transit <img src="https://latex.codecogs.com/png.latex?d_1,%20%5Cdots,%20d_n">:</p>
+<p><span id="eq-tumor"><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cdot%20x%20&amp;=%20g(V)%5C,x%20-%20%5Ckappa(C)%5C,x,%20%5C%5C%0A%5Cdot%20r%20&amp;=%20g(V)%5C,r,%20%5C%5C%0A%5Cdot%20d_1%20&amp;=%20%5Ckappa(C)%5C,x%20-%20k_t%20d_1,%20%5C%5C%0A%5Cdot%20d_j%20&amp;=%20k_t(d_%7Bj-1%7D%20-%20d_j),%20%5Cquad%20j%20=%202,%20%5Cdots,%20n,%0A%5Cend%7Baligned%7D%0A%5Ctag%7B1%7D"></span></p>
+<p>where <img src="https://latex.codecogs.com/png.latex?g(V)"> is the per-volume growth rate, <img src="https://latex.codecogs.com/png.latex?%5Ckappa(C)"> is the kill rate at drug concentration <img src="https://latex.codecogs.com/png.latex?C">, and <img src="https://latex.codecogs.com/png.latex?k_t"> is the rate at which damaged cells move along the chain toward death. With <img src="https://latex.codecogs.com/png.latex?n%20=%200">, killed cells vanish at once. Four assumptions could each go more than one way (Table&nbsp;1). On the switchboard, a switch is on or off and a slider moves over a continuous range. A notch sits between the two: several discrete options.</p>
+<div id="tbl-log" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The assumption switchboard. 4 × 2 × 3 × 2 = 48 configurations, each a tumor model.
+</figcaption>
+<div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Assumption</th>
+<th>Kind</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Growth law <img src="https://latex.codecogs.com/png.latex?g(V)"></td>
+<td>notch</td>
+<td>exponential <img src="https://latex.codecogs.com/png.latex?a">; logistic <img src="https://latex.codecogs.com/png.latex?a(1%20-%20V/K)">; Gompertz <img src="https://latex.codecogs.com/png.latex?a%5Cln(K/V)">; power law <img src="https://latex.codecogs.com/png.latex?aV%5E%7B%5Cgamma-1%7D"></td>
+</tr>
+<tr class="even">
+<td>Drug effect <img src="https://latex.codecogs.com/png.latex?%5Ckappa(C)"></td>
+<td>notch</td>
+<td>linear <img src="https://latex.codecogs.com/png.latex?kC">; saturating <img src="https://latex.codecogs.com/png.latex?E_%5Ctext%7Bmax%7DC/(EC_%7B50%7D%20+%20C)"></td>
+</tr>
+<tr class="odd">
+<td>Damage chain</td>
+<td>notch</td>
+<td><img src="https://latex.codecogs.com/png.latex?n%20=%200">, 1 or 3 transit compartments</td>
+</tr>
+<tr class="even">
+<td>Resistance</td>
+<td>switch</td>
+<td>none; a fraction <img src="https://latex.codecogs.com/png.latex?f_R"> of cells the drug does not touch</td>
+</tr>
+<tr class="odd">
+<td>Parameters</td>
+<td>sliders</td>
+<td>every rate, capacity and fraction, within wide bounds; initial volume</td>
+</tr>
+<tr class="even">
+<td>Fit cutoff</td>
+<td>slider</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20%5Cle%204"> from the best fit</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The growth laws are among the classical ones that Benzekry and colleagues compared on tumor growth data <span class="citation" data-cites="benzekryClassicalMathematicalModels2014">(Benzekry et al. 2014)</span>, and the damage chain is the transit idea of the Simeoni model grafted in post 02 <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>. The drug concentration in the tumor comes from post 02’s six-compartment garden, so the drug arrives the way it did there: a peak within minutes of each dose that clears within a day (Deep dive&nbsp;2). Post 02’s gardening edits could sit on the switchboard too; here the garden is held fixed.</p>
+<div id="tip-xenograft" class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Biology note&nbsp;1: Xenograft growth experiments
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In a xenograft experiment, tumor cells are implanted in mice and the tumor is followed over time in treated and untreated groups. In the experiments behind the Simeoni model, tumor fragments were implanted subcutaneously, treatment started once tumors were established, and tumor dimensions were measured regularly with calipers and converted to a weight <span class="citation" data-cites="simeoniPredictivePharmacokineticPharmacodynamicModeling2004">(Simeoni et al. 2004)</span>. The synthetic experiment below copies that design: two arms, a short course of daily doses, and volumes every day or two.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-experiment-and-the-filter" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="the-experiment-and-the-filter"><span class="header-section-number">2.2</span> The experiment and the filter</h3>
+<p>The synthetic experiment has two arms, untreated and treated with five daily 250 µg doses on days 7 to 11, each measured as a group mean at nine times up to day 14, with 10% noise on a log scale. The data were made from one configuration on the switchboard (Gompertz growth, saturating effect, one transit compartment, no resistance) with one parameter set. That truth was hidden during fitting and is shown only to check the answers.</p>
+<p>I fitted each of the 48 configurations by least squares on log volume, from six starting points. The set is every configuration and parameter set whose fit is within <img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%204"> of the best fit over all configurations, close to the 95% likelihood-ratio threshold for one parameter (3.84). Parameter sets within a configuration were found two ways (Deep dive&nbsp;1): by sampling around each configuration’s best fit, and by profiling the two parameters the data might not pin down, <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> and the resistant fraction <img src="https://latex.codecogs.com/png.latex?f_R">.</p>
+<div id="nte-sampling" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;1: Finding every parameter set that fits
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A configuration’s best fit is one point; the set needs every parameter set within the cutoff. Sampling around the best fit uses the Laplace approximation: with <img src="https://latex.codecogs.com/png.latex?J"> the Jacobian of the scaled residuals with respect to the log parameters, draws come from a normal distribution with covariance <img src="https://latex.codecogs.com/png.latex?4(J%5E%5Ctop%20J)%5E%7B-1%7D">, inflated to reach the edges, and are kept if their <img src="https://latex.codecogs.com/png.latex?%5Cchi%5E2"> is within the cutoff.</p>
+<p>That is not enough on its own. In my first run, every saturating-effect fit went to the edge of its bounds (<img src="https://latex.codecogs.com/png.latex?E_%5Ctext%7Bmax%7D%20=%2020">/day, <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D%20%5Capprox%2020"> µg/mL), where saturation never happens and the law behaves as a linear one. Sampling around those fits found only linear-like members, and the set left out the truth’s own region. Profiling fixed this: for each saturating configuration I refitted with <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> held at eight values from 0.05 to 20 µg/mL, and for each resistant configuration with <img src="https://latex.codecogs.com/png.latex?f_R"> held at 0.01, 0.03, 0.1 and 0.3, then sampled around each profile point. The set is only as wide as the search that builds it.</p>
+<p>The final set has 164 members across 16 configurations.</p>
+</div>
+</div>
+</div>
+<div id="nte-numerics" class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Deep dive&nbsp;2: Integrating a fast drug and a slow tumor
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The tumor concentration peaks about 3 min after each dose and the tumor changes over days. A fixed-step solver that samples the concentration at its own stage times misses part of each peak, and the size of the miss depends on the kill law, which would bias the comparison this post is about. The code therefore splits each step: the kill rate <img src="https://latex.codecogs.com/png.latex?%5Ckappa(C(t))"> is averaged over the step on a fine grid of the exact concentration curve, and that average drives a fourth-order Runge–Kutta step for the tumor. Against an adaptive stiff solver with tight tolerances, the largest relative difference in tumor volume was <img src="https://latex.codecogs.com/png.latex?1.4%5Ctimes10%5E%7B-4%7D">.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-results" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="sec-results"><span class="header-section-number">3</span> Results</h2>
+<section id="sec-filter" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="sec-filter"><span class="header-section-number">3.1</span> The data ruled out two-thirds of the configurations</h3>
+<p>Of 48 configurations, 16 fit within the cutoff (Figure&nbsp;2). Exponential growth failed by a wide margin (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%2060">): the untreated tumors slowed down within two weeks. Logistic growth (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%204.7">) and immediate cell death (<img src="https://latex.codecogs.com/png.latex?n%20=%200">, <img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%205.4">) failed narrowly. Both drug-effect laws and both resistance options survived, with a resistant fraction of 0.1 costing 0.2 and a fraction of 0.3 ruled out (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%205.2">). The best fit was a power law with a linear effect and one transit compartment; the truth’s configuration was 0.3 behind it.</p>
+<div id="fig-fits" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig2_fits.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The data rule out exponential growth by a wide margin and leave 16 configurations that part ways after the last measurement. Every configuration’s best fit, continued past the end of the data. Red: in the set (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20%5Cle%204">); gray: ruled out. Ticks mark the doses.
+</figcaption>
+</figure>
+</div>
+<p>The saturating effect survived with any <img src="https://latex.codecogs.com/png.latex?EC_%7B50%7D"> from 0.05 to 20 µg/mL, all within <img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20=%200.03"> of each other. One dose level cannot tell a drug that saturates from one that does not.</p>
+</section>
+<section id="sec-answers" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="sec-answers"><span class="header-section-number">3.2</span> Two answers are shared and two split</h3>
+<p>I asked the set four questions about times or doses the data did not cover (Figure&nbsp;3).</p>
+<p><strong>Q2, regrowth, and Q4, the nadir, were shared.</strong> Every member had the treated tumor back at its day-7 volume 2.5 to 5.3 days after the last dose (truth 3.5), and shrinking to between 0.66 and 0.86 of that volume (truth 0.74). Both are close in time to the data, and every surviving configuration has to reproduce the dip the treated arm shows.</p>
+<p><strong>Q1, untreated volume at day 28, split on the growth law.</strong> Gompertz members predicted 2160 to 3760 mm³ and power-law members 4390 to 6700 mm³ (truth 2650). The two laws fit the first two weeks equally well and part ways after them, because a Gompertz tumor approaches a ceiling and a power-law tumor does not.</p>
+<p><strong>Q3, one large dose against five small ones, split on the drug-effect law.</strong> Giving all 1250 µg on day 7 left the day-21 tumor between 1.0 and 2.0 times the size it reached with five daily doses (truth 1.37). Linear members all said 1.08 to 1.12, since a linear effect responds to total exposure (post 02) and the two schedules deliver the same exposure. Saturating members said anything from 1.0 to 2.0, since a saturating drug wastes most of a large peak. No member said the single dose was better.</p>
+<div id="fig-answers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig3_robust.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Regrowth and nadir are shared across the set; day-28 volume splits on the growth law and the dosing comparison on the drug-effect law. One circle per member of the set; colors mark the assumption that splits the answer. Blue diamond: the truth the data were made from.
+</figcaption>
+</figure>
+</div>
+<p>The single best fit (power law, linear effect) predicted 5230 mm³ for Q1 and 1.12 for Q3, against a truth of 2650 and 1.37. On both split questions it gave one answer from the wrong side of the split. The set did not know the right answer either, but it showed which questions the data could not answer and which assumption was responsible.</p>
+</section>
+<section id="sec-cutoff" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="sec-cutoff"><span class="header-section-number">3.3</span> The cutoff is a choice too</h3>
+<p>The cutoff decides how many configurations survive and how wide the split answers are (Figure&nbsp;4). The set held 12 configurations at a cutoff of 0.5, 16 from 1 to 4.6, 20 at 5 once logistic growth entered, and 28 at 5.5 once immediate death entered. The split answers widened as the cutoff loosened: the spread of Q1 went from 1.8-fold at a cutoff of 1 to 3.1-fold at 4. The shared answers were shared only up to a point. At a cutoff of 4.5 the upper end of regrowth moved from 5.3 to 6.6 days, and at 5.4 members whose tumor regrew immediately after the last dose entered the set, opening Q2 to 0.05–6.6 days. A shared answer is shared for a given cutoff. The equifinality literature in hydrology makes a similar point about its limits of acceptability <span class="citation" data-cites="bevenManifestoEquifinalityThesis2006">(Beven 2006)</span>.</p>
+<div id="fig-cutoff" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig4_cutoff.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cutoff-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Loosening the cutoff admits more configurations in steps and widens the split answers. (A) Configurations in the set, of 48, against the cutoff. (B) Largest over smallest answer in the set for Q1 and Q3. Dotted: the cutoff used in this post.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="sec-seeds" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="sec-seeds"><span class="header-section-number">3.4</span> What changes with another draw of the noise</h3>
+<p>Everything above comes from one draw of measurement noise. I refitted all 48 configurations to four more draws from the same truth and recorded which options stayed within the cutoff (Table&nbsp;2).</p>
+<div id="tbl-seeds" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-seeds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Which conclusions of Section&nbsp;3.1 repeat when the noise is drawn again.
+</figcaption>
+<div aria-describedby="tbl-seeds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Finding</th>
+<th>Across five noise draws</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exponential growth ruled out</td>
+<td>5 of 5 (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2"> from 40 to 100)</td>
+</tr>
+<tr class="even">
+<td>Drug-effect law undecided</td>
+<td>5 of 5 (the two laws within 0.12 of each other)</td>
+</tr>
+<tr class="odd">
+<td>The truth’s configuration in the set</td>
+<td>5 of 5 (<img src="https://latex.codecogs.com/png.latex?%5CDelta%5Cchi%5E2%20%5Cle%202.2">)</td>
+</tr>
+<tr class="even">
+<td>Logistic growth ruled out</td>
+<td>2 of 5; it was the best fit in 2 others</td>
+</tr>
+<tr class="odd">
+<td>Power-law growth ruled out</td>
+<td>1 of 5</td>
+</tr>
+<tr class="even">
+<td>Immediate death ruled out</td>
+<td>4 of 5</td>
+</tr>
+<tr class="odd">
+<td>Configurations in the set</td>
+<td>16, 24, 16, 24, 20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Two conclusions repeated every time: exponential growth is out, and one dose level does not decide the drug-effect law. Which of the remaining growth laws survive depended on the draw, and in no draw was the best-fitting configuration the one the data were made from. Membership near the cutoff is as uncertain as the data, which is a second reason to report the set and not its best member.</p>
+</section>
+</section>
+<section id="sec-discussion" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-discussion"><span class="header-section-number">4</span> Discussion</h2>
+<p>Fitting all 48 models turned two single-model predictions into ranges, each with a named driver, and confirmed two others as shared across the set. The data ruled out exponential growth and large resistant fractions in every sense I checked. They could not settle two hypotheses: whether the tumor has a ceiling, and whether the drug saturates. Those were the two switches that decided the split answers.</p>
+<p>Each split answer points at an experiment. Following the untreated arm past day 14 would separate the growth laws; a second dose level would separate the drug-effect laws. Letham and colleagues turn this into a design method for dynamical systems: search for two models that both fit the data and differ most in a prediction, then choose the experiment that would shrink the difference <span class="citation" data-cites="lethamPredictionUncertaintyOptimal2016">(Letham et al. 2016)</span>. Post 04 makes that step precise, and asks what the set says about sensitivity, identifiability, model selection and uncertainty.</p>
+<p>Four cautions apply. The data are synthetic and come from a configuration on the switchboard, so the truth was always available to the set; with real data it may not be. The combinations grow fast: 48 configurations were cheap here, and a larger switchboard needs the switches I suspect matter most first. The cutoff is a choice and belongs on the switchboard. And the set is only as wide as the search: my first run missed every saturating member near the truth (Deep dive&nbsp;1).</p>
+<p>Where I would use this: when a prediction will be used beyond the data that built the model. Writing the switchboard before fitting costs little, and the set then reports each prediction together with the assumptions it depends on.</p>
+</section>
+<section id="sec-code" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">5</span> Code and data availability</h2>
+<p>All data are simulated. The code is at <a href="https://github.com/chloelzebub/blog-code">github.com/chloelzebub/blog-code</a>, in <code>posts/03-mechanistic-multiverse/</code>; <code>python run.py 03</code> from the repository root fits all configurations and then runs one script per figure. <code>code/multiverse.py</code> holds the models, the synthetic experiment and the questions; <code>code/run_multiverse.py</code> writes <code>results/</code> (a few minutes on four cores); <code>code/seed_check.py</code> repeats the fits for other noise draws. Tests are in <code>code/tests/</code>.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-aokiModelSelectionAveraging2017" class="csl-entry">
+Aoki, Yasunori, Daniel Röshammar, Bengt Hamrén, and Andrew C. Hooker. 2017. <span>“Model Selection and Averaging of Nonlinear Mixed-Effect Models for Robust Phase <span>III</span> Dose Selection.”</span> <em>Journal of Pharmacokinetics and Pharmacodynamics</em> 44 (6): 581–97. <a href="https://doi.org/10.1007/s10928-017-9550-0">https://doi.org/10.1007/s10928-017-9550-0</a>.
+</div>
+<div id="ref-babtieTopologicalSensitivityAnalysis2014" class="csl-entry">
+Babtie, Ann C., Paul Kirk, and Michael P. H. Stumpf. 2014. <span>“Topological Sensitivity Analysis for Systems Biology.”</span> <em>Proceedings of the National Academy of Sciences</em> 111 (52): 18507–12. <a href="https://doi.org/10.1073/pnas.1414026112">https://doi.org/10.1073/pnas.1414026112</a>.
+</div>
+<div id="ref-beikUnifiedTumorGrowth2023" class="csl-entry">
+Beik, Samantha P., Leonard A. Harris, Michael A. Kochen, Julien Sage, Vito Quaranta, and Carlos F. Lopez. 2023. <span>“Unified Tumor Growth Mechanisms from Multimodel Inference and Dataset Integration.”</span> <em>PLOS Computational Biology</em> 19 (7): e1011215. <a href="https://doi.org/10.1371/journal.pcbi.1011215">https://doi.org/10.1371/journal.pcbi.1011215</a>.
+</div>
+<div id="ref-benzekryClassicalMathematicalModels2014" class="csl-entry">
+Benzekry, Sébastien, Clare Lamont, Afshin Beheshti, et al. 2014. <span>“Classical <span>Mathematical Models</span> for <span>Description</span> and <span>Prediction</span> of <span>Experimental Tumor Growth</span>.”</span> <em>PLoS Computational Biology</em> 10 (8): e1003800. <a href="https://doi.org/10.1371/journal.pcbi.1003800">https://doi.org/10.1371/journal.pcbi.1003800</a>.
+</div>
+<div id="ref-bevenManifestoEquifinalityThesis2006" class="csl-entry">
+Beven, Keith. 2006. <span>“A Manifesto for the Equifinality Thesis.”</span> <em>Journal of Hydrology</em> 320 (1-2): 18–36. <a href="https://doi.org/10.1016/j.jhydrol.2005.07.007">https://doi.org/10.1016/j.jhydrol.2005.07.007</a>.
+</div>
+<div id="ref-breimanStatisticalModelingTwo2001" class="csl-entry">
+Breiman, Leo. 2001. <span>“Statistical <span>Modeling</span>: <span>The Two Cultures</span> (with Comments and a Rejoinder by the Author).”</span> <em>Statistical Science</em> 16 (3): 199–231. <a href="https://doi.org/10.1214/ss/1009213726">https://doi.org/10.1214/ss/1009213726</a>.
+</div>
+<div id="ref-fisherAllModelsAre2018" class="csl-entry">
+Fisher, Aaron, Cynthia Rudin, and Francesca Dominici. 2018. <em>All <span>Models</span> Are <span>Wrong</span>, but <span>Many</span> Are <span>Useful</span>: <span>Learning</span> a <span>Variable</span>’s <span>Importance</span> by <span>Studying</span> an <span>Entire Class</span> of <span>Prediction Models Simultaneously</span></em>. <a href="https://arxiv.org/abs/1801.01489">https://arxiv.org/abs/1801.01489</a>.
+</div>
+<div id="ref-gutenkunstUniversallySloppyParameter2007" class="csl-entry">
+Gutenkunst, Ryan N, Joshua J Waterfall, Fergal P Casey, Kevin S Brown, Christopher R Myers, and James P Sethna. 2007. <span>“Universally <span>Sloppy Parameter Sensitivities</span> in <span>Systems Biology Models</span>.”</span> <em>PLoS Computational Biology</em> 3 (10): e189. <a href="https://doi.org/10.1371/journal.pcbi.0030189">https://doi.org/10.1371/journal.pcbi.0030189</a>.
+</div>
+<div id="ref-kuepferEnsembleModelingAnalysis2007" class="csl-entry">
+Kuepfer, Lars, Matthias Peter, Uwe Sauer, and Jörg Stelling. 2007. <span>“Ensemble Modeling for Analysis of Cell Signaling Dynamics.”</span> <em>Nature Biotechnology</em> 25 (9): 1001–6. <a href="https://doi.org/10.1038/nbt1330">https://doi.org/10.1038/nbt1330</a>.
+</div>
+<div id="ref-lethamPredictionUncertaintyOptimal2016" class="csl-entry">
+Letham, Benjamin, Portia A. Letham, Cynthia Rudin, and Edward P. Browne. 2016. <span>“Prediction Uncertainty and Optimal Experimental Design for Learning Dynamical Systems.”</span> <em>Chaos: An Interdisciplinary Journal of Nonlinear Science</em> 26 (6). <a href="https://doi.org/10.1063/1.4953795">https://doi.org/10.1063/1.4953795</a>.
+</div>
+<div id="ref-semenovaExistenceSimplerMachine2022" class="csl-entry">
+Semenova, Lesia, Cynthia Rudin, and Ronald Parr. 2022. <span>“On the <span>Existence</span> of <span>Simpler Machine Learning Models</span>.”</span> <em>2022 <span>ACM Conference</span> on <span>Fairness Accountability</span> and <span>Transparency</span></em>, June, 1827–58. <a href="https://doi.org/10.1145/3531146.3533232">https://doi.org/10.1145/3531146.3533232</a>.
+</div>
+<div id="ref-simeoniPredictivePharmacokineticPharmacodynamicModeling2004" class="csl-entry">
+Simeoni, Monica, Paolo Magni, Cristiano Cammia, et al. 2004. <span>“Predictive <span>Pharmacokinetic-Pharmacodynamic Modeling</span> of <span>Tumor Growth Kinetics</span> in <span>Xenograft Models</span> After <span>Administration</span> of <span>Anticancer Agents</span>.”</span> <em>Cancer Research</em> 64 (3): 1094–101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524">https://doi.org/10.1158/0008-5472.CAN-03-2524</a>.
+</div>
+<div id="ref-steegenIncreasingTransparencyMultiverse2016" class="csl-entry">
+Steegen, Sara, Francis Tuerlinckx, Andrew Gelman, and Wolf Vanpaemel. 2016. <span>“Increasing <span>Transparency Through</span> a <span>Multiverse Analysis</span>.”</span> <em>Perspectives on Psychological Science</em> 11 (5): 702–12. <a href="https://doi.org/10.1177/1745691616658637">https://doi.org/10.1177/1745691616658637</a>.
+</div>
+</div>
+
+
+</section>
+
+ ]]></description>
+  <category>mechanistic multiverse analysis</category>
+  <category>model uncertainty</category>
+  <category>tumor growth</category>
+  <category>Rashomon sets</category>
+  <guid>https://chloelzebub.github.io/posts/03-mechanistic-multiverse/</guid>
+  <pubDate>Thu, 24 Dec 2026 05:00:00 GMT</pubDate>
+  <media:content url="https://chloelzebub.github.io/posts/03-mechanistic-multiverse/figures/fig1_overview.png" medium="image" type="image/png" height="106" width="144"/>
+</item>
 <item>
   <title>How small can a body model be?</title>
   <dc:creator>Chloe George</dc:creator>
