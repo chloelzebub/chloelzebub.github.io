@@ -76,6 +76,14 @@
   .mod-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;padding:12px 16px;border:1px solid var(--rule);border-radius:9px;background:var(--paper-card);font-size:0.79rem;}
   .mod-nav a{color:var(--ink);text-decoration:none;font-weight:600;}
   footer{margin-top:16px;font-size:0.75rem;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -165,6 +173,17 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Kuemmel, C. et al. (2020). <em>Consideration of a credibility assessment framework in model-informed drug development: potential application to physiologically-based pharmacokinetic modeling and simulation.</em> CPT: Pharmacometrics &amp; Systems Pharmacology, 9(1), 21–28. <a href="https://doi.org/10.1002/psp4.12479" target="_blank" rel="noopener noreferrer">doi:10.1002/psp4.12479</a></li>
+      <li>Musuamba, F. T. et al. (2021). <em>Scientific and regulatory evaluation of mechanistic in silico drug and disease models in drug development: building model credibility.</em> CPT: Pharmacometrics &amp; Systems Pharmacology, 10(8), 804–825. <a href="https://doi.org/10.1002/psp4.12669" target="_blank" rel="noopener noreferrer">doi:10.1002/psp4.12669</a></li>
+      <li>ASME V&amp;V 40-2018. <em>Assessing Credibility of Computational Modeling through Verification and Validation: Application to Medical Devices.</em> American Society of Mechanical Engineers. <a href="https://www.asme.org/codes-standards/vvuq" target="_blank" rel="noopener noreferrer">asme.org/codes-standards/vvuq</a></li>
+      <li>U.S. FDA (2023). <em>Assessing the Credibility of Computational Modeling and Simulation in Medical Device Submissions.</em> Guidance for Industry and FDA Staff. <a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/assessing-credibility-computational-modeling-and-simulation-medical-device-submissions" target="_blank" rel="noopener noreferrer">fda.gov guidance</a></li>
+      <li>ICH M15. <em>General Principles for Model-Informed Drug Development.</em> International Council for Harmonisation. <a href="https://www.ich.org/page/m15-general-principles-model-informed-drug-development" target="_blank" rel="noopener noreferrer">ich.org/page/m15</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav">
     <a href="m13-population.html">← M13 · Population (NLME)</a>

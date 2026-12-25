@@ -237,6 +237,14 @@
     margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -457,6 +465,17 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., &amp; Teller, E. (1953). <em>Equation of state calculations by fast computing machines.</em> Journal of Chemical Physics, 21(6), 1087–1092. <a href="https://doi.org/10.1063/1.1699114" target="_blank" rel="noopener noreferrer">doi:10.1063/1.1699114</a></li>
+      <li>Hastings, W. K. (1970). <em>Monte Carlo sampling methods using Markov chains and their applications.</em> Biometrika, 57(1), 97–109. <a href="https://doi.org/10.1093/biomet/57.1.97" target="_blank" rel="noopener noreferrer">doi:10.1093/biomet/57.1.97</a></li>
+      <li>Gelman, A., &amp; Rubin, D. B. (1992). <em>Inference from iterative simulation using multiple sequences.</em> Statistical Science, 7(4), 457–472. <a href="https://doi.org/10.1214/ss/1177011136" target="_blank" rel="noopener noreferrer">doi:10.1214/ss/1177011136</a></li>
+      <li>Carpenter, B. et al. (2017). <em>Stan: a probabilistic programming language.</em> Journal of Statistical Software, 76(1), 1–32. <a href="https://doi.org/10.18637/jss.v076.i01" target="_blank" rel="noopener noreferrer">doi:10.18637/jss.v076.i01</a></li>
+      <li>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., &amp; Bürkner, P.-C. (2021). <em>Rank-normalization, folding, and localization: an improved R̂ for assessing convergence of MCMC.</em> Bayesian Analysis, 16(2), 667–718. <a href="https://doi.org/10.1214/20-BA1221" target="_blank" rel="noopener noreferrer">doi:10.1214/20-BA1221</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m8-sampling.html" style="color:var(--ink);text-decoration:none;font-weight:600;">← M8 · Sampling</a>

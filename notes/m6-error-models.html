@@ -92,6 +92,14 @@
   .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
   .mod-nav a:hover { color: var(--flux); }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -197,6 +205,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Beal, S. L. (2001). <em>Ways to fit a PK model with some data below the quantification limit.</em> Journal of Pharmacokinetics and Pharmacodynamics, 28(5), 481–504. <a href="https://doi.org/10.1023/A:1012299115260" target="_blank" rel="noopener noreferrer">doi:10.1023/A:1012299115260</a></li>
+      <li>Bergstrand, M., &amp; Karlsson, M. O. (2009). <em>Handling data below the limit of quantification in mixed effect models.</em> The AAPS Journal, 11(2), 371–380. <a href="https://doi.org/10.1208/s12248-009-9112-5" target="_blank" rel="noopener noreferrer">doi:10.1208/s12248-009-9112-5</a></li>
+      <li>Nguyen, T. H. T. et al. (2017). <em>Model evaluation of continuous data pharmacometric models: metrics and graphics.</em> CPT: Pharmacometrics &amp; Systems Pharmacology, 6(2), 87–109. <a href="https://doi.org/10.1002/psp4.12161" target="_blank" rel="noopener noreferrer">doi:10.1002/psp4.12161</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav">
     <a href="m5-disease-cases.html">← M5 · Disease case files</a>

@@ -184,6 +184,14 @@
   .mod-nav a:hover { color: var(--flux); }
   .mod-nav .muted { color: var(--ink-soft); }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -353,6 +361,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Dayneka, N. L., Garg, V., &amp; Jusko, W. J. (1993). <em>Comparison of four basic models of indirect pharmacodynamic responses.</em> Journal of Pharmacokinetics and Biopharmaceutics, 21(4), 457–478. <a href="https://doi.org/10.1007/BF01061691" target="_blank" rel="noopener noreferrer">doi:10.1007/BF01061691</a></li>
+      <li>Sharma, A., &amp; Jusko, W. J. (1998). <em>Characteristics of indirect pharmacodynamic models and applications to clinical drug responses.</em> British Journal of Clinical Pharmacology, 45(3), 229–239. <a href="https://doi.org/10.1046/j.1365-2125.1998.00676.x" target="_blank" rel="noopener noreferrer">doi:10.1046/j.1365-2125.1998.00676.x</a></li>
+      <li>Tyson, J. J., Chen, K. C., &amp; Novák, B. (2003). <em>Sniffers, buzzers, toggles and blinkers: dynamics of regulatory and signaling pathways in the cell.</em> Current Opinion in Cell Biology, 15(2), 221–231. <a href="https://doi.org/10.1016/s0955-0674(03)00017-6" target="_blank" rel="noopener noreferrer">doi:10.1016/s0955-0674(03)00017-6</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m2-flux-forms.html">← M2 · Choosing flux forms</a>

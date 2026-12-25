@@ -102,6 +102,14 @@
   .mod-nav a:hover { color: var(--flux); }
   .mod-nav .muted { color: var(--ink-soft); }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -201,6 +209,16 @@
       <div class="err-item"><span class="err-badge">6</span><span>Treating a bounded 0–10 rating as if it were a concentration.</span></div>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Simeoni, M. et al. (2004). <em>Predictive pharmacokinetic-pharmacodynamic modeling of tumor growth kinetics in xenograft models after administration of anticancer agents.</em> Cancer Research, 64(3), 1094–1101. <a href="https://doi.org/10.1158/0008-5472.CAN-03-2524" target="_blank" rel="noopener noreferrer">doi:10.1158/0008-5472.CAN-03-2524</a></li>
+      <li>Baccam, P., Beauchemin, C., Macken, C. A., Hayden, F. G., &amp; Perelson, A. S. (2006). <em>Kinetics of influenza A virus infection in humans.</em> Journal of Virology, 80(15), 7590–7599. <a href="https://doi.org/10.1128/JVI.01623-05" target="_blank" rel="noopener noreferrer">doi:10.1128/JVI.01623-05</a></li>
+      <li>Jack, C. R. et al. (2010). <em>Hypothetical model of dynamic biomarkers of the Alzheimer&#x27;s pathological cascade.</em> The Lancet Neurology, 9(1), 119–128. <a href="https://doi.org/10.1016/S1474-4422(09)70299-6" target="_blank" rel="noopener noreferrer">doi:10.1016/S1474-4422(09)70299-6</a></li>
+      <li>Mould, D. R. (2012). <em>Models for disease progression: new approaches and uses.</em> Clinical Pharmacology &amp; Therapeutics, 92(1), 125–131. <a href="https://doi.org/10.1038/clpt.2012.53" target="_blank" rel="noopener noreferrer">doi:10.1038/clpt.2012.53</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m4-pd-blocks.html">← M4 · PD building blocks</a>

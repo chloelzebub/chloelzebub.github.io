@@ -257,6 +257,14 @@
     margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -469,6 +477,17 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Bellman, R., &amp; Åström, K. J. (1970). <em>On structural identifiability.</em> Mathematical Biosciences, 7(3–4), 329–339. <a href="https://doi.org/10.1016/0025-5564(70)90132-X" target="_blank" rel="noopener noreferrer">doi:10.1016/0025-5564(70)90132-X</a></li>
+      <li>Brun, R., Reichert, P., &amp; Künsch, H. R. (2001). <em>Practical identifiability analysis of large environmental simulation models.</em> Water Resources Research, 37(4), 1015–1030. <a href="https://doi.org/10.1029/2000WR900350" target="_blank" rel="noopener noreferrer">doi:10.1029/2000WR900350</a></li>
+      <li>Gutenkunst, R. N. et al. (2007). <em>Universally sloppy parameter sensitivities in systems biology models.</em> PLoS Computational Biology, 3(10), e189. <a href="https://doi.org/10.1371/journal.pcbi.0030189" target="_blank" rel="noopener noreferrer">doi:10.1371/journal.pcbi.0030189</a></li>
+      <li>Raue, A. et al. (2009). <em>Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood.</em> Bioinformatics, 25(15), 1923–1929. <a href="https://doi.org/10.1093/bioinformatics/btp358" target="_blank" rel="noopener noreferrer">doi:10.1093/bioinformatics/btp358</a></li>
+      <li>Castro, M., &amp; de Boer, R. J. (2020). <em>Testing structural identifiability by a simple scaling method.</em> PLoS Computational Biology, 16(11), e1008248. <a href="https://doi.org/10.1371/journal.pcbi.1008248" target="_blank" rel="noopener noreferrer">doi:10.1371/journal.pcbi.1008248</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m11-sensitivity.html">← M11 · Sensitivity analysis</a>
