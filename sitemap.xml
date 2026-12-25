@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://chloelzebub.github.io/about.html</loc>
-    <lastmod>2026-12-24T20:49:03.371Z</lastmod>
+    <loc>https://chloelzebub.github.io/notes/index.html</loc>
+    <lastmod>2026-12-25T23:53:56.549Z</lastmod>
   </url>
   <url>
-    <loc>https://chloelzebub.github.io/posts/03-mechanistic-multiverse/index.html</loc>
-    <lastmod>2026-12-24T16:13:04.408Z</lastmod>
-  </url>
-  <url>
-    <loc>https://chloelzebub.github.io/posts/01-pde-modes-spheroid/index.html</loc>
-    <lastmod>2026-12-24T20:49:03.367Z</lastmod>
+    <loc>https://chloelzebub.github.io/index.html</loc>
+    <lastmod>2026-12-25T23:31:31.686Z</lastmod>
   </url>
   <url>
     <loc>https://chloelzebub.github.io/posts/02-compartmental-gardening/index.html</loc>
     <lastmod>2026-12-24T16:13:04.404Z</lastmod>
   </url>
   <url>
-    <loc>https://chloelzebub.github.io/index.html</loc>
-    <lastmod>2026-12-23T21:29:27.574Z</lastmod>
+    <loc>https://chloelzebub.github.io/posts/01-pde-modes-spheroid/index.html</loc>
+    <lastmod>2026-12-24T20:49:03.367Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chloelzebub.github.io/posts/03-mechanistic-multiverse/index.html</loc>
+    <lastmod>2026-12-24T16:13:04.408Z</lastmod>
+  </url>
+  <url>
+    <loc>https://chloelzebub.github.io/about.html</loc>
+    <lastmod>2026-12-25T23:52:09.690Z</lastmod>
   </url>
 </urlset>

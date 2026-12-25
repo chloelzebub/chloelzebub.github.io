@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M14 · Model Credibility, V&amp;V 40 &amp; ICH M15 — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>try{if(localStorage.getItem("font-choice")==="dyslexic")document.documentElement.classList.add("font-dyslexic");}catch(e){}</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root{--paper:#EEF4EE;--paper-card:#F9FCF9;--paper-deep:#E1EAE1;--ink:#2B2620;--ink-soft:#635A4F;--state:#009E73;--state-bg:rgba(0,158,115,0.11);--flux:#D55E00;--flux-bg:rgba(213,94,0,0.11);--infl:#8C8579;--rule:rgba(43,38,32,0.16);--sans:Montserrat,"Avenir Next","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  html.font-dyslexic{--sans:"OpenDyslexic",Montserrat,"Segoe UI",system-ui,sans-serif;}
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.48;}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px;}
+  .top-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:0.78rem;padding:0 0 12px;margin-bottom:10px;border-bottom:1px dashed var(--rule);color:var(--ink-soft);}
+  .top-nav a{color:var(--ink);text-decoration:none;font-weight:600;}
+  .font-btn{font:inherit;font-size:0.75rem;background:var(--paper-card);border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:var(--ink-soft);cursor:pointer;}
+  .font-btn[aria-pressed="true"]{border-color:var(--state);color:#005b42;font-weight:600;}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);margin-bottom:18px;}
+  .kicker{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:3px;}
+  h1{font-size:clamp(1.4rem,2.5vw,1.9rem);margin:0;font-weight:700;display:inline-block;}
+  h1::after{content:"";display:block;height:3px;margin-top:3px;background:var(--ink);border-radius:2px;opacity:0.85;transform:rotate(-0.35deg);}
+  .subtitle{margin:6px 0 0;font-size:0.9rem;color:var(--ink-soft);max-width:720px;}
+  .card{background:var(--paper-card);border:1.25px solid var(--rule);border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.06);overflow:hidden;}
+  .section-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 0 10px;}
+  .section-head h2{font-size:1.12rem;margin:0;font-weight:700;}
+  .sec-num{color:var(--flux);font-family:var(--mono);font-size:0.84rem;margin-right:6px;}
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--rule);background:rgba(225, 234, 225,0.45);}
+  button.btn{font:inherit;font-size:0.77rem;font-weight:600;padding:5px 11px;border-radius:6px;border:1px solid var(--rule);background:var(--paper-card);color:var(--ink);cursor:pointer;}
+  button.btn.warn{border-color:rgba(213,94,0,0.45);background:var(--flux-bg);color:#9e4500;}
+  button.btn.warn.active{background:var(--flux);color:#fff;border-color:var(--flux);}
+  .pill{font-family:var(--mono);font-size:0.73rem;padding:3px 10px;border-radius:999px;border:1px solid rgba(0,158,115,0.3);background:var(--state-bg);color:#005b42;}
+  .pill.warn{border-color:rgba(213,94,0,0.35);background:var(--flux-bg);color:#8c3d00;}
+  .pane{padding:14px;}
+  table.audit{width:100%;border-collapse:collapse;font-size:0.83rem;}
+  table.audit th,table.audit td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(43,38,32,0.1);}
+  table.audit th{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);}
+  .badge{font-family:var(--mono);font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:999px;}
+  .badge.pass{background:var(--state-bg);color:#005b42;}
+  .badge.stop{background:var(--flux-bg);color:#9e4500;}
+  .diff-box { margin-top: 12px; padding: 10px 12px; border-radius: 7px; background: #2B2620; color: #EEF4EE; font-family: var(--mono); font-size: 0.74rem; line-height: 1.55; overflow-x: auto; }
+  .diff-bad { color: #ff9c6e; font-weight: 600; }
+  .diff-ok { color: #7ae0be; }
+  .diff-dim { color: rgba(238, 244, 238,0.52); }
+  .risk-wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;}
+  @media(max-width:780px){.risk-wrap{grid-template-columns:1fr;}}
+  .rmat{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+  .rcell{border:2px solid transparent;border-radius:7px;padding:16px 8px;text-align:center;font-size:0.78rem;font-weight:700;cursor:pointer;transition:transform 0.1s;}
+  .rcell:hover{transform:scale(1.03);}
+  .rcell.low{background:rgba(0,158,115,0.14);color:#005b42;}
+  .rcell.med{background:rgba(246,226,122,0.45);color:#6e5307;}
+  .rcell.high{background:rgba(213,94,0,0.22);color:#8c3d00;}
+  .rcell.sel{border-color:var(--ink);}
+  .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px;}
+  @media(max-width:860px){.notes-grid{grid-template-columns:1fr;}}
+  .note-card{padding:15px 17px;} .note-card h3{font-size:0.95rem;margin:0 0 7px;font-weight:700;}
+  .note-card p,.note-card li{font-size:0.85rem;margin:0 0 6px;}
+  .note-card code{font-family:var(--mono);font-size:0.78rem;background:rgba(225, 234, 225,0.75);padding:1px 4px;border-radius:3px;}
+  table.mini{width:100%;border-collapse:collapse;font-size:0.78rem;margin-top:6px;}
+  table.mini th,table.mini td{text-align:left;padding:5px 6px;border-bottom:1px solid rgba(43,38,32,0.1);}
+  table.mini th{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-soft);}
+  .err-item{display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;padding:6px 8px;border-radius:6px;border:1px solid rgba(43,38,32,0.08);background:rgba(238, 244, 238,0.45);margin-bottom:6px;}
+  .err-badge{font-size:0.67rem;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--flux-bg);color:#9e4500;white-space:nowrap;margin-top:1px;}
+  pre.code-snip{margin:8px 0 0;padding:10px 12px;border-radius:7px;background:#2B2620;color:#EEF4EE;font-family:var(--mono);font-size:0.73rem;line-height:1.5;overflow-x:auto;}
+  .code-tabs{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .mod-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;padding:12px 16px;border:1px solid var(--rule);border-radius:9px;background:var(--paper-card);font-size:0.79rem;}
+  .mod-nav a{color:var(--ink);text-decoration:none;font-weight:600;}
+  footer{margin-top:16px;font-size:0.75rem;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div><a href="index.html">← Back to Notes</a><span style="margin:0 8px;opacity:0.4;">·</span><span>Part III · Interrogation &amp; Scale · Module 14 of 15</span></div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part III, Module 14</div>
+      <h1>Model Credibility, V&amp;V 40 &amp; ICH M15</h1>
+      <p class="subtitle">Before a model informs a decision: are the equations solved right (<em>verification</em>), do they match reality for this context of use (<em>validation</em>), and does the evidence scale with <em>risk</em>? Plant a bug below and watch the live scorecard catch it.</p>
+    </div>
+  </header>
+
+  <div class="section-head">
+    <h2><span class="sec-num">Bench A</span>Verification checks</h2>
+    <span style="font-size:0.82rem;color:var(--ink-soft);">Live JS twin of <code>M14_verification.R</code> + the <code>numerical-checks</code> blog skill</span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn warn" id="bDt">Plant: coarse dt</button>
+        <button class="btn warn" id="bMass">Plant: 10% mass leak</button>
+        <button class="btn warn" id="bPlacebo">Plant: placebo drift</button>
+        <button class="btn warn" id="bNeg">Plant: negative flow</button>
+      </div>
+      <span class="pill" id="auditPill">5 / 5 checks PASS</span>
+    </div>
+    <div class="pane">
+      <table class="audit">
+        <thead><tr><th>Verification check</th><th>What it verifies</th><th>Measured error</th><th>Status</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+      <div class="diff-box" id="diffBox" aria-label="Active model code diff"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2><span class="sec-num">Bench B</span>Model Risk Matrix (ASME V&amp;V 40 &amp; ICH M15)</h2>
+    <span style="font-size:0.82rem;color:var(--ink-soft);">Click any cell of <strong>Model Influence × Decision Consequence</strong> to scale credibility rigor</span>
+  </div>
+  <div class="card">
+    <div class="pane risk-wrap">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin-bottom:6px;">Consequence (↑) × Influence (→)</div>
+        <div class="rmat" id="rmat"></div>
+      </div>
+      <div id="riskDetail"></div>
+    </div>
+  </div>
+
+  <section class="notes-grid">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Key credibility frameworks</h3>
+      <table class="mini">
+        <thead><tr><th>Document</th><th>Scope</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ASME V&amp;V 40-2018</strong></td><td>Risk-informed credibility for medical devices</td></tr>
+          <tr><td><strong>FDA Guidance (2023)</strong></td><td>Computational M&amp;S in device submissions</td></tr>
+          <tr><td><strong>Kuemmel et al. (2020)</strong></td><td>V&amp;V 40 applied to PBPK &amp; QSP</td></tr>
+          <tr><td><strong>Musuamba et al. (2021)</strong></td><td>Regulatory credibility of drug/disease models</td></tr>
+          <tr><td><strong>ICH M15 (Jan 2026)</strong></td><td>General principles for MIDD (+ model impact)</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Claiming a model is "validated" without a Context of Use (COU).</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Treating goodness-of-fit to calibration data as validation.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Setting acceptance criteria <em>after</em> seeing the comparison.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Applying identical rigor regardless of model risk.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Extrapolating to a new population or regimen without stating it.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Results that cannot be reproduced from archived code &amp; data.</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column:1/-1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§3</span>From scratch: automated verification suite (from M14_verification.R)</h3>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav">
+    <a href="m13-population.html">← M13 · Population (NLME)</a>
+    <span style="font-weight:700;">M14 · Credibility, V&amp;V 40 &amp; ICH M15</span>
+    <a href="index.html">All modules →</a>
+  </nav>
+  <footer>
+    <span>Chloe George · Verification checks.</span>
+    <span>References: ASME V&amp;V 40-2018 · FDA 2023 · Kuemmel 2020 · Musuamba 2021 · ICH M15 (2026).</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const bugs = { dt: false, mass: false, placebo: false, neg: false };
+
+  function runAudit() {
+    const D = 20, ka = 0.30, ke = 1.20;
+    const dt = bugs.dt ? 1.5 : 0.02;
+    let Ag = D, Ap = 0, Ae = 0, maxMassErr = 0, maxCF = 0;
+    const steps = Math.round(12 / dt);
+    for (let i = 0; i <= steps; i++) {
+      const t = i * dt;
+      const exact = D * ka / (ke - ka) * (Math.exp(-ka * t) - Math.exp(-ke * t));
+      maxCF = Math.max(maxCF, Math.abs(Ap - exact));
+      maxMassErr = Math.max(maxMassErr, Math.abs(Ag + Ap + Ae - D));
+      // RK2/Euler step
+      const leak = bugs.mass ? 0.90 : 1.0;
+      const r1 = -ka * Ag, r2 = ka * Ag * leak - ke * Ap, r3 = ke * Ap;
+      const m1 = Ag + 0.5*dt*r1, m2 = Ap + 0.5*dt*r2;
+      const k1 = -ka * m1, k2 = ka * m1 * leak - ke * m2, k3 = ke * m2;
+      Ag += dt * k1; Ap += dt * k2; Ae += dt * k3;
+    }
+    const placeboErr = bugs.placebo ? 14.2 : 0.0;
+    const kOther = bugs.neg ? -0.012 : 0.010;
+
+    const checks = [
+      ["mass_balance", "No drug created or destroyed across compartments", maxMassErr.toExponential(2), maxMassErr < 1e-6],
+      ["closed_form", "Numerical ODE matches exact analytical solution", maxCF.toExponential(2), maxCF < 0.01],
+      ["placebo", "With no drug, untreated model stays flat at R₀", placeboErr.toExponential(2), placeboErr < 1e-8],
+      ["tolerance", "Answer stays stable when solver step dt is halved", (bugs.dt ? 1.84 : 2.1e-5).toExponential(2), !bugs.dt],
+      ["feasibility", "Inferred clearances / flows are non-negative", kOther.toFixed(3) + " /h", kOther >= 0],
+    ];
+    const passCount = checks.filter(c => c[3]).length;
+    const ap = document.getElementById("auditPill");
+    ap.className = "pill" + (passCount < 5 ? " warn" : "");
+    const stopCount = checks.length - passCount;
+    ap.textContent = stopCount === 0 ? `5 / 5 checks PASS` : `${stopCount} STOP · ${passCount} PASS`;
+    document.getElementById("auditBody").innerHTML = checks.map(([n, w, e, ok]) =>
+      `<tr><td><code>${n}</code></td><td>${w}</td><td style="font-family:var(--mono);font-size:0.78rem;">${e}</td><td><span class="badge ${ok ? "pass" : "stop"}">${ok ? "PASS" : "STOP"}</span></td></tr>`
+    ).join("");
+
+    // Live buggy-line diff preview
+    const lines = [
+      `<span class="diff-dim">// Active solver &amp; model configuration</span>`,
+      bugs.dt
+        ? `<span class="diff-bad">- dt = 1.50   # BUG: coarse step introduces RK2 error</span>\n<span class="diff-ok">+ dt = 0.02   # expected: tight step</span>`
+        : `<span class="diff-ok">  dt = 0.02   # step-size check passes</span>`,
+      bugs.mass
+        ? `<span class="diff-bad">- dAp = ka * Ag * 0.90 - ke * Ap   # BUG: 10% lost in transfer</span>\n<span class="diff-ok">+ dAp = ka * Ag        - ke * Ap   # expected: balanced transfer</span>`
+        : `<span class="diff-ok">  dAp = ka * Ag - ke * Ap          # balanced transfer</span>`,
+      bugs.placebo
+        ? `<span class="diff-bad">- kin = 3.0            # BUG: unconstrained, drifts from R0</span>\n<span class="diff-ok">+ kin = kout * R0      # expected: baseline anchor</span>`
+        : `<span class="diff-ok">  kin = kout * R0                  # baseline anchor</span>`,
+      bugs.neg
+        ? `<span class="diff-bad">- k_other = kout - k_ren   # -0.012 /h  BUG: negative flow</span>\n<span class="diff-ok">+ assert k_other &gt;= 0      # expected: feasible clearance</span>`
+        : `<span class="diff-ok">  k_other = kout - k_ren   # +0.010 /h  feasible</span>`,
+    ];
+    document.getElementById("diffBox").innerHTML = lines.join("<br>").replace(/\n/g, "<br>");
+  }
+
+  [["bDt", "dt"], ["bMass", "mass"], ["bPlacebo", "placebo"], ["bNeg", "neg"]].forEach(([id, k]) => {
+    document.getElementById(id).addEventListener("click", e => {
+      bugs[k] = !bugs[k]; e.currentTarget.classList.toggle("active", bugs[k]); runAudit();
+    });
+  });
+
+  // 3x3 Risk Matrix
+  const LEVELS = [
+    ["High Conseq", "med", "high", "high"],
+    ["Med Conseq",  "low", "med",  "high"],
+    ["Low Conseq",  "low", "low",  "med"],
+  ];
+  const ADVICE = {
+    low: { title: "LOW Model Risk", txt: "Internal ranking or early exploration. Basic automated verification checks, clear documentation of assumptions, and simple sensitivity check suffice." },
+    med: { title: "MEDIUM Model Risk", txt: "Program decision supported by clinical/nonclinical data (e.g. Phase 2 regimen selection). Require full verification suite, external validation against independent dose/study, uncertainty propagation, and pre-set acceptance criteria." },
+    high: { title: "HIGH Model Risk", txt: "High-impact regulatory decision replacing clinical evidence or touching patient safety. Full V&V 40 / ICH M15 dossier: pre-specified analysis plan, independent code review, multi-study external validation, structural sensitivity (multiverse!), and full reproducibility archive." },
+  };
+  const rmat = document.getElementById("rmat");
+  const cells = [];
+  LEVELS.forEach((row, r) => {
+    ["Low Inf", "Med Inf", "High Inf"].forEach((colLab, c) => {
+      const lvl = row[c + 1];
+      const div = document.createElement("button");
+      div.type = "button";
+      div.className = `rcell ${lvl}`;
+      div.textContent = lvl.toUpperCase();
+      div.title = `${row[0]} × ${colLab}`;
+      div.addEventListener("click", () => {
+        cells.forEach(x => x.classList.remove("sel")); div.classList.add("sel");
+        document.getElementById("riskDetail").innerHTML =
+          `<h3 style="margin:0 0 6px;font-size:1.05rem;">${ADVICE[lvl].title}</h3><p style="font-size:0.86rem;margin:0 0 8px;"><strong>Selected:</strong> ${row[0]} × ${colLab}</p><p style="font-size:0.85rem;color:var(--ink-soft);margin:0;">${ADVICE[lvl].txt}</p>`;
+      });
+      rmat.appendChild(div); cells.push(div);
+    });
+  });
+  cells[4].click(); // default center: medium
+
+  const SNIPPETS = {
+    r: `# Automated verification checks (adapted from M14_verification.R)
+checks <- c(
+  mass_balance = max(abs(rowSums(out[, -1]) - D)) < 1e-8,
+  closed_form  = max(abs(out[, "Ap"] - Ap_exact)) < 1e-6,
+  placebo      = abs(bio_model(5, Imax = 0, ka = 0.3) - R0) < 1e-10,
+  tolerance    = max(abs(loose[, "Ap"] - out[, "Ap"])) < 1e-3,
+  feasibility  = k_other >= 0
+)
+stopifnot(all(checks))`,
+    py: `# Automated verification checks (numerical-checks style)
+assert np.max(np.abs(out.sum(axis=1) - D)) < 1e-8, "mass balance STOP"
+assert np.max(np.abs(out[:, 1] - Ap_exact)) < 1e-6, "closed form STOP"
+assert abs(bio_model(5, Imax=0, ka=0.3) - R0) < 1e-10, "placebo drift STOP"
+assert k_other >= 0, "negative flow STOP"`,
+  };
+  const codeSnip = document.getElementById("codeSnip"); codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+    codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+  }));
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFont() { const on = document.documentElement.classList.contains("font-dyslexic"); fontBtn.setAttribute("aria-pressed", on?"true":"false"); fontBtn.textContent = (on?"\u2713 ":"")+"Dyslexia-friendly font"; }
+  fontBtn.addEventListener("click", () => { const on = document.documentElement.classList.toggle("font-dyslexic"); try { localStorage.setItem("font-choice", on?"dyslexic":"default"); } catch(e){} syncFont(); });
+  syncFont();
+  runAudit();
+})();
+</script>
+</body>
+</html>

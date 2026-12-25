@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M7 · Maximum Likelihood Estimation — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE; --paper-card: #F9FCF9; --paper-deep: #E1EAE1;
+    --ink: #2B2620; --ink-soft: #635A4F;
+    --state: #009E73; --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00; --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579; --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn { font: inherit; font-size: 0.75rem; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); cursor: pointer; }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px; }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule); background: rgba(225, 234, 225, 0.45); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn { font: inherit; font-size: 0.77rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  .pill { font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(0,158,115,0.3); background: var(--state-bg); color: #005b42; }
+  .dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 880px) { .dual-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 880px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  canvas { display: block; width: 100%; height: 295px; }
+  #surfCanvas { cursor: crosshair; touch-action: none; }
+  .knob-strip { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-top: 1px solid var(--rule); background: rgba(225, 234, 225, 0.35); flex-wrap: wrap; }
+  .knob-strip input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--flux); cursor: pointer; }
+  .metrics-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 14px; border-top: 1px solid var(--rule); background: rgba(238, 244, 238, 0.55); }
+  @media (max-width: 780px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
+  .metric { background: var(--paper-card); border: 1px solid var(--rule); border-radius: 7px; padding: 8px 10px; }
+  .metric .m-lbl { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; }
+  .metric .m-val { font-family: var(--mono); font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+  .metric .m-sub { font-size: 0.7rem; color: var(--ink-soft); margin-top: 1px; }
+  .bet-card { margin-top: 16px; padding: 14px 16px; background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96)); border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px; }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt { font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card code { font-family: var(--mono); font-size: 0.78rem; background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px; }
+  .math-eq { font-family: var(--math); font-size: 0.95rem; background: rgba(238, 244, 238, 0.65); border-left: 3px solid var(--state); padding: 7px 11px; border-radius: 4px; margin: 7px 0; }
+  .err-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08); background: rgba(238, 244, 238, 0.45); margin-bottom: 6px; }
+  .err-badge { font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px; }
+  pre.code-snip { margin: 8px 0 0; padding: 10px 12px; border-radius: 7px; background: #2B2620; color: #EEF4EE; font-family: var(--mono); font-size: 0.73rem; line-height: 1.5; overflow-x: auto; }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav a:hover { color: var(--flux); }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div><a href="index.html">← Back to Notes</a><span style="margin:0 8px;opacity:0.4;">·</span><span>Part II · Calibration &amp; Uncertainty · Module 7 of 15</span></div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part II, Module 7</div>
+      <h1>Maximum Likelihood Estimation</h1>
+      <p class="subtitle">Under normal errors, least squares is maximum likelihood. Drag your pin across the live log-likelihood terrain to watch the curve bend—then snap straight to the MLE ★ and see how noise SD σ reshapes the 95% joint confidence region.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn active" id="btnSnapMLE">Snap pin to MLE ★</button>
+        <button class="btn warn" id="btnNewSeed">New noise draw</button>
+      </div>
+      <span class="pill" id="pinPill">Δ(−log L) = 0.00</span>
+    </div>
+    <div class="dual-grid">
+      <div class="pane">
+        <div class="pane-title"><span>Log-Likelihood Surface (drag pin)</span><span>red contour = 95% region (2ΔNLL = 5.99)</span></div>
+        <canvas id="surfCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span>Biomarker Data &amp; Curve at Pin</span><span>dashed = MLE ★</span></div>
+        <canvas id="fitCanvas"></canvas>
+      </div>
+    </div>
+    <div class="knob-strip">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Fixed noise SD σ:</span>
+      <input type="range" id="sigSlider" min="0.25" max="1.25" step="0.05" value="0.65">
+      <span class="pill" id="sigVal">σ = 0.65</span>
+      <span style="font-size:0.74rem;color:var(--ink-soft);">Compare σ = 0.25 against σ = 1.00.</span>
+    </div>
+    <div class="metrics-bar">
+      <div class="metric"><div class="m-lbl">MLE (★)</div><div class="m-val" id="mMLE">—</div><div class="m-sub">true: (0.55, 0.30)</div></div>
+      <div class="metric"><div class="m-lbl">Pin (I_max, k_a)</div><div class="m-val" id="mPin">—</div><div class="m-sub">drag to explore</div></div>
+      <div class="metric"><div class="m-lbl">2·(NLL − NLL_min)</div><div class="m-val" id="mDev">—</div><div class="m-sub">inside 95% if ≤ 5.99</div></div>
+      <div class="metric"><div class="m-lbl">AIC = 2·NLL + 2m</div><div class="m-val" id="mAIC">—</div><div class="m-sub">m = 2 free params</div></div>
+    </div>
+  </div>
+
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;"><span>Predict first</span><span></span></div>
+    <div class="bet-q">You lower the assumed measurement noise SD from <code>σ = 1.00</code> to <code>σ = 0.25</code> (the M7 exercise). What happens to the red 95% confidence contour?</div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">It shrinks dramatically — smaller noise makes every deviation count 16× more in −log L</button>
+      <button class="bet-opt" data-ok="false">It grows wider because the curve fits worse</button>
+      <button class="bet-opt" data-ok="false">It stays identical because the MLE doesn't move</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">Because <code>σ²</code> sits in the denominator of <code>−log L</code>, cutting <code>σ</code> by 4× multiplies curvature (Fisher information) by <strong>16×</strong>, shrinking the 95% region sharply around ★.</div>
+  </div>
+
+  <section class="notes-grid">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>From likelihood to least squares &amp; BLQ M3</h3>
+      <div class="math-eq">−log L(θ) = ½ ∑ [(zᵢ − yᵢ)/σᵢ]² + ∑ log σᵢ + (N/2) log 2π</div>
+      <p>With constant additive <code>σ</code>, minimizing <code>−log L</code> is minimizing <strong>RSS</strong>. With proportional error (<code>σᵢ = σ_p·yᵢ</code>), the <code>log σᵢ</code> term depends on <code>θ</code>, so use the full likelihood.</p>
+      <p><strong>BLQ censored data (M3 method):</strong> multiply quantified densities by <code>Φ((LLOQ − yᵢ)/σᵢ)</code> for each BLQ sample.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Curvature SEs, profiles &amp; AIC / BIC</h3>
+      <ul>
+        <li><strong>Observed Fisher information:</strong> Hessian <code>I(θ̂)</code> of <code>−log L</code>; <code>Cov ≈ I⁻¹</code>; symmetric Wald 95% CI = <code>θ̂ ± 1.96·SE</code>.</li>
+        <li><strong>Profile likelihood:</strong> fix one parameter, re-optimize the rest; 95% CI where <code>2ΔNLL ≤ 3.84</code> (handles asymmetry &amp; links to <a href="m12-identifiability.html" style="color:var(--state);font-weight:600;">M12</a>).</li>
+        <li><strong>Model comparison:</strong> <code>AIC = 2·NLL + 2m</code>, <code>BIC = 2·NLL + m·log N</code>. Differences &lt; 2 are weak evidence.</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Using plain RSS when residual error is not additive.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Accepting the first optimizer result without multiple starts.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Reporting Wald CIs for strongly nonlinear or bounded parameters.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Ignoring large correlations between estimates.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Discarding BLQ data instead of censoring them in the likelihood.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Selecting models on AIC alone without biology or residual checks.</span></div>
+    </article>
+
+    <article class="card note-card">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§4</span>From scratch: MLE, Hessian SE &amp; AIC</h3>
+        <div class="btn-group">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav">
+    <a href="m6-error-models.html">← M6 · Data &amp; error models</a>
+    <span style="font-weight:700;">M7 · Maximum likelihood</span>
+    <a href="m8-sampling.html">M8 · Sampling parameter space →</a>
+  </nav>
+  <footer>
+    <span>Chloe George · Oral PK → biomarker model.</span>
+    <span>Reference: Raue et al. 2009 (profile likelihood).</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas, P = IC.PALETTE;
+  const TRUE = { R0: 20, V: 0.25, D: 20, ke: 1.2, IC50: 1.9, Imax: 0.55, ka: 0.30 };
+  const TIMES = [0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24];
+  const bio = (t, Imax, ka) => {
+    const c = Math.abs(TRUE.ke - ka) < 1e-6 ? (TRUE.D/TRUE.V)*ka*t*Math.exp(-ka*t) : (TRUE.D/TRUE.V)*(ka/(TRUE.ke-ka))*(Math.exp(-ka*t)-Math.exp(-TRUE.ke*t));
+    return TRUE.R0 * (1 - Imax * (c / (c + TRUE.IC50)));
+  };
+  const I_MIN = 0.25, I_MAX = 0.85, K_MIN = 0.08, K_MAX = 0.80;
+  const state = { seed: 77, sigma: 0.65, pin: [0.42, 0.52], mle: [0.55, 0.30], nllMin: 0, data: [], dragging: false, off: null, key: "" };
+
+  function gauss(rng) { let u=0,v=0; while(!u) u=rng(); while(!v) v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function nll(Imax, ka) {
+    let sse = 0;
+    for (const d of state.data) { const r = d.y - bio(d.t, Imax, ka); sse += r*r; }
+    return state.data.length * Math.log(state.sigma * Math.sqrt(2*Math.PI)) + 0.5 * sse / (state.sigma * state.sigma);
+  }
+  function findMLE() {
+    let bestI = 0.55, bestK = 0.30, bestF = Infinity;
+    for (let i = 0; i <= 80; i++) {
+      const im = I_MIN + (I_MAX - I_MIN) * i / 80;
+      for (let j = 0; j <= 72; j++) {
+        const ka = K_MIN + (K_MAX - K_MIN) * j / 72;
+        const f = nll(im, ka);
+        if (f < bestF) { bestF = f; bestI = im; bestK = ka; }
+      }
+    }
+    state.mle = [bestI, bestK]; state.nllMin = bestF;
+  }
+  function regenData() {
+    const rng = IC.mulberry32(state.seed);
+    state.data = TIMES.map(t => ({ t, y: bio(t, TRUE.Imax, TRUE.ka) + 0.65 * gauss(rng) }));
+    state.key = "";
+    findMLE();
+  }
+  function buildSurf() {
+    const key = `${state.seed}|${state.sigma}`;
+    if (state.key === key && state.off) return state.off;
+    const cw = 92, ch = 74;
+    const off = document.createElement("canvas"); off.width = cw; off.height = ch;
+    const octx = off.getContext("2d"); const img = octx.createImageData(cw, ch); const d = img.data;
+    for (let y = 0; y < ch; y++) {
+      const ka = K_MAX - (y / (ch - 1)) * (K_MAX - K_MIN);
+      for (let x = 0; x < cw; x++) {
+        const im = I_MIN + (x / (cw - 1)) * (I_MAX - I_MIN);
+        const dev = 2 * (nll(im, ka) - state.nllMin);
+        const band = Math.exp(-dev / 7.5);
+        const is95 = Math.abs(dev - 5.99) < 0.32;
+        const isLine = Math.abs(dev % 4.0) < 0.16 && dev < 20;
+        const idx = (y * cw + x) * 4;
+        if (is95) { d[idx]=213; d[idx+1]=94; d[idx+2]=0; d[idx+3]=230; }
+        else if (isLine) { d[idx]=0; d[idx+1]=110; d[idx+2]=82; d[idx+3]=105; }
+        else { d[idx]=Math.round(243-band*135); d[idx+1]=Math.round(236-band*30); d[idx+2]=Math.round(221-band*65); d[idx+3]=255; }
+      }
+    }
+    octx.putImageData(img, 0, 0); state.off = off; state.key = key;
+    return off;
+  }
+  function setup(el, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    const ctx = el.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function draw() {
+    const cvS = setup(document.getElementById("surfCanvas"), 295);
+    const cs = cvS.ctx, ws = cvS.w, hs = cvS.h;
+    cs.fillStyle = P.paper; cs.fillRect(0, 0, ws, hs);
+    const pad = { l: 48, r: 16, t: 16, b: 34 };
+    const pw = ws - pad.l - pad.r, ph = hs - pad.t - pad.b;
+    const tx = i => pad.l + ((i - I_MIN) / (I_MAX - I_MIN)) * pw;
+    const ty = k => pad.t + ph - ((k - K_MIN) / (K_MAX - K_MIN)) * ph;
+
+    cs.drawImage(buildSurf(), pad.l, pad.t, pw, ph);
+    IC.inkStroke(cs, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.4, passes: 1, seed: 3 });
+    cs.fillStyle = P.inkSoft; cs.font = '500 10px ui-monospace, Menlo, monospace'; cs.textAlign = "center";
+    [0.3, 0.45, 0.6, 0.75].forEach(v => cs.fillText(v.toFixed(2), tx(v), pad.t + ph + 14));
+    cs.textAlign = "right"; [0.2, 0.4, 0.6].forEach(v => cs.fillText(v.toFixed(1), pad.l - 6, ty(v) + 3));
+    cs.fillStyle = P.ink; cs.font = '600 11px Montserrat, system-ui, sans-serif'; cs.textAlign = "center";
+    cs.fillText("I_max", pad.l + pw / 2, hs - 6);
+    cs.save(); cs.translate(12, pad.t + ph / 2); cs.rotate(-Math.PI / 2); cs.fillText("k_a (1/h)", 0, 0); cs.restore();
+
+    // True cross
+    const x0 = tx(TRUE.Imax), y0 = ty(TRUE.ka);
+    cs.strokeStyle = P.ink; cs.lineWidth = 1.6;
+    cs.beginPath(); cs.moveTo(x0-5, y0-5); cs.lineTo(x0+5, y0+5); cs.moveTo(x0+5, y0-5); cs.lineTo(x0-5, y0+5); cs.stroke();
+    // MLE star dot
+    cs.fillStyle = P.state; cs.font = '700 15px system-ui, sans-serif'; cs.textAlign = "center"; cs.textBaseline = "middle";
+    cs.fillText("★", tx(state.mle[0]), ty(state.mle[1]));
+    // Draggable pin
+    cs.beginPath(); cs.arc(tx(state.pin[0]), ty(state.pin[1]), 7.5, 0, Math.PI * 2);
+    cs.fillStyle = "#F6E27A"; cs.fill(); cs.strokeStyle = P.ink; cs.lineWidth = 2; cs.stroke();
+
+    // Fit plot
+    const cvF = setup(document.getElementById("fitCanvas"), 295);
+    const cf = cvF.ctx, wf = cvF.w, hf = cvF.h;
+    cf.fillStyle = P.paper; cf.fillRect(0, 0, wf, hf);
+    const pwf = wf - pad.l - pad.r, phf = hf - pad.t - pad.b;
+    const fx = t => pad.l + (t / 24) * pwf;
+    const fy = y => pad.t + phf - ((y - 7) / (23 - 7)) * phf;
+    IC.inkStroke(cf, [[pad.l, pad.t], [pad.l, pad.t + phf], [pad.l + pwf, pad.t + phf]], { color: P.ink, width: 1.4, passes: 1, seed: 5 });
+    cf.fillStyle = P.inkSoft; cf.font = '500 10px ui-monospace, Menlo, monospace'; cf.textAlign = "right";
+    [10, 15, 20].forEach(v => cf.fillText(String(v), pad.l - 6, fy(v) + 3));
+    cf.textAlign = "center"; [0, 6, 12, 18, 24].forEach(t => cf.fillText(t + " h", fx(t), pad.t + phf + 14));
+    cf.fillStyle = P.ink; cf.font = '600 11px Montserrat, system-ui, sans-serif'; cf.fillText("Time (h)", pad.l + pwf / 2, hf - 6);
+
+    cf.save(); cf.strokeStyle = P.state; cf.lineWidth = 1.9; cf.setLineDash([6, 4]);
+    cf.beginPath();
+    for (let i = 0; i <= 72; i++) { const t = (24*i)/72; if (!i) cf.moveTo(fx(t), fy(bio(t, state.mle[0], state.mle[1]))); else cf.lineTo(fx(t), fy(bio(t, state.mle[0], state.mle[1]))); }
+    cf.stroke(); cf.restore();
+
+    cf.strokeStyle = P.flux; cf.lineWidth = 2.6;
+    cf.beginPath();
+    for (let i = 0; i <= 72; i++) { const t = (24*i)/72; if (!i) cf.moveTo(fx(t), fy(bio(t, state.pin[0], state.pin[1]))); else cf.lineTo(fx(t), fy(bio(t, state.pin[0], state.pin[1]))); }
+    cf.stroke();
+
+    state.data.forEach(d => {
+      cf.beginPath(); cf.arc(fx(d.t), fy(d.y), 4.2, 0, Math.PI * 2);
+      cf.fillStyle = "#F9FCF9"; cf.fill(); cf.strokeStyle = P.ink; cf.lineWidth = 1.6; cf.stroke();
+    });
+
+    const dev = Math.max(0, 2 * (nll(state.pin[0], state.pin[1]) - state.nllMin));
+    document.getElementById("mMLE").textContent = `(${state.mle[0].toFixed(2)}, ${state.mle[1].toFixed(2)})`;
+    document.getElementById("mPin").textContent = `(${state.pin[0].toFixed(2)}, ${state.pin[1].toFixed(2)})`;
+    document.getElementById("mDev").textContent = dev.toFixed(2) + (dev <= 5.99 ? " ✓" : " (out)");
+    document.getElementById("mAIC").textContent = (2 * state.nllMin + 4).toFixed(1);
+    document.getElementById("pinPill").textContent = `2ΔNLL = ${dev.toFixed(2)}`;
+  }
+
+  const surfEl = document.getElementById("surfCanvas");
+  function movePin(e) {
+    const r = surfEl.getBoundingClientRect();
+    const pad = { l: 48, r: 16, t: 16, b: 34 };
+    const i = I_MIN + ((e.clientX - r.left - pad.l) / (r.width - pad.l - pad.r)) * (I_MAX - I_MIN);
+    const k = K_MIN + (1 - (e.clientY - r.top - pad.t) / (295 - pad.t - pad.b)) * (K_MAX - K_MIN);
+    state.pin = [Math.max(I_MIN, Math.min(I_MAX, i)), Math.max(K_MIN, Math.min(K_MAX, k))];
+    draw();
+  }
+  surfEl.addEventListener("pointerdown", e => { state.dragging = true; surfEl.setPointerCapture(e.pointerId); movePin(e); });
+  surfEl.addEventListener("pointermove", e => { if (state.dragging) movePin(e); });
+  surfEl.addEventListener("pointerup", () => { state.dragging = false; });
+
+  document.getElementById("btnSnapMLE").addEventListener("click", () => { state.pin = state.mle.slice(); draw(); });
+  document.getElementById("btnNewSeed").addEventListener("click", () => { state.seed += 13; regenData(); draw(); });
+  document.getElementById("sigSlider").addEventListener("input", e => {
+    state.sigma = parseFloat(e.target.value);
+    document.getElementById("sigVal").textContent = `σ = ${state.sigma.toFixed(2)}`;
+    state.key = ""; findMLE(); draw();
+  });
+  document.querySelectorAll("#betOpts button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+    document.getElementById("betReveal").classList.add("show");
+  }));
+  const SNIPPETS = {
+    r: `# MLE, Hessian SEs and AIC (adapted from M07_mle.R)
+nll <- function(lp) {
+  Imax <- exp(lp[1]); ka <- exp(lp[2]); s <- exp(lp[3])
+  -sum(dnorm(dat$y, bio_model(dat$t, Imax, ka), s, log = TRUE))
+}
+fit <- optim(log(c(0.5, 0.3, 0.6)), nll, hessian = TRUE)
+se_log <- sqrt(diag(solve(fit$hessian)))
+aic <- 2 * fit$value + 2 * 3`,
+    py: `# MLE, Hessian SEs and AIC (scipy.optimize)
+def nll(lp):
+    Imax, ka, s = np.exp(lp)
+    r = y - bio_model(t, Imax, ka)
+    return len(y)*np.log(s*np.sqrt(2*np.pi)) + 0.5*np.sum((r/s)**2)
+res = minimize(nll, np.log([0.5, 0.3, 0.6]))
+aic = 2 * res.fun + 2 * 3`,
+  };
+  const codeSnip = document.getElementById("codeSnip"); codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+    codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+  }));
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFont() { const on = document.documentElement.classList.contains("font-dyslexic"); fontBtn.setAttribute("aria-pressed", on?"true":"false"); fontBtn.textContent = (on?"\u2713 ":"")+"Dyslexia-friendly font"; }
+  fontBtn.addEventListener("click", () => { const on = document.documentElement.classList.toggle("font-dyslexic"); try { localStorage.setItem("font-choice", on?"dyslexic":"default"); } catch(e){} syncFont(); });
+  syncFont();
+  window.addEventListener("resize", draw);
+  regenData();
+  draw();
+})();
+</script>
+</body>
+</html>

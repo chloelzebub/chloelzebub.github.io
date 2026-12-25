@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M10 · Uncertainty Quantification — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE; --paper-card: #F9FCF9; --paper-deep: #E1EAE1;
+    --ink: #2B2620; --ink-soft: #635A4F;
+    --state: #009E73; --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00; --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579; --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .font-btn { font: inherit; font-size: 0.75rem; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); cursor: pointer; }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px; }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 22px 0 10px; }
+  .section-head h2 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule); background: rgba(225, 234, 225, 0.45); }
+  button.btn { font: inherit; font-size: 0.77rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+  .pill { font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(0,158,115,0.3); background: var(--state-bg); color: #005b42; }
+  .dual-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr); }
+  @media (max-width: 880px) { .dual-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 880px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .pane-title span:last-child { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.75rem; }
+  canvas { display: block; width: 100%; height: 270px; }
+  #covCanvas { height: 230px; }
+  .scrub-strip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--rule); background: rgba(225, 234, 225, 0.35); flex-wrap: wrap; }
+  .scrub-strip input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--flux); cursor: pointer; }
+  .bet-card { margin-top: 16px; padding: 14px 16px; background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96)); border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px; }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt { font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card code { font-family: var(--mono); font-size: 0.78rem; background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px; }
+  .err-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08); background: rgba(238, 244, 238, 0.45); margin-bottom: 6px; }
+  .err-badge { font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px; }
+  pre.code-snip { margin: 8px 0 0; padding: 10px 12px; border-radius: 7px; background: #2B2620; color: #EEF4EE; font-family: var(--mono); font-size: 0.73rem; line-height: 1.5; overflow-x: auto; }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div><a href="index.html">← Back to Notes</a><span style="margin:0 8px;opacity:0.4;">·</span><span>Part II · Calibration &amp; Uncertainty · Module 10 of 15</span></div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part II, Module 10</div>
+      <h1>Uncertainty Quantification</h1>
+      <p class="subtitle">When a forecast says "between 12 and 28", what is inside that band? Toggle the three layers—parameter uncertainty, observation noise, and structural disagreement—and grow sample size N to see which shrinks and which refuses to budge.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn active" id="tCred">Credible band (mean)</button>
+        <button class="btn active" id="tPred">Prediction interval (+noise)</button>
+        <button class="btn warn active" id="tStruct">Structural multiverse</button>
+      </div>
+      <span class="pill" id="uqPill">N = 12 observations</span>
+    </div>
+    <div class="dual-grid">
+      <div class="pane">
+        <div class="pane-title"><span>Three Intervals, One Forecast</span><span>dark = mean · light = +noise · dashed = alt structure</span></div>
+        <canvas id="bandCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span>20 Simulated 95% CIs (true μ = 10)</span><span id="covNote">coverage check</span></div>
+        <canvas id="covCanvas"></canvas>
+      </div>
+    </div>
+    <div class="scrub-strip">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Sample size N (epistemic vs. aleatory):</span>
+      <input type="range" id="nSlider" min="6" max="120" step="6" value="12">
+      <span class="pill" id="nRead">N = 12</span>
+      <button class="btn" id="btnRecov">Redraw 20 experiments</button>
+    </div>
+  </div>
+
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;"><span>Predict first</span><span></span></div>
+    <div class="bet-q">Drag <strong>Sample size N</strong> up from <code>12</code> to <code>120</code>. Which uncertainty layer shrinks almost to a razor line, and which stays wide?</div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">The credible band for the mean shrinks (epistemic); observation noise &amp; unmeasured structural disagreement stay wide</button>
+      <button class="bet-opt" data-ok="false">All three shrink to zero as N grows</button>
+      <button class="bet-opt" data-ok="false">Only the structural band shrinks</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">Aleatory variability (measurement noise, between-patient scatter) never disappears with larger <code>N</code>—only the epistemic parameter band shrinks. State which layers an interval includes (and remember Blog Post 04: a multiverse spread measures assumption disagreement, <em>not</em> noise).</div>
+  </div>
+
+  <section class="notes-grid">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Confidence vs. credible intervals</h3>
+      <ul>
+        <li><strong>Confidence interval (frequentist):</strong> the 95% describes the <em>procedure</em> over repeated experiments—each single interval either covers truth or misses it (look at the 20 lines above).</li>
+        <li><strong>Credible interval (Bayesian):</strong> <code>P(a ≤ θ ≤ b | z) = 0.95</code> under the posterior—usually the 2.5th and 97.5th MCMC percentiles.</li>
+        <li><strong>Two directions:</strong> inverse problem (data → parameters, M7/M9) vs. forward propagation (parameters → decision quantities such as the nadir).</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Reading a 95% CI as a 95% probability that θ lies inside it.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Comparing individual data points against a credible band for the <em>mean</em>.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Reporting the prediction at θ̂ without any interval.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Ignoring uncertainty in fixed literature parameters without stating it.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Confusing parameter uncertainty with between-patient variability (M13).</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column: 1 / -1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§3</span>From scratch: forward propagation (credible band + prediction interval)</h3>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav">
+    <a href="m9-bayesian.html">← M9 · Bayesian estimation</a>
+    <span style="font-weight:700;">M10 · Uncertainty quantification</span>
+    <a href="m11-sensitivity.html">M11 · Sensitivity analysis →</a>
+  </nav>
+  <footer>
+    <span>Chloe George — bridges straight into Blog Post 04 (mechanistic multiverse spread).</span>
+    <span>State which uncertainty sources are included in every reported interval (M14).</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas, P = IC.PALETTE;
+  const state = { N: 12, showCred: true, showPred: true, showStruct: true, seed: 5 };
+  const bio = (t, im, ka, sat = true) => {
+    const ke = 1.2, c = 80 * (ka / (ke - ka)) * (Math.exp(-ka * t) - Math.exp(-ke * t));
+    return sat ? 20 * (1 - im * c / (c + 1.9)) : 20 * (1 - 0.11 * im * c);
+  };
+  function gauss(rng) { let u=0,v=0; while(!u) u=rng(); while(!v) v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+  function setup(el, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    const ctx = el.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function drawBands() {
+    const cv = setup(document.getElementById("bandCanvas"), 270);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 44, r: 16, t: 18, b: 32 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((Math.max(4, Math.min(24, y)) - 4) / (24 - 4)) * ph;
+    const scaleN = Math.sqrt(12 / state.N);
+    const sigObs = 0.9;
+
+    const tg = Array.from({ length: 81 }, (_, i) => (24 * i) / 80);
+    const mu = tg.map(t => bio(t, 0.55, 0.30, true));
+    const alt = tg.map(t => bio(t, 0.55, 0.30, false));
+    const credW = tg.map((t, i) => 0.9 * scaleN * (1 + (20 - mu[i]) * 0.08));
+
+    // Structural band (alt effect law disagreement!)
+    if (state.showStruct) {
+      ctx.save(); ctx.strokeStyle = P.flux; ctx.lineWidth = 2.0; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); tg.forEach((t, i) => i ? ctx.lineTo(tx(t), ty(alt[i])) : ctx.moveTo(tx(t), ty(alt[i])));
+      ctx.stroke(); ctx.restore();
+    }
+    // Prediction interval (parameter + aleatory noise)
+    if (state.showPred) {
+      ctx.fillStyle = "rgba(0,158,115,0.12)";
+      ctx.beginPath();
+      tg.forEach((t, i) => { const wtot = Math.sqrt(credW[i]**2 + (1.96*sigObs)**2); if (!i) ctx.moveTo(tx(t), ty(mu[i]+wtot)); else ctx.lineTo(tx(t), ty(mu[i]+wtot)); });
+      for (let i = tg.length - 1; i >= 0; i--) { const wtot = Math.sqrt(credW[i]**2 + (1.96*sigObs)**2); ctx.lineTo(tx(tg[i]), ty(mu[i]-wtot)); }
+      ctx.closePath(); ctx.fill();
+    }
+    // Credible band (parameter only)
+    if (state.showCred) {
+      ctx.fillStyle = "rgba(0,158,115,0.30)";
+      ctx.beginPath();
+      tg.forEach((t, i) => { if (!i) ctx.moveTo(tx(t), ty(mu[i]+credW[i])); else ctx.lineTo(tx(t), ty(mu[i]+credW[i])); });
+      for (let i = tg.length - 1; i >= 0; i--) ctx.lineTo(tx(tg[i]), ty(mu[i]-credW[i]));
+      ctx.closePath(); ctx.fill();
+    }
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.4, passes: 1, seed: 3 });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace'; ctx.textAlign = "right";
+    [6, 12, 18, 22].forEach(v => ctx.fillText(String(v), pad.l - 6, ty(v) + 3));
+    ctx.textAlign = "center"; [0, 6, 12, 18, 24].forEach(t => ctx.fillText(t + " h", tx(t), pad.t + ph + 14));
+
+    ctx.strokeStyle = P.state; ctx.lineWidth = 2.6;
+    ctx.beginPath(); tg.forEach((t, i) => i ? ctx.lineTo(tx(t), ty(mu[i])) : ctx.moveTo(tx(t), ty(mu[i]))); ctx.stroke();
+
+    // Sample dots
+    const rng = IC.mulberry32(77);
+    const nShow = Math.min(24, state.N);
+    for (let i = 0; i < nShow; i++) {
+      const t = 0.5 + (23 * i) / Math.max(1, nShow - 1);
+      ctx.beginPath(); ctx.arc(tx(t), ty(bio(t, 0.55, 0.30, true) + sigObs * gauss(rng)), 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#F9FCF9"; ctx.fill(); ctx.strokeStyle = P.ink; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    document.getElementById("uqPill").textContent = `N = ${state.N} observations · param width ∝ 1/√N`;
+  }
+
+  function drawCoverage() {
+    const cv = setup(document.getElementById("covCanvas"), 230);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 24, r: 20, t: 18, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const rng = IC.mulberry32(state.seed * 101);
+    const tx = x => pad.l + ((x - 8.5) / 3.0) * pw;
+    IC.inkStroke(ctx, [[tx(10), pad.t], [tx(10), pad.t + ph]], { color: P.ink, width: 1.5, dash: [4, 4], passes: 1, seed: 4 });
+    let hit = 0;
+    const se = 1.0 / Math.sqrt(12);
+    for (let i = 0; i < 20; i++) {
+      const est = 10 + se * gauss(rng);
+      const lo = est - 1.96 * se, hi = est + 1.96 * se;
+      const ok = lo <= 10 && hi >= 10; if (ok) hit++;
+      const py = pad.t + (i + 0.5) * (ph / 20);
+      ctx.strokeStyle = ok ? P.state : P.flux; ctx.lineWidth = ok ? 2.0 : 2.8;
+      ctx.beginPath(); ctx.moveTo(tx(lo), py); ctx.lineTo(tx(hi), py); ctx.stroke();
+      ctx.fillStyle = ok ? P.state : P.flux;
+      ctx.beginPath(); ctx.arc(tx(est), py, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace'; ctx.textAlign = "center";
+    ctx.fillText("true μ = 10", tx(10), h - 8);
+    document.getElementById("covNote").textContent = `${hit}/20 cover truth`;
+  }
+
+  [["tCred", "showCred"], ["tPred", "showPred"], ["tStruct", "showStruct"]].forEach(([id, k]) => {
+    document.getElementById(id).addEventListener("click", e => { state[k] = !state[k]; e.currentTarget.classList.toggle("active", state[k]); drawBands(); });
+  });
+  document.getElementById("nSlider").addEventListener("input", e => { state.N = parseInt(e.target.value, 10); document.getElementById("nRead").textContent = `N = ${state.N}`; drawBands(); });
+  document.getElementById("btnRecov").addEventListener("click", () => { state.seed += 7; drawCoverage(); });
+  document.querySelectorAll("#betOpts button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+    document.getElementById("betReveal").classList.add("show");
+  }));
+  const SNIPPETS = {
+    r: `# Forward uncertainty propagation (from M10_uncertainty.R)
+draws  <- post[sample(nrow(post), 400), ]
+curves <- t(apply(draws, 1, function(p) bio_model(tg, p["Imax"], p["ka"])))
+newobs <- curves + matrix(rnorm(length(curves)), nrow(curves)) * draws[, "sigma"]
+band_mean <- apply(curves, 2, quantile, c(0.025, 0.5, 0.975))
+band_pred <- apply(newobs, 2, quantile, c(0.025, 0.975))`,
+    py: `# Forward uncertainty propagation in NumPy
+curves = np.array([bio_model(tg, im, ka) for im, ka, _ in draws])
+newobs = curves + rng.normal(0, draws[:, 2:3], size=curves.shape)
+band_mean = np.quantile(curves, [0.025, 0.5, 0.975], axis=0)
+band_pred = np.quantile(newobs, [0.025, 0.975], axis=0)`,
+  };
+  const codeSnip = document.getElementById("codeSnip"); codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+    codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+  }));
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFont() { const on = document.documentElement.classList.contains("font-dyslexic"); fontBtn.setAttribute("aria-pressed", on?"true":"false"); fontBtn.textContent = (on?"\u2713 ":"")+"Dyslexia-friendly font"; }
+  fontBtn.addEventListener("click", () => { const on = document.documentElement.classList.toggle("font-dyslexic"); try { localStorage.setItem("font-choice", on?"dyslexic":"default"); } catch(e){} syncFont(); });
+  syncFont();
+  window.addEventListener("resize", () => { drawBands(); drawCoverage(); });
+  drawBands(); drawCoverage();
+})();
+</script>
+</body>
+</html>

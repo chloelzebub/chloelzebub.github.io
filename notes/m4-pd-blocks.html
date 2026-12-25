@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 · PD Building Blocks — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE;
+    --paper-card: #F9FCF9;
+    --paper-deep: #E1EAE1;
+    --ink: #2B2620;
+    --ink-soft: #635A4F;
+    --state: #009E73;
+    --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00;
+    --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579;
+    --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px;
+    border-bottom: 1px dashed var(--rule); color: var(--ink-soft);
+  }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn {
+    font: inherit; font-size: 0.75rem; background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px;
+  }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; letter-spacing: -0.015em; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    font-size: 0.79rem; color: var(--ink-soft); background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .sw-c { width: 16px; border-top: 2.2px dashed var(--infl); display: inline-block; }
+  .sw-e { width: 16px; border-top: 2.6px solid var(--state); display: inline-block; }
+  .sw-hi { width: 16px; border-top: 2.2px solid var(--flux); display: inline-block; }
+
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
+  .chip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; margin-right: 4px; }
+  button.chip {
+    font: inherit; font-size: 0.78rem; font-weight: 500; padding: 5px 11px;
+    border-radius: 999px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer;
+  }
+  button.chip:hover { border-color: var(--ink); }
+  button.chip.active { background: var(--ink); color: var(--paper-card); border-color: var(--ink); }
+
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 22px 0 10px; }
+  .section-head h2 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .section-head .hint { font-size: 0.82rem; color: var(--ink-soft); }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.45);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    font: inherit; font-size: 0.77rem; font-weight: 600;
+    padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--paper-card); color: var(--ink); cursor: pointer;
+  }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+
+  .pill {
+    font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid rgba(0,158,115,0.3);
+    background: var(--state-bg); color: #005b42;
+  }
+  .pill.warn { border-color: rgba(213,94,0,0.35); background: var(--flux-bg); color: #8c3d00; }
+
+  .dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 880px) { .dual-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 880px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 700; color: var(--ink-soft); margin-bottom: 6px;
+  }
+  canvas { display: block; width: 100%; }
+  #timeCanvas { height: 265px; }
+  #hystCanvas { height: 265px; }
+  #transitCanvas { height: 205px; }
+
+  .scrub-strip {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    border-top: 1px solid var(--rule); background: rgba(225, 234, 225, 0.35);
+    flex-wrap: wrap;
+  }
+  .scrub-strip input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--flux); cursor: pointer; }
+  .scrub-read { font-family: var(--mono); font-size: 0.77rem; color: var(--ink); min-width: 72px; }
+
+  .bet-card {
+    margin-top: 16px; padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96));
+    border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px;
+  }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt {
+    font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer;
+  }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card ul, .note-card ol { padding-left: 18px; margin: 4px 0 0; }
+  .note-card code { font-family: var(--mono); font-size: 0.78rem; background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-top: 6px; }
+  table.mini th, table.mini td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(43,38,32,0.1); }
+  table.mini th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+  .err-item {
+    display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem;
+    padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08);
+    background: rgba(238, 244, 238, 0.45); margin-bottom: 6px;
+  }
+  .err-badge {
+    font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px;
+  }
+  pre.code-snip {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 7px;
+    background: #2B2620; color: #EEF4EE; font-family: var(--mono);
+    font-size: 0.73rem; line-height: 1.5; overflow-x: auto;
+  }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mod-nav {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 10px; margin-top: 18px; padding: 12px 16px;
+    border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem;
+  }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav a:hover { color: var(--flux); }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part I · Foundations · Module 4 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part I, Module 4</div>
+      <h1>PD Building Blocks</h1>
+      <p class="subtitle">
+        Direct effects, effect compartments, indirect responses, and transit chains—all built from the exact boxes, flux forms, and baseline anchors of Modules 1–3. Scrub time to watch hysteresis loops unroll, then raise the dose 5× to see which delay shifts later.
+      </p>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><i class="sw-c"></i>Plasma C(t)</span>
+      <span class="leg-item"><i class="sw-e"></i>Response (1× dose)</span>
+      <span class="leg-item"><i class="sw-hi"></i>Response (5× dose)</span>
+    </div>
+  </header>
+
+  <div class="chip-bar">
+    <span class="chip-label">PD Block:</span>
+    <button class="chip" data-block="direct">Direct E<sub>max</sub></button>
+    <button class="chip" data-block="effect">Effect compartment</button>
+    <button class="chip active" data-block="idr1">IDR I (inhibit k<sub>in</sub>)</button>
+    <button class="chip" data-block="idr2">IDR II (inhibit k<sub>out</sub>)</button>
+    <button class="chip" data-block="idr3">IDR III (stim k<sub>in</sub>)</button>
+    <button class="chip" data-block="idr4">IDR IV (stim k<sub>out</sub>)</button>
+  </div>
+
+  <!-- BENCH A: HYSTERESIS LOOP TRACER -->
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn warn" id="btnCompare5x">Compare 1× vs. 5× dose</button>
+        <button class="btn" id="btnPlay">Play loop</button>
+      </div>
+      <span class="pill" id="peakPill">t_peak (1×) = — h</span>
+    </div>
+
+    <div class="dual-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span>Concentration &amp; Response Over Time</span>
+          <span id="timeNote">vertical dashed = response peak(s)</span>
+        </div>
+        <canvas id="timeCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title">
+          <span>Hysteresis Loop (Effect vs. Plasma C)</span>
+          <span id="loopNote">counterclockwise = delay</span>
+        </div>
+        <canvas id="hystCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="scrub-strip">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Scrub time:</span>
+      <input type="range" id="timeSlider" min="0" max="72" step="0.5" value="72">
+      <span class="scrub-read" id="timeRead">t = 72.0 h</span>
+    </div>
+  </div>
+
+  <!-- PREDICT FIRST -->
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;">
+      <span>Predict first</span>
+      <span></span>
+    </div>
+    <div class="bet-q">
+      At a single dose, both an <strong>effect compartment</strong> and an <strong>indirect response (IDR)</strong> model produce a counterclockwise hysteresis loop. If you raise the dose <strong>5×</strong> and the time of peak effect moves <strong>later</strong>, which block fits?
+    </div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">Indirect response (turnover delay scales with dose)</button>
+      <button class="bet-opt" data-ok="false">Effect compartment (distribution lag shifts later with dose)</button>
+      <button class="bet-opt" data-ok="false">Neither — peak time is always fixed for linear PK</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">
+      Click <code>Compare 5× dose</code> above, then flip between <code>Effect compartment</code> (peak time stays identical) and <code>IDR I</code> (peak shifts later). Multiple dose levels are how you tell the two delays apart.
+    </div>
+  </div>
+
+  <!-- BENCH B: TRANSIT COMPARTMENT CHAIN -->
+  <div class="section-head">
+    <h2><span class="sec-num">Bench B</span>Transit Compartments (Tunable Sharp Delay)</h2>
+    <span class="hint">Fixed mean transit time <code>MTT = n / k_tr = 12 h</code> — adding identical boxes sharpens the wave without moving its center</span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Boxes n:</span>
+        <input type="range" id="nSlider" min="1" max="8" step="1" value="4" style="accent-color:var(--flux);cursor:pointer;">
+        <span class="pill" id="nPill">n = 4 · k_tr = 0.33 /h</span>
+      </div>
+      <span style="font-size:0.78rem;color:var(--ink-soft);">dashed = n = 1 reference</span>
+    </div>
+    <div class="pane">
+      <canvas id="transitCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- WRITTEN FIELD NOTES (MINED FROM FULL M4_pd_blocks.tex + M04_idr.R) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 4">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>The four indirect response models</h3>
+      <p>From <code>M3</code> turnover with baseline anchor <code>k_in = k_out · R₀</code> (Sharma &amp; Jusko 1998):</p>
+      <table class="mini">
+        <thead><tr><th>Type</th><th>Acts on</th><th>Multiplier</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr><td><strong>I</strong></td><td><code>k_in</code></td><td>Inhibits (<code>1 − I_max·C/(IC₅₀+C)</code>)</td><td>Decreases</td></tr>
+          <tr><td><strong>II</strong></td><td><code>k_out</code></td><td>Inhibits (<code>1 − I_max·C/(IC₅₀+C)</code>)</td><td>Increases</td></tr>
+          <tr><td><strong>III</strong></td><td><code>k_in</code></td><td>Stimulates (<code>1 + S_max·C/(SC₅₀+C)</code>)</td><td>Increases</td></tr>
+          <tr><td><strong>IV</strong></td><td><code>k_out</code></td><td>Stimulates (<code>1 + S_max·C/(SC₅₀+C)</code>)</td><td>Decreases</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;">Response cannot move faster than <code>k_out</code> allows. Three layers sit between dose and effect: <strong>Exposure → Engagement → Response</strong>.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>How to choose &amp; receptor binding / TMDD</h3>
+      <table class="mini">
+        <thead><tr><th>Data pattern</th><th>Consider</th></tr></thead>
+        <tbody>
+          <tr><td>Effect peaks with plasma <code>C</code></td><td>Direct <code>E_max</code></td></tr>
+          <tr><td>Hysteresis; peak time fixed across doses</td><td>Effect compartment (Sheiner 1979)</td></tr>
+          <tr><td>Hysteresis; peak shifts later at higher dose</td><td>Indirect response (IDR I–IV)</td></tr>
+          <tr><td>Long, sharp delay</td><td>Transit chain (<code>MTT = n / k_tr</code>)</td></tr>
+          <tr><td>Dose-dependent PK + high-affinity target</td><td>TMDD (drug + target + complex)</td></tr>
+          <tr><td>Waning effect despite steady exposure</td><td>Tolerance or feedback</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;">Simple occupancy <code>Occ = C / (C + K_d)</code> assumes fast binding and drug in large excess over target; when a monoclonal antibody binds much of its target and internalizes, you need TMDD.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Distinguishing effect compartment and IDR from a single dose level.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Estimating <code>k_in</code> and <code>k_out</code> freely, so the placebo model drifts.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Placing the delay in the wrong process (distribution vs. turnover).</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Using simple occupancy when the target binds much of the drug.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Fitting IDR to a response that changes faster than <code>k_out</code> allows.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Picking the block that fits best rather than the one biology supports.</span></div>
+    </article>
+
+    <article class="card note-card">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§4</span>From scratch: IDR Type I + placebo check</h3>
+        <div class="btn-group">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav" aria-label="Module sequence">
+    <a href="m3-steady-states.html">← M3 · Steady states &amp; intuition</a>
+    <span style="font-weight:700;">M4 · PD building blocks</span>
+    <a href="m5-disease-cases.html">M5 · Disease case files →</a>
+  </nav>
+
+  <footer>
+    <span>Chloe George · Oral PK → IDR model.</span>
+    <span>References: Sheiner et al. 1979 · Sharma &amp; Jusko 1998.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  // Exact public parameters from M04_idr.R
+  const BASE = { ka: 1.0, CL: 5.0, V: 50.0, R0: 100.0, kout: 0.1, Imax: 0.8, IC50: 0.5, Smax: 1.5, SC50: 0.5, ke0: 0.12 };
+
+  const state = {
+    block: "idr1",
+    compare5x: false,
+    tMaxDraw: 72,
+    playing: false,
+    nTransit: 4,
+  };
+
+  function setupCanvas(el, hFixed) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    const h = hFixed || el.clientHeight || 220;
+    el.width = Math.round(w * dpr);
+    el.height = Math.round(h * dpr);
+    const ctx = el.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // RK4 simulation for any block at dose D over [0, 72] h
+  function simulate(block, dose) {
+    const dt = 0.1, tEnd = 72;
+    let Ag = dose, Ac = 0, Ce = 0, R = BASE.R0;
+    const kin = BASE.kout * BASE.R0;
+    const ke = BASE.CL / BASE.V;
+    const out = [];
+
+    function deriv(ag, ac, ce, r) {
+      const C = Math.max(0, ac / BASE.V);
+      const inh = 1 - (BASE.Imax * C) / (BASE.IC50 + C);
+      const stim = 1 + (BASE.Smax * C) / (BASE.SC50 + C);
+      let dR = 0;
+      if (block === "idr1") dR = kin * inh - BASE.kout * r;
+      else if (block === "idr2") dR = kin - BASE.kout * inh * r;
+      else if (block === "idr3") dR = kin * stim - BASE.kout * r;
+      else if (block === "idr4") dR = kin - BASE.kout * stim * r;
+      return [-BASE.ka * ag, BASE.ka * ag - ke * ac, BASE.ke0 * (C - ce), dR];
+    }
+
+    for (let i = 0; i <= Math.round(tEnd / dt); i++) {
+      const t = i * dt;
+      const C = Math.max(0, Ac / BASE.V);
+      let E;
+      if (block === "direct") E = (BASE.Imax * C) / (BASE.IC50 + C) * 80;
+      else if (block === "effect") E = (BASE.Imax * Ce) / (BASE.IC50 + Ce) * 80;
+      else E = R;
+
+      // Keep dense 0.1 h samples during the rapid absorption upstroke so Direct E_max collapses seamlessly
+      if (i <= 50 || i % 3 === 0) out.push({ t, C, E });
+
+      const k1 = deriv(Ag, Ac, Ce, R);
+      const k2 = deriv(Ag + 0.5*dt*k1[0], Ac + 0.5*dt*k1[1], Ce + 0.5*dt*k1[2], R + 0.5*dt*k1[3]);
+      const k3 = deriv(Ag + 0.5*dt*k2[0], Ac + 0.5*dt*k2[1], Ce + 0.5*dt*k2[2], R + 0.5*dt*k2[3]);
+      const k4 = deriv(Ag + dt*k3[0], Ac + dt*k3[1], Ce + dt*k3[2], R + dt*k3[3]);
+      Ag += (dt/6)*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+      Ac += (dt/6)*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+      Ce += (dt/6)*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+      R  += (dt/6)*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);
+    }
+    return out;
+  }
+
+  function findPeakTime(arr, isDrop) {
+    let bestIdx = 0;
+    for (let i = 1; i < arr.length; i++) {
+      if (isDrop ? arr[i].E < arr[bestIdx].E : arr[i].E > arr[bestIdx].E) bestIdx = i;
+    }
+    return arr[bestIdx].t;
+  }
+
+  function drawBenchA() {
+    const s1 = simulate(state.block, 100);
+    const s5 = simulate(state.block, 500);
+    const isDrop = state.block === "idr1" || state.block === "idr4";
+    const tp1 = findPeakTime(s1, isDrop);
+    const tp5 = findPeakTime(s5, isDrop);
+
+    const pill = document.getElementById("peakPill");
+    if (state.compare5x) {
+      const shift = Math.abs(tp5 - tp1);
+      pill.className = "pill" + (shift >= 1.5 ? " warn" : "");
+      pill.textContent = `t_peak: 1× = ${tp1.toFixed(1)} h · 5× = ${tp5.toFixed(1)} h` + (shift >= 1.5 ? " · shifts later" : " · fixed");
+    } else {
+      pill.className = "pill";
+      pill.textContent = `t_peak (1×) = ${tp1.toFixed(1)} h · PK peak ≈ 2.2 h`;
+    }
+
+    document.getElementById("loopNote").textContent =
+      state.block === "direct" ? "collapses to a single curve (no delay)" : "counterclockwise loop = delay";
+
+    const vis1 = s1.filter(d => d.t <= state.tMaxDraw);
+    const vis5 = s5.filter(d => d.t <= state.tMaxDraw);
+
+    // Normalize both curves to their own max deviation so time course reads effortlessly
+    const eVals = [...s1.map(d => d.E), ...(state.compare5x ? s5.map(d => d.E) : [])];
+    const eMin = Math.min(...eVals) - 5, eMax = Math.max(...eVals) + 5;
+    const cMax = Math.max(...s1.map(d => d.C)) * 1.1;
+
+    // 1. Time course
+    const cvT = setupCanvas(document.getElementById("timeCanvas"), 265);
+    const ctxT = cvT.ctx, wt = cvT.w, ht = cvT.h;
+    ctxT.fillStyle = P.paper; ctxT.fillRect(0, 0, wt, ht);
+    const pad = { l: 44, r: 16, t: 16, b: 32 };
+    const pw = wt - pad.l - pad.r, ph = ht - pad.t - pad.b;
+    const tx = t => pad.l + (t / 72) * pw;
+    const tyE = e => pad.t + ph - ((e - eMin) / (eMax - eMin)) * ph;
+    const tyC = c => pad.t + ph - (c / cMax) * ph;
+
+    IC.inkStroke(ctxT, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.4, passes: 1, seed: 3,
+    });
+    ctxT.fillStyle = P.inkSoft; ctxT.font = '500 10px ui-monospace, Menlo, monospace';
+    ctxT.textAlign = "right";
+    ctxT.fillText(Math.round(eMax - 5).toString(), pad.l - 6, pad.t + 8);
+    ctxT.fillText(Math.round(eMin + 5).toString(), pad.l - 6, pad.t + ph);
+    ctxT.textAlign = "center";
+    [0, 24, 48, 72].forEach(t => ctxT.fillText(t + " h", tx(t), pad.t + ph + 14));
+
+    // Peak marker lines
+    ctxT.save(); ctxT.setLineDash([3, 3]); ctxT.lineWidth = 1.3;
+    ctxT.strokeStyle = P.state;
+    ctxT.beginPath(); ctxT.moveTo(tx(tp1), pad.t); ctxT.lineTo(tx(tp1), pad.t + ph); ctxT.stroke();
+    if (state.compare5x) {
+      ctxT.strokeStyle = P.flux;
+      ctxT.beginPath(); ctxT.moveTo(tx(tp5), pad.t); ctxT.lineTo(tx(tp5), pad.t + ph); ctxT.stroke();
+    }
+    ctxT.restore();
+
+    // Plasma C(t) dashed gray
+    ctxT.save(); ctxT.strokeStyle = P.infl; ctxT.lineWidth = 1.9; ctxT.setLineDash([6, 4]);
+    ctxT.beginPath(); vis1.forEach((d, i) => i ? ctxT.lineTo(tx(d.t), tyC(d.C)) : ctxT.moveTo(tx(d.t), tyC(d.C)));
+    ctxT.stroke(); ctxT.restore();
+
+    // 5x Response orange
+    if (state.compare5x) {
+      ctxT.strokeStyle = P.flux; ctxT.lineWidth = 2.1;
+      ctxT.beginPath(); vis5.forEach((d, i) => i ? ctxT.lineTo(tx(d.t), tyE(d.E)) : ctxT.moveTo(tx(d.t), tyE(d.E)));
+      ctxT.stroke();
+    }
+    // 1x Response teal
+    ctxT.strokeStyle = P.state; ctxT.lineWidth = 2.6;
+    ctxT.beginPath(); vis1.forEach((d, i) => i ? ctxT.lineTo(tx(d.t), tyE(d.E)) : ctxT.moveTo(tx(d.t), tyE(d.E)));
+    ctxT.stroke();
+
+    if (vis1.length) {
+      const last = vis1[vis1.length - 1];
+      ctxT.beginPath(); ctxT.arc(tx(last.t), tyE(last.E), 6, 0, Math.PI * 2);
+      ctxT.fillStyle = "#F6E27A"; ctxT.fill(); ctxT.strokeStyle = P.ink; ctxT.lineWidth = 1.8; ctxT.stroke();
+    }
+
+    // 2. Hysteresis loop (Effect vs Plasma C)
+    const cvH = setupCanvas(document.getElementById("hystCanvas"), 265);
+    const ctxH = cvH.ctx, wh = cvH.w, hh = cvH.h;
+    ctxH.fillStyle = P.paper; ctxH.fillRect(0, 0, wh, hh);
+    const padH = { l: 44, r: 16, t: 16, b: 32 };
+    const pwh = wh - padH.l - padH.r, phh = hh - padH.t - padH.b;
+    const hCMax = (state.compare5x ? Math.max(...s5.map(d => d.C)) : Math.max(...s1.map(d => d.C))) * 1.08;
+    const hx = c => padH.l + (c / hCMax) * pwh;
+    const hy = e => padH.t + phh - ((e - eMin) / (eMax - eMin)) * phh;
+
+    IC.inkStroke(ctxH, [[padH.l, padH.t], [padH.l, padH.t + phh], [padH.l + pwh, padH.t + phh]], {
+      color: P.ink, width: 1.4, passes: 1, seed: 7,
+    });
+    ctxH.fillStyle = P.inkSoft; ctxH.font = '500 10px ui-monospace, Menlo, monospace';
+    ctxH.textAlign = "right";
+    ctxH.fillText(Math.round(eMax - 5).toString(), padH.l - 6, padH.t + 8);
+    ctxH.fillText(Math.round(eMin + 5).toString(), padH.l - 6, padH.t + phh);
+    ctxH.textAlign = "center";
+    ctxH.fillText("0", padH.l, padH.t + phh + 14);
+    ctxH.fillText(hCMax.toFixed(1), padH.l + pwh - 6, padH.t + phh + 14);
+    ctxH.fillStyle = P.ink; ctxH.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctxH.fillText("Plasma concentration C", padH.l + pwh / 2, hh - 6);
+
+    if (state.compare5x) {
+      ctxH.strokeStyle = P.flux; ctxH.lineWidth = 2.0;
+      ctxH.beginPath(); vis5.forEach((d, i) => i ? ctxH.lineTo(hx(d.C), hy(d.E)) : ctxH.moveTo(hx(d.C), hy(d.E)));
+      ctxH.stroke();
+    }
+    ctxH.strokeStyle = P.state; ctxH.lineWidth = 2.6;
+    ctxH.beginPath(); vis1.forEach((d, i) => i ? ctxH.lineTo(hx(d.C), hy(d.E)) : ctxH.moveTo(hx(d.C), hy(d.E)));
+    ctxH.stroke();
+
+    if (vis1.length) {
+      const last = vis1[vis1.length - 1];
+      ctxH.beginPath(); ctxH.arc(hx(last.C), hy(last.E), 6.5, 0, Math.PI * 2);
+      ctxH.fillStyle = "#F6E27A"; ctxH.fill(); ctxH.strokeStyle = P.ink; ctxH.lineWidth = 1.9; ctxH.stroke();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // BENCH B: TRANSIT COMPARTMENT CHAIN (Erlang distribution, MTT = 12 h)
+  // ---------------------------------------------------------------------------
+  function fact(k) { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; }
+  function transitOut(t, n, mtt = 12) {
+    const ktr = n / mtt;
+    return ktr * Math.pow(ktr * t, n - 1) * Math.exp(-ktr * t) / fact(n - 1);
+  }
+  function drawTransit() {
+    const n = state.nTransit;
+    const mtt = 12;
+    document.getElementById("nPill").textContent = `n = ${n} · k_tr = ${(n / mtt).toFixed(2)} /h`;
+    const cv = setupCanvas(document.getElementById("transitCanvas"), 205);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 44, r: 18, t: 18, b: 32 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tMax = 36, yMax = 0.11;
+    const tx = t => pad.l + (t / tMax) * pw;
+    const ty = y => pad.t + ph - Math.min(1, y / yMax) * ph;
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.4, passes: 1, seed: 11,
+    });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "center";
+    [0, 12, 24, 36].forEach(t => ctx.fillText(t + " h", tx(t), pad.t + ph + 14));
+    IC.inkStroke(ctx, [[tx(12), pad.t], [tx(12), pad.t + ph]], {
+      color: P.infl, width: 1.1, dash: [3, 3], passes: 1, seed: 2,
+    });
+    ctx.fillText("MTT = 12 h", tx(12), pad.t + 10);
+
+    // n = 1 reference dashed
+    ctx.save(); ctx.strokeStyle = P.infl; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const t = (tMax * i) / 120;
+      if (i === 0) ctx.moveTo(tx(t), ty(transitOut(t, 1, mtt)));
+      else ctx.lineTo(tx(t), ty(transitOut(t, 1, mtt)));
+    }
+    ctx.stroke(); ctx.restore();
+
+    // Active n curve
+    ctx.strokeStyle = P.state; ctx.lineWidth = 2.7;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const t = (tMax * i) / 120;
+      if (i === 0) ctx.moveTo(tx(t), ty(transitOut(t, n, mtt)));
+      else ctx.lineTo(tx(t), ty(transitOut(t, n, mtt)));
+    }
+    ctx.stroke();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Events & Animation
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll("[data-block]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.block = btn.dataset.block;
+      document.querySelectorAll("[data-block]").forEach(b => b.classList.toggle("active", b === btn));
+      drawBenchA();
+    });
+  });
+
+  document.getElementById("btnCompare5x").addEventListener("click", e => {
+    state.compare5x = !state.compare5x;
+    e.currentTarget.classList.toggle("active", state.compare5x);
+    drawBenchA();
+  });
+
+  document.getElementById("timeSlider").addEventListener("input", e => {
+    state.tMaxDraw = parseFloat(e.target.value);
+    document.getElementById("timeRead").textContent = `t = ${state.tMaxDraw.toFixed(1)} h`;
+    drawBenchA();
+  });
+
+  document.getElementById("btnPlay").addEventListener("click", e => {
+    state.playing = !state.playing;
+    if (state.playing && state.tMaxDraw >= 71.5) state.tMaxDraw = 0;
+    e.currentTarget.textContent = state.playing ? "Pause loop" : "Play loop";
+    e.currentTarget.classList.toggle("active", state.playing);
+  });
+
+  document.getElementById("nSlider").addEventListener("input", e => {
+    state.nTransit = parseInt(e.target.value, 10);
+    drawTransit();
+  });
+
+  document.querySelectorAll("#betOpts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+      btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+      document.getElementById("betReveal").classList.add("show");
+    });
+  });
+
+  const SNIPPETS = {
+    r: `# Indirect response type I + placebo check (from M04_idr.R)
+idr1 <- function(t, y, p) with(as.list(c(y, p)), {
+  C   <- Ac / V                       # plasma concentration
+  kin <- kout * R0                    # baseline anchor
+  inh <- 1 - Imax * C / (IC50 + C)    # drug multiplier on production
+  list(c(-ka * Ag,                    # gut
+         ka * Ag - (CL / V) * Ac,     # central
+         kin * inh - kout * R))       # response
+})
+p <- c(ka = 1, CL = 5, V = 50, R0 = 100, kout = 0.1, Imax = 0.8, IC50 = 0.5)`,
+    py: `# Indirect response type I (exact twin of M04_idr.R)
+def idr1(t, y, p):
+    Ag, Ac, R = y
+    C   = Ac / p["V"]
+    kin = p["kout"] * p["R0"]
+    inh = 1 - p["Imax"] * C / (p["IC50"] + C)
+    return [-p["ka"] * Ag,
+            p["ka"] * Ag - (p["CL"] / p["V"]) * Ac,
+            kin * inh - p["kout"] * R]`,
+  };
+  const codeSnip = document.getElementById("codeSnip");
+  codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+      codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+    });
+  });
+
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  let lastTs = 0;
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (state.playing) {
+      state.tMaxDraw += dt * 16;
+      if (state.tMaxDraw >= 72) {
+        state.tMaxDraw = 72;
+        state.playing = false;
+        const b = document.getElementById("btnPlay");
+        b.textContent = "Play loop"; b.classList.remove("active");
+      }
+      document.getElementById("timeSlider").value = String(state.tMaxDraw);
+      document.getElementById("timeRead").textContent = `t = ${state.tMaxDraw.toFixed(1)} h`;
+      drawBenchA();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener("resize", () => { drawBenchA(); drawTransit(); });
+  drawBenchA();
+  drawTransit();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

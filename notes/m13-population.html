@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M13 · Population (NLME) Models — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>try{if(localStorage.getItem("font-choice")==="dyslexic")document.documentElement.classList.add("font-dyslexic");}catch(e){}</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root{--paper:#EEF4EE;--paper-card:#F9FCF9;--paper-deep:#E1EAE1;--ink:#2B2620;--ink-soft:#635A4F;--state:#009E73;--state-bg:rgba(0,158,115,0.11);--flux:#D55E00;--flux-bg:rgba(213,94,0,0.11);--infl:#8C8579;--rule:rgba(43,38,32,0.16);--sans:Montserrat,"Avenir Next","Segoe UI",system-ui,sans-serif;--math:"Euler",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  html.font-dyslexic{--sans:"OpenDyslexic",Montserrat,"Segoe UI",system-ui,sans-serif;}
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.48;}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 20px 48px;}
+  .top-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:0.78rem;padding:0 0 12px;margin-bottom:10px;border-bottom:1px dashed var(--rule);color:var(--ink-soft);}
+  .top-nav a{color:var(--ink);text-decoration:none;font-weight:600;}
+  .font-btn{font:inherit;font-size:0.75rem;background:var(--paper-card);border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:var(--ink-soft);cursor:pointer;}
+  .font-btn[aria-pressed="true"]{border-color:var(--state);color:#005b42;font-weight:600;}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);margin-bottom:18px;}
+  .kicker{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:3px;}
+  h1{font-size:clamp(1.4rem,2.5vw,1.9rem);margin:0;font-weight:700;display:inline-block;}
+  h1::after{content:"";display:block;height:3px;margin-top:3px;background:var(--ink);border-radius:2px;opacity:0.85;transform:rotate(-0.35deg);}
+  .subtitle{margin:6px 0 0;font-size:0.9rem;color:var(--ink-soft);max-width:720px;}
+  .card{background:var(--paper-card);border:1.25px solid var(--rule);border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.06);overflow:hidden;}
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--rule);background:rgba(225, 234, 225,0.45);}
+  button.btn{font:inherit;font-size:0.77rem;font-weight:600;padding:5px 11px;border-radius:6px;border:1px solid var(--rule);background:var(--paper-card);color:var(--ink);cursor:pointer;}
+  button.btn.active{background:var(--state);color:#fff;border-color:var(--state);}
+  button.btn.warn{border-color:rgba(213,94,0,0.45);background:var(--flux-bg);color:#9e4500;}
+  button.btn.warn.active{background:var(--flux);color:#fff;border-color:var(--flux);}
+  .pill{font-family:var(--mono);font-size:0.73rem;padding:3px 10px;border-radius:999px;border:1px solid rgba(0,158,115,0.3);background:var(--state-bg);color:#005b42;}
+  .pill.warn{border-color:rgba(213,94,0,0.35);background:var(--flux-bg);color:#8c3d00;}
+  .dual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  @media(max-width:880px){.dual-grid{grid-template-columns:1fr;}}
+  .pane{padding:14px;} .pane+.pane{border-left:1px solid var(--rule);}
+  @media(max-width:880px){.pane+.pane{border-left:none;border-top:1px solid var(--rule);}}
+  .pane-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:0.73rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;color:var(--ink-soft);margin-bottom:6px;}
+  .pane-title span:last-child{text-transform:none;letter-spacing:0;font-weight:500;}
+  canvas{display:block;width:100%;height:265px;}
+  .bet-card{margin-top:16px;padding:14px 16px;background:linear-gradient(180deg,rgba(246,226,122,0.22),rgba(249, 252, 249,0.96));border:1.2px solid rgba(185,145,30,0.36);border-radius:10px;}
+  .bet-q{font-size:0.9rem;font-weight:600;margin:4px 0 9px;}
+  .bet-opts{display:flex;flex-wrap:wrap;gap:8px;}
+  button.bet-opt{font:inherit;font-size:0.81rem;padding:7px 12px;border-radius:7px;border:1px solid var(--rule);background:rgba(255,255,255,0.78);color:var(--ink);cursor:pointer;}
+  button.bet-opt.correct{border-color:var(--state);background:var(--state-bg);color:#00573f;font-weight:600;}
+  button.bet-opt.wrong{border-color:var(--flux);background:var(--flux-bg);color:#8c3d00;}
+  .bet-reveal{margin-top:9px;font-size:0.83rem;padding-top:8px;border-top:1px dashed var(--rule);display:none;}
+  .bet-reveal.show{display:block;}
+  .sec-num{color:var(--flux);font-family:var(--mono);font-size:0.84rem;margin-right:6px;}
+  .notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px;}
+  @media(max-width:860px){.notes-grid{grid-template-columns:1fr;}}
+  .note-card{padding:15px 17px;} .note-card h3{font-size:0.95rem;margin:0 0 7px;font-weight:700;}
+  .note-card p,.note-card li{font-size:0.85rem;margin:0 0 6px;}
+  .note-card code{font-family:var(--mono);font-size:0.78rem;background:rgba(225, 234, 225,0.75);padding:1px 4px;border-radius:3px;}
+  .math-eq{font-family:var(--math);font-size:0.94rem;background:rgba(238, 244, 238,0.65);border-left:3px solid var(--state);padding:7px 11px;border-radius:4px;margin:7px 0;}
+  .err-item{display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;padding:6px 8px;border-radius:6px;border:1px solid rgba(43,38,32,0.08);background:rgba(238, 244, 238,0.45);margin-bottom:6px;}
+  .err-badge{font-size:0.67rem;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--flux-bg);color:#9e4500;white-space:nowrap;margin-top:1px;}
+  pre.code-snip{margin:8px 0 0;padding:10px 12px;border-radius:7px;background:#2B2620;color:#EEF4EE;font-family:var(--mono);font-size:0.73rem;line-height:1.5;overflow-x:auto;}
+  .code-tabs{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .mod-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;padding:12px 16px;border:1px solid var(--rule);border-radius:9px;background:var(--paper-card);font-size:0.79rem;}
+  .mod-nav a{color:var(--ink);text-decoration:none;font-weight:600;}
+  footer{margin-top:16px;font-size:0.75rem;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div><a href="index.html">← Back to Notes</a><span style="margin:0 8px;opacity:0.4;">·</span><span>Part III · Interrogation &amp; Scale · Module 13 of 15</span></div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part III, Module 13</div>
+      <h1>Population (NLME) Models</h1>
+      <p class="subtitle">From one patient to twelve—fit all individuals simultaneously with a two-level hierarchical model. Toggle sparse sampling to physically watch empirical Bayes estimates shrink toward the typical value, then inspect the Visual Predictive Check.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn active" id="bDense">Dense (8 / pt)</button>
+        <button class="btn warn" id="bSparse">Sparse (1 / pt)</button>
+        <button class="btn" id="bRedraw">New noise draw</button>
+        <button class="btn" id="bVpcOk">VPC: Good ω</button>
+        <button class="btn warn" id="bVpcBad">VPC: Narrow ω</button>
+      </div>
+      <span class="pill" id="shPill">η-shrinkage = 0.04</span>
+    </div>
+    <div class="dual-grid">
+      <div class="pane">
+        <div class="pane-title"><span>Shrinkage of Individual EBEs (12 Patients)</span><span>teal = true θᵢ · orange = shrunk EBE</span></div>
+        <canvas id="shCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span>Visual Predictive Check (VPC)</span><span>shaded = 5th–95th sim · lines = obs</span></div>
+        <canvas id="vpcCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="bet-card">
+    <div style="font-size:0.73rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;color:#7d5f0b;">Predict first</div>
+    <div class="bet-q">A patient in your study has only <strong>1 sparse sample</strong>, so their η-shrinkage jumps to <strong>0.55 (55%)</strong>. What happens if you plot their empirical Bayes estimates (EBEs) against covariates like body weight?</div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">You risk fake or obscured covariate trends because everyone is pulled toward the population mean</button>
+      <button class="bet-opt" data-ok="false">Shrinkage makes covariate discovery cleaner and more accurate</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">EBE-based diagnostics become unreliable once shrinkage passes ~20–30% (Savic &amp; Karlsson 2009). Always test covariates directly inside the NLME likelihood.</div>
+  </div>
+
+  <section class="notes-grid">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Hierarchical model &amp; digital twins</h3>
+      <div class="math-eq">zᵢⱼ = y(tᵢⱼ; θᵢ) + εᵢⱼ &nbsp;&nbsp;|&nbsp;&nbsp; θᵢ = θ_pop · exp(ηᵢ), &nbsp; ηᵢ ~ N(0, Ω)</div>
+      <ul>
+        <li><strong>Three approaches:</strong> naive pooled (ignores patients) · two-stage (needs rich data) · <strong>NLME</strong> (fits everyone at once, works sparsely).</li>
+        <li><strong>Likelihood approximations:</strong> FO, FOCE/Laplace, SAEM, Bayesian MCMC.</li>
+        <li><strong>Digital twins:</strong> the population model is the prior for a new patient; a few individual samples yield their EBE <code>η̂ᵢ</code> to predict new doses.</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Pooling data from different patients as if from one individual.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Confusing <code>ω</code> (between-patient variability) with uncertainty in <code>θ_pop</code>.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Adding random effects to parameters sparse data cannot inform.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Relying on EBE plots when shrinkage exceeds ~20–30%.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Selecting covariates without biological rationale.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Skipping VPCs or simulation-based diagnostics.</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column:1/-1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§3</span>From scratch: NLME &amp; η-shrinkage (from M13_population.R)</h3>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav">
+    <a href="m12-identifiability.html">← M12 · Identifiability</a>
+    <span style="font-weight:700;">M13 · Population (NLME) models</span>
+    <a href="m14-credibility.html">M14 · Credibility &amp; V&amp;V 40 →</a>
+  </nav>
+  <footer>
+    <span>Chloe George · Simulated 12-patient cohort.</span>
+    <span>References: Sheiner &amp; Beal 1980 · Savic &amp; Karlsson 2009. Software: NONMEM, Monolix, Phoenix NLME, nlmixr2, Torsten.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas, P = IC.PALETTE;
+  const state = { sparse: false, vpcBad: false, seed: 42 };
+  const TRUE_ETA = [-0.42, -0.28, -0.21, -0.14, -0.09, -0.03, 0.04, 0.11, 0.18, 0.25, 0.31, 0.40];
+  const OMEGA = 0.25, SIGMA = 0.85;
+  const bioEta = (t, eta) => {
+    const ka = 0.30, ke = 1.20, c = 80 * (ka / (ke - ka)) * (Math.exp(-ka * t) - Math.exp(-ke * t));
+    const im = Math.min(0.95, 0.55 * Math.exp(eta));
+    return 20 * (1 - im * c / (c + 1.9));
+  };
+  function gauss(rng) { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // Real 1D Empirical Bayes (MAP) estimation of eta_i from each patient's simulated observations
+  function estimateEBEs() {
+    const rng = IC.mulberry32(state.seed);
+    const times = state.sparse ? [13.0] : [1, 2, 3, 5, 7, 10, 14, 18];
+    return TRUE_ETA.map(trueEta => {
+      const obs = times.map(t => ({ t, y: bioEta(t, trueEta) + SIGMA * gauss(rng) }));
+      const obj = eta => {
+        let sse = 0;
+        for (const o of obs) { const r = o.y - bioEta(o.t, eta); sse += r * r; }
+        return 0.5 * sse / (SIGMA * SIGMA) + 0.5 * (eta * eta) / (OMEGA * OMEGA);
+      };
+      // Golden-section search on [-1.0, 1.0]
+      let a = -1.0, b = 1.0;
+      const phi = 0.6180339887;
+      for (let k = 0; k < 28; k++) {
+        const c = b - phi * (b - a), d = a + phi * (b - a);
+        if (obj(c) < obj(d)) b = d; else a = c;
+      }
+      return 0.5 * (a + b);
+    });
+  }
+
+  function setup(el, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    const ctx = el.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function sd(arr) { const m = arr.reduce((a, b) => a + b, 0) / arr.length; return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / (arr.length - 1)); }
+
+  function drawShrink() {
+    const ebes = estimateEBEs();
+    const shrink = Math.max(0, 1 - sd(ebes) / OMEGA);
+    const pill = document.getElementById("shPill");
+    pill.className = "pill" + (shrink > 0.25 ? " warn" : "");
+    pill.textContent = `η-shrinkage = ${shrink.toFixed(2)}` + (shrink > 0.25 ? " (high shrinkage (> 25%))" : " (low shrinkage)");
+
+    const cv = setup(document.getElementById("shCanvas"), 265);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 42, r: 22, t: 18, b: 30 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = e => pad.l + ((e + 0.52) / 1.04) * pw;
+    IC.inkStroke(ctx, [[tx(0), pad.t], [tx(0), pad.t + ph]], { color: P.infl, width: 1.5, dash: [5, 4], passes: 1, seed: 3 });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace'; ctx.textAlign = "center";
+    ctx.fillText("typical (η = 0)", tx(0), pad.t - 4);
+    [-0.4, 0, 0.4].forEach(v => ctx.fillText(v.toFixed(1), tx(v), pad.t + ph + 14));
+
+    TRUE_ETA.forEach((tr, i) => {
+      const eb = ebes[i];
+      const y = pad.t + (i + 0.5) * (ph / 12);
+      ctx.strokeStyle = "rgba(43,38,32,0.28)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx(tr), y); ctx.lineTo(tx(eb), y); ctx.stroke();
+      ctx.fillStyle = P.state; ctx.beginPath(); ctx.arc(tx(tr), y, 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = P.flux; ctx.beginPath(); ctx.arc(tx(eb), y, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = P.inkSoft; ctx.font = '500 9.5px ui-monospace, Menlo, monospace'; ctx.textAlign = "right";
+      ctx.fillText("P" + (i + 1), pad.l - 6, y + 3);
+    });
+  }
+
+  function drawVPC() {
+    const cv = setup(document.getElementById("vpcCanvas"), 265);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 42, r: 16, t: 18, b: 30 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((y - 6) / (23 - 6)) * ph;
+    const bio = (t, mult) => {
+      const ka = 0.30, ke = 1.20, c = 80 * (ka / (ke - ka)) * (Math.exp(-ka * t) - Math.exp(-ke * t));
+      return 20 * (1 - (0.55 * mult) * c / (c + 1.9));
+    };
+    const tg = Array.from({ length: 49 }, (_, i) => (24 * i) / 48);
+    const bandW = state.vpcBad ? 0.45 : 1.0;
+
+    ctx.fillStyle = "rgba(0,158,115,0.16)";
+    ctx.beginPath();
+    tg.forEach((t, i) => { const y = bio(t, Math.exp(-0.42 * bandW)); if (!i) ctx.moveTo(tx(t), ty(y)); else ctx.lineTo(tx(t), ty(y)); });
+    for (let i = tg.length - 1; i >= 0; i--) ctx.lineTo(tx(tg[i]), ty(bio(tg[i], Math.exp(0.42 * bandW))));
+    ctx.closePath(); ctx.fill();
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.4, passes: 1, seed: 7 });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace'; ctx.textAlign = "right";
+    [8, 14, 20].forEach(v => ctx.fillText(String(v), pad.l - 6, ty(v) + 3));
+    ctx.textAlign = "center"; [0, 6, 12, 18, 24].forEach(t => ctx.fillText(t + " h", tx(t), pad.t + ph + 14));
+
+    // Observed percentiles (fixed truth)
+    [Math.exp(-0.40), 1.0, Math.exp(0.40)].forEach((m, idx) => {
+      ctx.save(); ctx.strokeStyle = state.vpcBad && idx !== 1 ? P.flux : P.ink;
+      ctx.lineWidth = idx === 1 ? 2.4 : 1.8;
+      if (idx !== 1) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); tg.forEach((t, i) => i ? ctx.lineTo(tx(t), ty(bio(t, m))) : ctx.moveTo(tx(t), ty(bio(t, m))));
+      ctx.stroke(); ctx.restore();
+    });
+    if (state.vpcBad) {
+      ctx.fillStyle = P.flux; ctx.font = '700 10.5px Montserrat, sans-serif'; ctx.textAlign = "center";
+      ctx.fillText("observed percentiles outside ribbon", pad.l + pw / 2, pad.t + 14);
+    }
+  }
+
+  const bDense = document.getElementById("bDense"), bSparse = document.getElementById("bSparse");
+  const bVpcOk = document.getElementById("bVpcOk"), bVpcBad = document.getElementById("bVpcBad");
+  bDense.addEventListener("click", () => { state.sparse = false; bDense.classList.add("active"); bSparse.classList.remove("active"); drawShrink(); });
+  bSparse.addEventListener("click", () => { state.sparse = true; bSparse.classList.add("active"); bDense.classList.remove("active"); drawShrink(); });
+  document.getElementById("bRedraw").addEventListener("click", () => { state.seed += 17; drawShrink(); });
+  bVpcOk.addEventListener("click", () => { state.vpcBad = false; bVpcOk.classList.add("active"); bVpcBad.classList.remove("active"); drawVPC(); });
+  bVpcBad.addEventListener("click", () => { state.vpcBad = true; bVpcBad.classList.add("active"); bVpcOk.classList.remove("active"); drawVPC(); });
+  document.querySelectorAll("#betOpts button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+    document.getElementById("betReveal").classList.add("show");
+  }));
+  const SNIPPETS = {
+    r: `# NLME fit + eta-shrinkage (adapted from M13_population.R)
+library(nlme)
+fit <- nlme(y ~ bio_log(time_h, lImax, lkca), data = d,
+            fixed  = lImax + lkca ~ 1,
+            random = pdDiag(lImax + lkca ~ 1),
+            start  = c(lImax = log(0.55), lkca = log(0.30)))
+eta <- ranef(fit)
+omega <- as.numeric(VarCorr(fit)[1:2, "StdDev"])
+shrink <- 1 - apply(eta, 2, sd) / omega`,
+    py: `# Production NLME tools: nlmixr2, NONMEM, Monolix, Phoenix NLME, Stan/Torsten
+# Shrinkage formula for any empirical Bayes estimates eta_hat:
+shrink = 1.0 - np.std(eta_hat, ddof=1, axis=0) / omega`,
+  };
+  const codeSnip = document.getElementById("codeSnip"); codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+    codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+  }));
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFont() { const on = document.documentElement.classList.contains("font-dyslexic"); fontBtn.setAttribute("aria-pressed", on?"true":"false"); fontBtn.textContent = (on?"\u2713 ":"")+"Dyslexia-friendly font"; }
+  fontBtn.addEventListener("click", () => { const on = document.documentElement.classList.toggle("font-dyslexic"); try { localStorage.setItem("font-choice", on?"dyslexic":"default"); } catch(e){} syncFont(); });
+  syncFont();
+  window.addEventListener("resize", () => { drawShrink(); drawVPC(); });
+  drawShrink(); drawVPC();
+})();
+</script>
+</body>
+</html>

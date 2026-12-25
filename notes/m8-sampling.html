@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M8 · Sampling Parameter Space — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE; --paper-card: #F9FCF9; --paper-deep: #E1EAE1;
+    --ink: #2B2620; --ink-soft: #635A4F;
+    --state: #009E73; --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00; --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579; --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .font-btn { font: inherit; font-size: 0.75rem; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); cursor: pointer; }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px; }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 22px 0 10px; }
+  .section-head h2 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--rule); background: rgba(225, 234, 225, 0.45); }
+  button.btn { font: inherit; font-size: 0.77rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  .pill { font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(0,158,115,0.3); background: var(--state-bg); color: #005b42; }
+  .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 860px) { .tri-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 860px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title { display: flex; justify-content: space-between; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  canvas { display: block; width: 100%; height: 225px; }
+  #vpopCanvas { height: 210px; }
+  .bet-card { margin-top: 16px; padding: 14px 16px; background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96)); border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px; }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt { font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card code { font-family: var(--mono); font-size: 0.78rem; background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 0.79rem; margin-top: 6px; }
+  table.mini th, table.mini td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(43,38,32,0.1); }
+  table.mini th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+  .err-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08); background: rgba(238, 244, 238, 0.45); margin-bottom: 6px; }
+  .err-badge { font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px; }
+  pre.code-snip { margin: 8px 0 0; padding: 10px 12px; border-radius: 7px; background: #2B2620; color: #EEF4EE; font-family: var(--mono); font-size: 0.73rem; line-height: 1.5; overflow-x: auto; }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav">
+    <div><a href="index.html">← Back to Notes</a><span style="margin:0 8px;opacity:0.4;">·</span><span>Part II · Calibration &amp; Uncertainty · Module 8 of 15</span></div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part II, Module 8</div>
+      <h1>Sampling Parameter Space</h1>
+      <p class="subtitle">A 10-parameter grid with 10 points each takes 10 billion runs (~300 years). Compare Monte Carlo, Latin Hypercube Sampling (LHS), and low-discrepancy quasi-random sequences side by side—then launch a virtual cohort.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Samples N:</span>
+        <input type="range" id="nSlider" min="8" max="128" step="8" value="16" style="accent-color:var(--flux);cursor:pointer;">
+        <span class="pill" id="nPill">N = 16</span>
+        <button class="btn" id="btnRedraw">New random seed</button>
+      </div>
+      <span style="font-size:0.76rem;color:var(--ink-soft);">tick marks on axes = 1D projections</span>
+    </div>
+    <div class="tri-grid">
+      <div class="pane"><div class="pane-title"><span>Monte Carlo</span><span id="mcGap">gaps &amp; clusters</span></div><canvas id="mcCanvas"></canvas></div>
+      <div class="pane"><div class="pane-title"><span>Latin Hypercube (LHS)</span><span>1 per row &amp; column</span></div><canvas id="lhsCanvas"></canvas></div>
+      <div class="pane"><div class="pane-title"><span>Quasi-Random (Halton)</span><span>low-discrepancy</span></div><canvas id="qrCanvas"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2><span class="sec-num">Bench B</span>Virtual Cohort from the Sampled Cloud (LHS)</h2>
+    <span style="font-size:0.82rem;color:var(--ink-soft);">Each sampled <code>(I_max, k_a)</code> becomes one virtual patient curve — <code>I_max ~ U(0.30, 0.70)</code>, <code>k_a ~ U(0.15, 0.60)</code></span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <span class="pill" id="nadirPill">mean biomarker nadir: —</span>
+      <span style="font-size:0.76rem;color:var(--ink-soft);">uniform ranges are a starting point, not yet a population model (see M13)</span>
+    </div>
+    <div class="pane"><canvas id="vpopCanvas"></canvas></div>
+  </div>
+
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;"><span>Predict first</span><span></span></div>
+    <div class="bet-q">You have a 10-parameter QSP model. A grid with 10 values per parameter takes <code>10¹⁰</code> runs. To cut Monte Carlo estimation error in <strong>half</strong>, how many times more runs do you need?</div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="false">2× more runs</button>
+      <button class="bet-opt" data-ok="true">4× more runs (error shrinks as 1 / √N, independent of dimension)</button>
+      <button class="bet-opt" data-ok="false">2¹⁰ = 1,024× more runs</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">Monte Carlo error is <code>SD(Q) / √N</code>—no curse of dimensionality, yet quadrupling <code>N</code> is needed to halve the error. LHS and quasi-random (Sobol/Halton) designs spread points evenly to converge faster.</div>
+  </div>
+
+  <section class="notes-grid">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Why grids fail (curse of dimensionality)</h3>
+      <table class="mini">
+        <thead><tr><th>Parameters m</th><th>k = 10 grid (kᵐ)</th><th>At 1 s / run</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td>10² = 100</td><td>&lt; 2 minutes</td></tr>
+          <tr><td>5</td><td>10⁵ = 100,000</td><td>~1 day</td></tr>
+          <tr><td>10</td><td>10¹⁰</td><td>~300 years</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:8px;"><strong>Rule:</strong> sample parameters spanning orders of magnitude (rate constants, <code>IC₅₀</code>) uniformly on the <strong>log scale</strong>, and discard physiologically infeasible draws.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Using grids in more than 2–3 dimensions.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Sampling rate constants linearly across orders of magnitude.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Treating uniform range draws as a realistic patient population.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Not checking sampled outputs for impossible behavior.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Reporting a sampling result without <code>N</code> or the random seed.</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column: 1 / -1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§3</span>From scratch: Latin Hypercube Sampling</h3>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav">
+    <a href="m7-mle.html">← M7 · Maximum likelihood</a>
+    <span style="font-weight:700;">M8 · Sampling parameter space</span>
+    <a href="m9-bayesian.html">M9 · Bayesian estimation →</a>
+  </nav>
+  <footer>
+    <span>Chloe George · Simulated cohort.</span>
+    <span>References: McKay et al. 1979 · Marino et al. 2008 · Allen et al. 2016.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas, P = IC.PALETTE;
+  const state = { N: 16, seed: 31 };
+
+  function halton(index, base) {
+    let f = 1, r = 0, i = index;
+    while (i > 0) { f /= base; r += f * (i % base); i = Math.floor(i / base); }
+    return r;
+  }
+  function makeDesigns(N, seed) {
+    const rng = IC.mulberry32(seed);
+    const mc = Array.from({ length: N }, () => [rng(), rng()]);
+    // Manual LHS: shuffle strata per axis
+    const perm = () => {
+      const a = Array.from({ length: N }, (_, i) => i);
+      for (let i = N - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+    const px = perm(), py = perm();
+    const lhs = Array.from({ length: N }, (_, i) => [(px[i] + rng()) / N, (py[i] + rng()) / N]);
+    const qr = Array.from({ length: N }, (_, i) => [halton(i + 1, 2), halton(i + 1, 3)]);
+    return { mc, lhs, qr };
+  }
+  function setup(el, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, el.clientWidth || 260);
+    el.width = Math.round(w*dpr); el.height = Math.round(h*dpr);
+    const ctx = el.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function drawScatter(id, pts, color, showGrid) {
+    const cv = setup(document.getElementById(id), 225);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = 26;
+    const sz = Math.min(w - pad * 2, h - pad * 2);
+    const ox = (w - sz) / 2, oy = (h - sz) / 2;
+
+    if (showGrid && pts.length <= 24) {
+      ctx.strokeStyle = "rgba(43,38,32,0.09)"; ctx.lineWidth = 1;
+      for (let i = 1; i < pts.length; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + sz*i/pts.length, oy); ctx.lineTo(ox + sz*i/pts.length, oy + sz); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy + sz*i/pts.length); ctx.lineTo(ox + sz, oy + sz*i/pts.length); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 1.4; ctx.strokeRect(ox, oy, sz, sz);
+    pts.forEach(([x, y]) => {
+      const px = ox + x * sz, py = oy + (1 - y) * sz;
+      // 1D marginal projection ticks
+      ctx.strokeStyle = color; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, oy + sz + 2); ctx.lineTo(px, oy + sz + 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox - 2, py); ctx.lineTo(ox - 9, py); ctx.stroke();
+      ctx.globalAlpha = 0.92; ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(px, py, pts.length > 64 ? 2.6 : 4.0, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+  function drawAll() {
+    const { mc, lhs, qr } = makeDesigns(state.N, state.seed);
+    drawScatter("mcCanvas", mc, P.flux, false);
+    drawScatter("lhsCanvas", lhs, P.state, true);
+    drawScatter("qrCanvas", qr, "#2B6CB0", false);
+
+    // Virtual cohort on public Oral PK -> Biomarker model
+    const bio = (t, im, ka) => {
+      const ke = 1.2, c = Math.abs(ke-ka)<1e-6 ? 80*ka*t*Math.exp(-ka*t) : 80*(ka/(ke-ka))*(Math.exp(-ka*t)-Math.exp(-ke*t));
+      return 20 * (1 - im * c / (c + 1.9));
+    };
+    const cv = setup(document.getElementById("vpopCanvas"), 210);
+    const { ctx, w, h } = cv;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 44, r: 16, t: 16, b: 30 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((y - 6) / (22 - 6)) * ph;
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.4, passes: 1, seed: 3 });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace'; ctx.textAlign = "right";
+    [8, 14, 20].forEach(v => ctx.fillText(String(v), pad.l - 6, ty(v) + 3));
+    ctx.textAlign = "center"; [0, 6, 12, 18, 24].forEach(t => ctx.fillText(t + " h", tx(t), pad.t + ph + 14));
+
+    let nadirSum = 0;
+    lhs.forEach(([u1, u2]) => {
+      const im = 0.30 + u1 * 0.40, ka = 0.15 + u2 * 0.45;
+      let mn = 999;
+      ctx.strokeStyle = "rgba(0,158,115,0.28)"; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const t = (24 * i) / 60, y = bio(t, im, ka);
+        if (y < mn) mn = y;
+        if (!i) ctx.moveTo(tx(t), ty(y)); else ctx.lineTo(tx(t), ty(y));
+      }
+      ctx.stroke();
+      nadirSum += mn;
+    });
+    document.getElementById("nadirPill").textContent = `mean biomarker nadir (N=${state.N} LHS): ${(nadirSum / state.N).toFixed(2)}`;
+  }
+
+  document.getElementById("nSlider").addEventListener("input", e => {
+    state.N = parseInt(e.target.value, 10);
+    document.getElementById("nPill").textContent = `N = ${state.N}`;
+    drawAll();
+  });
+  document.getElementById("btnRedraw").addEventListener("click", () => { state.seed += 19; drawAll(); });
+  document.querySelectorAll("#betOpts button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+    document.getElementById("betReveal").classList.add("show");
+  }));
+  const SNIPPETS = {
+    r: `# Latin Hypercube Sampling by hand (from M08_sampling.R)
+lhs_manual <- function(N, d) {
+  sapply(seq_len(d), function(j) (sample(N) - runif(N)) / N)
+}
+u <- lhs_manual(N = 64, d = 2)
+theta <- sweep(sweep(u, 2, hi - lo, "*"), 2, lo, "+")`,
+    py: `# Latin Hypercube Sampling in NumPy (or scipy.stats.qmc.LatinHypercube)
+def lhs_manual(N, d, rng):
+    return np.column_stack([(rng.permutation(N) + rng.random(N)) / N for _ in range(d)])`,
+  };
+  const codeSnip = document.getElementById("codeSnip"); codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+    codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+  }));
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFont() { const on = document.documentElement.classList.contains("font-dyslexic"); fontBtn.setAttribute("aria-pressed", on?"true":"false"); fontBtn.textContent = (on?"\u2713 ":"")+"Dyslexia-friendly font"; }
+  fontBtn.addEventListener("click", () => { const on = document.documentElement.classList.toggle("font-dyslexic"); try { localStorage.setItem("font-choice", on?"dyslexic":"default"); } catch(e){} syncFont(); });
+  syncFont();
+  window.addEventListener("resize", drawAll);
+  drawAll();
+})();
+</script>
+</body>
+</html>
