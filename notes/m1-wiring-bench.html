@@ -716,6 +716,14 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -884,6 +892,15 @@
   </section>
 
   <!-- Prev / Next Module Navigation -->
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Hucka, M. et al. (2003). <em>The systems biology markup language (SBML): a medium for representation and exchange of biochemical network models.</em> Bioinformatics, 19(4), 524–531. <a href="https://doi.org/10.1093/bioinformatics/btg015" target="_blank" rel="noopener noreferrer">doi:10.1093/bioinformatics/btg015</a></li>
+      <li>Alon, U. (2007). <em>Network motifs: theory and experimental approaches.</em> Nature Reviews Genetics, 8(6), 450–461. <a href="https://doi.org/10.1038/nrg2102" target="_blank" rel="noopener noreferrer">doi:10.1038/nrg2102</a></li>
+      <li>Le Novère, N. et al. (2009). <em>The Systems Biology Graphical Notation.</em> Nature Biotechnology, 27(8), 735–741. <a href="https://doi.org/10.1038/nbt.1558" target="_blank" rel="noopener noreferrer">doi:10.1038/nbt.1558</a></li>
+    </ul>
+  </section>
+
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m0-why-models.html" style="color:var(--ink);text-decoration:none;font-weight:600;">← M0 · Why mechanistic models?</a>
     <span style="font-weight:700;">M1 · Wiring diagrams to ODEs</span>
@@ -914,7 +931,7 @@
   </section>
 
   <footer>
-    <span>Chloe George — cream paper, double-pass pen ink, Okabe–Ito semantics, real RK4 simulation.</span>
+    <span>Chloe George — light sage-white paper, double-pass pen ink, Okabe–Ito semantics, real RK4 simulation.</span>
     <span>Illustrative toy parameters only; Chloe George · Simulated data.</span>
   </footer>
 </div>

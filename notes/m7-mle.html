@@ -94,6 +94,14 @@
   .mod-nav a:hover { color: var(--flux); }
   .mod-nav .muted { color: var(--ink-soft); }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -191,6 +199,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Myung, I. J. (2003). <em>Tutorial on maximum likelihood estimation.</em> Journal of Mathematical Psychology, 47(1), 90–100. <a href="https://doi.org/10.1016/S0022-2496(02)00028-7" target="_blank" rel="noopener noreferrer">doi:10.1016/S0022-2496(02)00028-7</a></li>
+      <li>Burnham, K. P., &amp; Anderson, D. R. (2004). <em>Multimodel inference: understanding AIC and BIC in model selection.</em> Sociological Methods &amp; Research, 33(2), 261–304. <a href="https://doi.org/10.1177/0049124104268644" target="_blank" rel="noopener noreferrer">doi:10.1177/0049124104268644</a></li>
+      <li>Raue, A. et al. (2009). <em>Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood.</em> Bioinformatics, 25(15), 1923–1929. <a href="https://doi.org/10.1093/bioinformatics/btp358" target="_blank" rel="noopener noreferrer">doi:10.1093/bioinformatics/btp358</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav">
     <a href="m6-error-models.html">← M6 · Data &amp; error models</a>

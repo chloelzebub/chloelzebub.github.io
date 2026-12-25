@@ -86,6 +86,14 @@
   .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
   .mod-nav .muted { color: var(--ink-soft); }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -170,6 +178,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Kennedy, M. C., &amp; O&#x27;Hagan, A. (2001). <em>Bayesian calibration of computer models.</em> Journal of the Royal Statistical Society: Series B, 63(3), 425–464. <a href="https://doi.org/10.1111/1467-9868.00294" target="_blank" rel="noopener noreferrer">doi:10.1111/1467-9868.00294</a></li>
+      <li>Walker, W. E. et al. (2003). <em>Defining uncertainty: a conceptual basis for uncertainty management in model-based decision support.</em> Integrated Assessment, 4(1), 5–17. <a href="https://doi.org/10.1076/iaij.4.1.5.16466" target="_blank" rel="noopener noreferrer">doi:10.1076/iaij.4.1.5.16466</a></li>
+      <li>Kreutz, C., Raue, A., &amp; Timmer, J. (2012). <em>Likelihood based observability analysis and confidence intervals for predictions of dynamic models.</em> BMC Systems Biology, 6, 120. <a href="https://doi.org/10.1186/1752-0509-6-120" target="_blank" rel="noopener noreferrer">doi:10.1186/1752-0509-6-120</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav">
     <a href="m9-bayesian.html">← M9 · Bayesian estimation</a>

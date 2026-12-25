@@ -83,6 +83,14 @@
   .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
   .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
   footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -173,6 +181,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>McKay, M. D., Beckman, R. J., &amp; Conover, W. J. (1979). <em>A comparison of three methods for selecting values of input variables in the analysis of output from a computer code.</em> Technometrics, 21(2), 239–245. <a href="https://doi.org/10.1080/00401706.1979.10489755" target="_blank" rel="noopener noreferrer">doi:10.1080/00401706.1979.10489755</a></li>
+      <li>Marino, S., Hogue, I. B., Ray, C. J., &amp; Kirschner, D. E. (2008). <em>A methodology for performing global uncertainty and sensitivity analysis in systems biology.</em> Journal of Theoretical Biology, 254(1), 178–196. <a href="https://doi.org/10.1016/j.jtbi.2008.04.011" target="_blank" rel="noopener noreferrer">doi:10.1016/j.jtbi.2008.04.011</a></li>
+      <li>Allen, R. J., Rieger, T. R., &amp; Musante, C. J. (2016). <em>Efficient generation and selection of virtual populations in quantitative systems pharmacology models.</em> CPT: Pharmacometrics &amp; Systems Pharmacology, 5(3), 140–146. <a href="https://doi.org/10.1002/psp4.12063" target="_blank" rel="noopener noreferrer">doi:10.1002/psp4.12063</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav">
     <a href="m7-mle.html">← M7 · Maximum likelihood</a>

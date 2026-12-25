@@ -237,6 +237,14 @@
     margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft);
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
+
+  .refs-card{margin-top:16px;padding:14px 17px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.05);}
+  .refs-card h3{font-size:0.86rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft,#595046);margin:0 0 9px;font-weight:700;}
+  .refs-list{list-style:none;margin:0;padding:0;}
+  .refs-list li{font-size:0.81rem;line-height:1.5;padding:6px 0;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));color:var(--ink,#2B2620);}
+  .refs-list li:first-child{border-top:none;padding-top:2px;}
+  .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
+  .refs-list a:hover{text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -424,6 +432,15 @@
       <pre class="code-snip" id="codeSnip"></pre>
     </article>
   </section>
+  <section class="refs-card" aria-label="Further reading">
+    <h3>Further reading</h3>
+    <ul class="refs-list">
+      <li>Segel, L. A., &amp; Slemrod, M. (1989). <em>The quasi-steady-state assumption: a case study in perturbation.</em> SIAM Review, 31(3), 446–477. <a href="https://doi.org/10.1137/1031091" target="_blank" rel="noopener noreferrer">doi:10.1137/1031091</a></li>
+      <li>Weiss, J. N. (1997). <em>The Hill equation revisited: uses and misuses.</em> The FASEB Journal, 11(11), 835–841. <a href="https://doi.org/10.1096/fasebj.11.11.9285481" target="_blank" rel="noopener noreferrer">doi:10.1096/fasebj.11.11.9285481</a></li>
+      <li>Chen, W. W., Niepel, M., &amp; Sorger, P. K. (2010). <em>Classic and contemporary approaches to modeling biochemical reactions.</em> Genes &amp; Development, 24(17), 1861–1875. <a href="https://doi.org/10.1101/gad.1945410" target="_blank" rel="noopener noreferrer">doi:10.1101/gad.1945410</a></li>
+    </ul>
+  </section>
+
 
   <nav class="mod-nav" aria-label="Module sequence">
     <a href="m1-wiring-bench.html">← M1 · Wiring diagrams</a>
