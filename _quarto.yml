@@ -1,5 +1,22 @@
 project:
   type: website
+  resources:
+    - notes/inkcanvas.js
+    - notes/m0-why-models.html
+    - notes/m1-wiring-bench.html
+    - notes/m2-flux-forms.html
+    - notes/m3-steady-states.html
+    - notes/m4-pd-blocks.html
+    - notes/m5-disease-cases.html
+    - notes/m6-error-models.html
+    - notes/m7-mle.html
+    - notes/m8-sampling.html
+    - notes/m9-bayesian.html
+    - notes/m10-uncertainty.html
+    - notes/m11-sensitivity.html
+    - notes/m12-identifiability.html
+    - notes/m13-population.html
+    - notes/m14-credibility.html
 
 website:
   title: "Chloe George"
@@ -9,7 +26,9 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Posts
+        text: Blog
+      - href: notes/index.qmd
+        text: Notes
       - href: about.qmd
         text: About
     right:

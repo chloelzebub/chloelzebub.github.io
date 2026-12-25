@@ -1,0 +1,168 @@
+---
+title: "Modeling notes"
+subtitle: "Interactive notes on mechanistic modeling for pharmacology and mathematical biology"
+page-layout: full
+toc: false
+---
+
+```{=html}
+<style>
+  .lab-intro { max-width: 44rem; margin-bottom: 1.35rem; color: #3d362e; }
+  .lab-legend {
+    display: inline-flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    background: #F9FCF9; border: 1px solid rgba(43,38,32,0.14);
+    border-radius: 4px; padding: 6px 14px; font-size: 0.82rem; color: #595046;
+    margin-bottom: 1.6rem;
+  }
+  .lab-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg-box { width: 11px; height: 9px; border: 1.8px solid #009E73; border-radius: 2px; display: inline-block; }
+  .lg-flux { width: 15px; border-top: 2.2px solid #D55E00; display: inline-block; }
+  .lg-infl { width: 15px; border-top: 1.8px dashed #8C8579; display: inline-block; }
+
+  .lab-part {
+    margin: 2rem 0 0.85rem;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.09em;
+    text-transform: uppercase; color: #635A4F;
+    border-bottom: 1px solid rgba(43,38,32,0.16); padding-bottom: 0.35rem;
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 13px;
+  }
+  .lab-card {
+    background: #F9FCF9;
+    border: 1px solid rgba(43,38,32,0.15);
+    border-radius: 6px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #2B2620;
+    text-decoration: none;
+    transition: transform 0.1s ease, border-color 0.12s ease;
+  }
+  .lab-card:hover {
+    transform: translateY(-1px);
+    border-color: #2B2620;
+    color: #2B2620;
+    text-decoration: none;
+  }
+  .lab-top { display: flex; justify-content: space-between; align-items: center; }
+  .lab-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem; font-weight: 700; color: #D55E00;
+  }
+  .lab-title { font-size: 0.98rem; font-weight: 700; margin: 2px 0 0; line-height: 1.3; }
+  .lab-desc { font-size: 0.85rem; color: #4c443b; line-height: 1.48; }
+</style>
+
+<p class="lab-intro">
+  Fifteen modules spanning model formulation, calibration, interrogation, and credibility. Every page runs directly in the browser on simulated data with equations, diagnostics, and R/Python snippets beside the controls. Source HTML and JavaScript live in <a href="https://github.com/chloelzebub/blog-code/tree/main/notes">blog-code/notes</a>.
+</p>
+
+<div class="lab-legend">
+  <span><i class="lg-box"></i>State</span>
+  <span><i class="lg-flux"></i>Flux (material moves)</span>
+  <span><i class="lg-infl"></i>Influence (rate changes, no transfer)</span>
+</div>
+
+<div class="lab-part">Part I · Foundations</div>
+<div class="lab-grid">
+  <a class="lab-card" href="m0-why-models.html">
+    <div class="lab-top"><span class="lab-num">M0</span></div>
+    <div class="lab-title">Why mechanistic models</div>
+    <div class="lab-desc">Low-dose extrapolation, empirical vs. mechanistic fits, and where each breaks.</div>
+  </a>
+
+  <a class="lab-card" href="m1-wiring-bench.html">
+    <div class="lab-top"><span class="lab-num">M1</span></div>
+    <div class="lab-title">Wiring diagrams to ODEs</div>
+    <div class="lab-desc">States, fluxes, influences, mass balance, and the stoichiometry matrix.</div>
+  </a>
+
+  <a class="lab-card" href="m2-flux-forms.html">
+    <div class="lab-top"><span class="lab-num">M2</span></div>
+    <div class="lab-title">Choosing flux forms</div>
+    <div class="lab-desc">Zero-order, first-order, Michaelis–Menten, Hill, and multiplicative drug effects.</div>
+  </a>
+
+  <a class="lab-card" href="m3-steady-states.html">
+    <div class="lab-top"><span class="lab-num">M3</span></div>
+    <div class="lab-title">Steady states and baselines</div>
+    <div class="lab-desc">Phase lines, bifurcations, baseline anchoring, and placebo drift.</div>
+  </a>
+
+  <a class="lab-card" href="m4-pd-blocks.html">
+    <div class="lab-top"><span class="lab-num">M4</span></div>
+    <div class="lab-title">PD building blocks</div>
+    <div class="lab-desc">Direct E<sub>max</sub>, effect compartments, indirect response, and transit chains.</div>
+  </a>
+
+  <a class="lab-card" href="m5-disease-cases.html">
+    <div class="lab-top"><span class="lab-num">M5</span></div>
+    <div class="lab-title">Disease case files</div>
+    <div class="lab-desc">Tumor growth, viral infection, neurodegeneration, and pain from one toolkit.</div>
+  </a>
+</div>
+
+<div class="lab-part">Part II · Calibration and uncertainty</div>
+<div class="lab-grid">
+  <a class="lab-card" href="m6-error-models.html">
+    <div class="lab-top"><span class="lab-num">M6</span></div>
+    <div class="lab-title">Data and error models</div>
+    <div class="lab-desc">Residual diagnostics, proportional weighting, and BLQ censoring.</div>
+  </a>
+
+  <a class="lab-card" href="m7-mle.html">
+    <div class="lab-top"><span class="lab-num">M7</span></div>
+    <div class="lab-title">Maximum likelihood</div>
+    <div class="lab-desc">Log-likelihood surfaces, curvature standard errors, profiles, and AIC.</div>
+  </a>
+
+  <a class="lab-card" href="m8-sampling.html">
+    <div class="lab-top"><span class="lab-num">M8</span></div>
+    <div class="lab-title">Sampling parameter space</div>
+    <div class="lab-desc">Monte Carlo, Latin hypercube, and quasi-random designs for virtual cohorts.</div>
+  </a>
+
+  <a class="lab-card" href="m9-bayesian.html">
+    <div class="lab-top"><span class="lab-num">M9</span></div>
+    <div class="lab-title">Bayesian estimation</div>
+    <div class="lab-desc">Priors, posteriors, random-walk Metropolis–Hastings, n<sub>eff</sub>, and R̂.</div>
+  </a>
+
+  <a class="lab-card" href="m10-uncertainty.html">
+    <div class="lab-top"><span class="lab-num">M10</span></div>
+    <div class="lab-title">Uncertainty quantification</div>
+    <div class="lab-desc">Confidence, credible, prediction, and structural uncertainty bands.</div>
+  </a>
+</div>
+
+<div class="lab-part">Part III · Interrogation, populations, and credibility</div>
+<div class="lab-grid">
+  <a class="lab-card" href="m11-sensitivity.html">
+    <div class="lab-top"><span class="lab-num">M11</span></div>
+    <div class="lab-title">Sensitivity analysis</div>
+    <div class="lab-desc">Local derivatives, tornado plots, Morris screening, and Sobol indices.</div>
+  </a>
+
+  <a class="lab-card" href="m12-identifiability.html">
+    <div class="lab-top"><span class="lab-num">M12</span></div>
+    <div class="lab-title">Identifiability</div>
+    <div class="lab-desc">Flip-flop symmetry, scaling invariants, profile likelihood, and collinearity.</div>
+  </a>
+
+  <a class="lab-card" href="m13-population.html">
+    <div class="lab-top"><span class="lab-num">M13</span></div>
+    <div class="lab-title">Population (NLME) models</div>
+    <div class="lab-desc">Hierarchical fits, empirical Bayes shrinkage, covariates, and VPCs.</div>
+  </a>
+
+  <a class="lab-card" href="m14-credibility.html">
+    <div class="lab-top"><span class="lab-num">M14</span></div>
+    <div class="lab-title">Model credibility</div>
+    <div class="lab-desc">Verification checks, validation, risk matrices, V&amp;V 40, and ICH M15.</div>
+  </a>
+</div>
+```

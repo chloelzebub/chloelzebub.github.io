@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M12 · Identifiability — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE;
+    --paper-card: #F9FCF9;
+    --paper-deep: #E1EAE1;
+    --ink: #2B2620;
+    --ink-soft: #635A4F;
+    --state: #009E73;
+    --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00;
+    --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579;
+    --infl-bg: rgba(140, 133, 121, 0.14);
+    --hl: rgba(246, 226, 122, 0.65);
+    --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--sans); line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px;
+    border-bottom: 1px dashed var(--rule); color: var(--ink-soft);
+  }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn {
+    font: inherit; font-size: 0.75rem; background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px;
+  }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; letter-spacing: -0.015em; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    font-size: 0.79rem; color: var(--ink-soft); background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .sw-line { width: 16px; border-top: 2.5px solid var(--state); display: inline-block; }
+  .sw-line.b { border-top: 2.5px dashed var(--flux); }
+
+  .card {
+    background: var(--paper-card); border: 1.25px solid var(--rule);
+    border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden;
+  }
+  .section-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin: 22px 0 10px;
+  }
+  .section-head h2 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .section-head .hint { font-size: 0.82rem; color: var(--ink-soft); }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.45);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    font: inherit; font-size: 0.77rem; font-weight: 600;
+    padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--paper-card); color: var(--ink); cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid rgba(0,158,115,0.3);
+    background: var(--state-bg); color: #005b42;
+  }
+  .pill.warn { border-color: rgba(213,94,0,0.35); background: var(--flux-bg); color: #8c3d00; }
+
+  /* Bench grids */
+  .mirror-grid {
+    display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, 1.45fr);
+    gap: 0;
+  }
+  @media (max-width: 900px) { .mirror-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 900px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 700; color: var(--ink-soft); margin-bottom: 6px;
+  }
+  canvas { display: block; width: 100%; }
+  #planeCanvas { height: 280px; cursor: crosshair; touch-action: none; }
+  #bioMirrorCanvas { height: 155px; }
+  #pkMirrorCanvas { height: 155px; margin-top: 10px; }
+
+  .status-strip {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 9px 14px; border-top: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.35); font-size: 0.79rem;
+  }
+  .status-strip strong { font-variant-numeric: tabular-nums; }
+
+  /* Bench B */
+  .profile-grid {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  @media (max-width: 900px) { .profile-grid { grid-template-columns: 1fr; } }
+  #profileCanvas { height: 280px; }
+  #dataCanvas { height: 280px; }
+
+  .metrics-bar {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; padding: 12px 14px; border-top: 1px solid var(--rule);
+    background: rgba(238, 244, 238, 0.55);
+  }
+  @media (max-width: 720px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
+  .metric {
+    background: var(--paper-card); border: 1px solid var(--rule);
+    border-radius: 7px; padding: 8px 10px;
+  }
+  .metric .m-lbl { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-soft); font-weight: 600; }
+  .metric .m-val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+  .metric .m-sub { font-size: 0.72rem; color: var(--ink-soft); margin-top: 1px; }
+  .metric.bad .m-val { color: #a64600; }
+  .metric.good .m-val { color: #00664a; }
+
+  /* Bet card */
+  .bet-card {
+    margin-top: 16px; padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96));
+    border: 1.2px solid rgba(185, 145, 30, 0.36);
+    border-radius: 10px;
+  }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt {
+    font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,0.78);
+    color: var(--ink); cursor: pointer;
+  }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+
+  /* Written Field Notes */
+  .notes-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-top: 18px;
+  }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card ul, .note-card ol { padding-left: 18px; margin: 4px 0 0; }
+  .note-card code {
+    font-family: var(--mono); font-size: 0.78rem;
+    background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px;
+  }
+  .math-eq {
+    font-family: var(--math); font-size: 0.98rem;
+    background: rgba(238, 244, 238, 0.65); border-left: 3px solid var(--state);
+    padding: 7px 11px; border-radius: 4px; margin: 7px 0;
+  }
+  table.mini {
+    width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px;
+  }
+  table.mini th, table.mini td {
+    text-align: left; padding: 5px 7px; border-bottom: 1px solid rgba(43,38,32,0.1);
+  }
+  table.mini th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+  table.mini td.num { font-family: var(--mono); }
+
+  .err-item {
+    display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem;
+    padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08);
+    background: rgba(238, 244, 238, 0.45); margin-bottom: 6px;
+  }
+  .err-badge {
+    font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px;
+  }
+  .wf-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;
+  }
+  .wf-box {
+    font-size: 0.76rem; font-weight: 600; padding: 5px 9px; border-radius: 6px;
+    background: var(--state-bg); border: 1px solid rgba(0,158,115,0.35); color: #005b42;
+  }
+  .wf-arr { color: var(--ink-soft); font-size: 0.85rem; }
+
+  pre.code-snip {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 7px;
+    background: #2B2620; color: #EEF4EE; font-family: var(--mono);
+    font-size: 0.73rem; line-height: 1.5; overflow-x: auto;
+  }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .mod-nav {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 10px; margin-top: 18px; padding: 12px 16px;
+    border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card);
+    font-size: 0.82rem;
+  }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav a:hover { color: var(--flux); }
+  .mod-nav .muted { color: var(--ink-soft); }
+
+  footer {
+    margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part III · Model Interrogation · Module 12 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part III, Module 12</div>
+      <h1>Identifiability</h1>
+      <p class="subtitle">
+        An optimizer always returns a number. Identifiability asks whether the model and data actually determine it.
+      </p>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><i class="sw-line"></i>Model A (true)</span>
+      <span class="leg-item"><i class="sw-line b"></i>Flip-flop twin B</span>
+    </div>
+  </header>
+
+  <!-- BENCH A: FLIP-FLOP -->
+  <div class="section-head">
+    <h2><span class="sec-num">Bench A</span>Flip-flop symmetry (structural non-identifiability)</h2>
+    <span class="hint">Drag point <strong>A</strong> across the diagonal <code>k<sub>a</sub> = k<sub>e</sub></code> — biomarker curve <code>R(t)</code> stays locked identically</span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn warn" id="btnMeasurePK">Measure 1 plasma sample</button>
+        <button class="btn" id="btnScaleCheck">Scale D &amp; IC₅₀ × 3</button>
+        <button class="btn" id="btnResetMirror">Reset (0.30, 1.20)</button>
+      </div>
+      <span class="pill" id="mirrorDiffPill">max |R_A − R_B| = 0.00e+0</span>
+    </div>
+
+    <div class="mirror-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span>(k<sub>a</sub>, k<sub>e</sub>) Parameter Plane</span>
+          <span>drag A</span>
+        </div>
+        <canvas id="planeCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title">
+          <span>Biomarker R(t) — Observed Output</span>
+          <span id="bioNote">A and B overlap to machine precision</span>
+        </div>
+        <canvas id="bioMirrorCanvas"></canvas>
+
+        <div class="pane-title" style="margin-top:12px;">
+          <span>Plasma C(t) — Unobserved Unless Measured</span>
+          <span id="pkNote">differs by k<sub>e</sub> / k<sub>a</sub></span>
+        </div>
+        <canvas id="pkMirrorCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="status-strip" id="mirrorStatus"></div>
+  </div>
+
+  <!-- BENCH B: PROFILE & COLLINEARITY -->
+  <div class="section-head">
+    <h2><span class="sec-num">Bench B</span>Profile likelihood and collinearity</h2>
+    <span class="hint">Genuine Nelder–Mead profile likelihood run live in your browser on simulated noisy biomarker data</span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn active" id="btnOneDose">1 dose (20 mg)</button>
+        <button class="btn" id="btnTwoDose">+ 2nd dose (2 mg)</button>
+        <button class="btn" id="btnEarly">Add early samples (0.25, 0.75, 1.5 h)</button>
+        <button class="btn warn" id="btnNewNoise">New noise draw</button>
+      </div>
+      <span class="pill warn" id="profileStatusPill">computing profile…</span>
+    </div>
+
+    <div class="profile-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span>Profile Likelihood of IC<sub>50</sub></span>
+          <span>95% threshold: χ²₁ = 3.84</span>
+        </div>
+        <canvas id="profileCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title">
+          <span>Simulated Biomarker Data &amp; Fit</span>
+          <span id="occNote">peak C / IC₅₀</span>
+        </div>
+        <canvas id="dataCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric" id="mCI">
+        <div class="m-lbl">95% Profile CI (IC₅₀)</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">true IC₅₀ = 1.90 mg/L</div>
+      </div>
+      <div class="metric" id="mCorr">
+        <div class="m-lbl">corr(I_max, IC₅₀)</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">from Fisher Information</div>
+      </div>
+      <div class="metric" id="mGamma">
+        <div class="m-lbl">Collinearity γ</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">I_max, IC₅₀, k_a (&gt;10 = poor)</div>
+      </div>
+      <div class="metric bad" id="mCombo">
+        <div class="m-lbl">γ with k_in, k_out free</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">sensitive ≠ identifiable</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICT FIRST -->
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;">
+      <span>Predict first</span>
+      <span></span>
+    </div>
+    <div class="bet-q">
+      From sensitivity analysis (M11), <code>k_in</code>, <code>k_out</code>, and <code>I_max</code> are the three <em>most influential</em> parameters on the biomarker drop. Must they be identifiable from biomarker data alone?
+    </div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="false">Yes — high sensitivity means the data pin them down</button>
+      <button class="bet-opt" data-ok="true">No — they only enter through combinations (R₀ = k_in/k_out and I_max)</button>
+      <button class="bet-opt" data-ok="false">Only if we use a Bayesian prior</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">
+      Large sensitivity is necessary, <em>independent</em> sensitivity is also necessary. Look at the bottom-right metric card above: freeing <code>k_in</code> and <code>k_out</code> alongside <code>I_max</code> sends the collinearity index γ exploding past <code>10⁶</code>—and a prior only reproduces itself along a non-identifiable direction without adding information from the data.
+    </div>
+  </div>
+
+  <!-- WRITTEN FIELD NOTES (MINED FROM FULL M12 .tex + .R) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 12">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Structural vs. practical identifiability</h3>
+      <p><strong>Structural</strong> asks what perfect, noise-free, continuous data could determine from the model and outputs alone:</p>
+      <ul>
+        <li><strong>Global:</strong> <code>y(t; θ) = y(t; θ*)</code> implies <code>θⱼ = θⱼ*</code> uniquely.</li>
+        <li><strong>Local:</strong> finitely many solutions exist (e.g., flip-flop swaps <code>k_a ↔ k_e</code>).</li>
+        <li><strong>Non-identifiable:</strong> infinitely many values match (e.g., <code>y(t) = c·x₀·e⁻ᵏᵗ</code> fixes <code>k</code> and <code>c·x₀</code>, never <code>c</code> or <code>x₀</code> alone).</li>
+      </ul>
+      <div class="math-eq">
+        R(t) = R₀ − (R₀ · I<sub>max</sub>) · g(t) / (g(t) + 1/s), &nbsp; s = D / (V · IC<sub>50</sub>)
+      </div>
+      <p><strong>Practical</strong> asks whether finite, noisy data yield a <em>finite</em> profile likelihood CI on both sides (Raue et al. 2009). Structural identifiability is necessary, not sufficient.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Why the second dose snaps the canyon shut</h3>
+      <p>At <strong>20 mg</strong> alone, peak plasma concentration is roughly <code>6.6 × IC₅₀</code> (occupancy ≈ 0.87, near saturation). Lowering <code>IC₅₀</code> while shrinking <code>I_max</code> yields nearly the exact same curve—hence <code>corr = 0.98</code>, <code>γ = 8.0</code>, and a wide (often one-sided open) confidence interval.</p>
+      <p>Adding a <strong>2 mg</strong> dose puts peak concentration near <code>0.66 × IC₅₀</code> (on the steep slope of the <code>E_max</code> curve), dropping correlation to <code>0.84</code>, cutting <code>γ</code> to <code>2.5</code>, and snapping the profile tightly around the truth.</p>
+      <table class="mini">
+        <thead><tr><th>Check method</th><th>What it catches</th><th>Key tool</th></tr></thead>
+        <tbody>
+          <tr><td>By hand / scaling</td><td>Exact invariant combos (<code>D/IC₅₀</code>)</td><td>Algebra</td></tr>
+          <tr><td>Differential algebra</td><td>Structural (small–medium ODEs)</td><td>SIAN, DAISY</td></tr>
+          <tr><td>FIM &amp; collinearity</td><td>Local linear dependence (<code>γ &gt; 10–20</code>)</td><td>Brun et al. 2001</td></tr>
+          <tr><td>Profile likelihood</td><td>Finite vs. open 95% CIs</td><td>Raue et al. 2009</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>Remedies &amp; sloppy models</h3>
+      <ul>
+        <li><strong>Structural fixes:</strong> reparameterize into identifiable combos (<code>R₀, s</code>); fix known parameters from independent measurements; <em>measure more outputs</em> (one plasma sample breaks flip-flop).</li>
+        <li><strong>Practical fixes:</strong> better experimental design (D-optimal doses/times); more replicates; informative priors (disclosed openly); fix insensitive parameters; simplify the model.</li>
+        <li><strong>Sloppy models</strong> (Gutenkunst et al. 2007): large QSP models have FIM eigenvalues spanning many orders of magnitude—a few stiff combinations, many sloppy ones. If a prediction depends only on stiff directions, individual sloppiness may not block the decision.</li>
+      </ul>
+      <div class="wf-strip" aria-label="Identifiability workflow">
+        <span class="wf-box">1. Structural check</span><span class="wf-arr">→</span>
+        <span class="wf-box">2. Sensitivity (M11)</span><span class="wf-arr">→</span>
+        <span class="wf-box">3. Fit (M7/M9)</span><span class="wf-arr">→</span>
+        <span class="wf-box">4. Profiles &amp; γ</span><span class="wf-arr">→</span>
+        <span class="wf-box">5. Redesign</span>
+      </div>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§4</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Reporting point estimates of structurally non-identifiable parameters.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Treating optimizer convergence as proof of identifiability.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Relying on symmetric Wald standard errors when the profile is flat or one-sided.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Assuming that influential parameters (high Sobol/local sensitivity) are estimable.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Using a Bayesian prior to hide a non-identifiability without disclosing it.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Designing a study before checking which parameters the planned outputs can determine.</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column: 1 / -1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§5</span>From scratch: profile likelihood &amp; collinearity index</h3>
+        <div class="btn-group">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav" aria-label="Module sequence">
+    <a href="m11-sensitivity.html">← M11 · Sensitivity analysis</a>
+    <span style="font-weight:700;">M12 · Identifiability</span>
+    <a href="m13-population.html">M13 · Population (NLME) →</a>
+  </nav>
+
+  <footer>
+    <span>Chloe George · Oral PK → biomarker model.</span>
+    <span>References: Bellman &amp; Åström 1970 · Brun et al. 2001 · Gutenkunst et al. 2007 · Raue et al. 2009 · Castro &amp; de Boer 2020.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  // ---------------------------------------------------------------------------
+  // Public Oral PK -> Quasi-steady Biomarker Emax Model (exact math twin of M12)
+  //   C(t) = (D / V) * ka / (ke - ka) * (exp(-ka*t) - exp(-ke*t))
+  //   R(t) = R0 * (1 - Imax * C(t) / (C(t) + IC50))
+  // Exact flip-flop twin B: swap (ka, ke), set IC50_B = IC50_A * (ke / ka)
+  // Exact scaling invariant: s = D / (V * IC50)
+  // ---------------------------------------------------------------------------
+  const TRUE = {
+    R0: 20.0,     // baseline biomarker (units)
+    kin: 8.0,     // R0 = kin / kout
+    kout: 0.4,
+    V: 0.25,      // volume (L) -> peak(20mg) = 12.6 mg/L = 6.6x IC50, peak(2mg) = 1.26 = 0.66x IC50
+    D_high: 20.0, // mg
+    D_low: 2.0,   // mg
+    Imax: 0.55,
+    IC50: 1.9,    // mg/L
+    ka: 0.30,     // 1/h
+    ke: 1.20,     // 1/h
+    sigma: 0.65,  // biomarker measurement SD
+  };
+
+  function concPK(t, D, V, ka, ke) {
+    if (Math.abs(ke - ka) < 1e-6) {
+      return (D / V) * ka * t * Math.exp(-ka * t);
+    }
+    return (D / V) * (ka / (ke - ka)) * (Math.exp(-ka * t) - Math.exp(-ke * t));
+  }
+
+  function bioResp(t, D, p) {
+    const c = concPK(t, D, p.V, p.ka, p.ke);
+    const r0 = p.R0 !== undefined ? p.R0 : (p.kin / p.kout);
+    return r0 * (1 - p.Imax * (c / (c + p.IC50)));
+  }
+
+  function setupCanvas(el, hFixed) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    const h = hFixed || el.clientHeight || 220;
+    el.width = Math.round(w * dpr);
+    el.height = Math.round(h * dpr);
+    const ctx = el.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // ---------------------------------------------------------------------------
+  // BENCH A: FLIP-FLOP MIRROR
+  // ---------------------------------------------------------------------------
+  const mirror = {
+    ka: 0.30,
+    ke: 1.20,
+    IC50: 1.9,
+    scale: 1,
+    pkMeasured: false,
+    dragging: false,
+  };
+
+  const planeEl = document.getElementById("planeCanvas");
+  const bioEl = document.getElementById("bioMirrorCanvas");
+  const pkEl = document.getElementById("pkMirrorCanvas");
+
+  function drawMirror() {
+    // 1. Parameter plane (ka, ke)
+    const pl = setupCanvas(planeEl, 280);
+    const ctx = pl.ctx, w = pl.w, h = pl.h;
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 42, r: 18, t: 18, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const minK = 0.1, maxK = 1.6;
+    const tx = k => pad.l + ((k - minK) / (maxK - minK)) * pw;
+    const ty = k => pad.t + ph - ((k - minK) / (maxK - minK)) * ph;
+
+    // Subtle regions
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(tx(minK), ty(minK));
+    ctx.lineTo(tx(maxK), ty(maxK));
+    ctx.lineTo(tx(minK), ty(maxK));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(0,158,115,0.06)";
+    ctx.fill();
+
+    // Diagonal mirror line ka = ke
+    IC.inkStroke(ctx, [[tx(minK), ty(minK)], [tx(maxK), ty(maxK)]], {
+      color: P.infl, width: 1.6, dash: [6, 5], passes: 1, seed: 5,
+    });
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = 'italic 11px "Euler", Georgia, serif';
+    ctx.fillText("mirror: k_a = k_e", tx(0.92), ty(0.84));
+
+    // Axes
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.5, passes: 1, seed: 11,
+    });
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "center";
+    [0.2, 0.6, 1.0, 1.4].forEach(v => {
+      ctx.fillText(v.toFixed(1), tx(v), pad.t + ph + 14);
+    });
+    ctx.textAlign = "right";
+    [0.2, 0.6, 1.0, 1.4].forEach(v => {
+      ctx.fillText(v.toFixed(1), pad.l - 7, ty(v) + 3);
+    });
+    ctx.textAlign = "center";
+    ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctx.fillStyle = P.ink;
+    ctx.fillText("Absorption rate k_a (/h)", pad.l + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(12, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Elimination rate k_e (/h)", 0, 0);
+    ctx.restore();
+
+    // Connecting line between A and flip-flop twin B
+    const ax = tx(mirror.ka), ay = ty(mirror.ke);
+    const bx = tx(mirror.ke), by = ty(mirror.ka);
+    IC.inkStroke(ctx, [[ax, ay], [bx, by]], {
+      color: "rgba(43,38,32,0.28)", width: 1.4, dash: [3, 4], passes: 1, seed: 21,
+    });
+
+    // Twin B dot
+    ctx.beginPath();
+    ctx.arc(bx, by, 8, 0, Math.PI * 2);
+    ctx.fillStyle = mirror.pkMeasured ? "rgba(140,133,121,0.35)" : P.flux;
+    ctx.fill();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    if (mirror.pkMeasured) {
+      ctx.strokeStyle = P.flux; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 10, by - 10); ctx.lineTo(bx + 10, by + 10);
+      ctx.moveTo(bx + 10, by - 10); ctx.lineTo(bx - 10, by + 10);
+      ctx.stroke();
+    }
+    ctx.fillStyle = mirror.pkMeasured ? P.inkSoft : P.flux;
+    ctx.font = '700 11px Montserrat, system-ui, sans-serif';
+    ctx.textAlign = bx > pad.l + pw - 50 ? "right" : "left";
+    ctx.fillText(mirror.pkMeasured ? "B ruled out" : `B (${mirror.ke.toFixed(2)}, ${mirror.ka.toFixed(2)})`, bx + (bx > pad.l + pw - 50 ? -12 : 12), by + 4);
+
+    // Point A dot
+    ctx.beginPath();
+    ctx.arc(ax, ay, 9.5, 0, Math.PI * 2);
+    ctx.fillStyle = P.state;
+    ctx.fill();
+    ctx.strokeStyle = P.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#005b42";
+    ctx.textAlign = ax > pad.l + pw - 60 ? "right" : "left";
+    ctx.fillText(`A (${mirror.ka.toFixed(2)}, ${mirror.ke.toFixed(2)})`, ax + (ax > pad.l + pw - 60 ? -13 : 13), ay - 8);
+    ctx.restore();
+
+    // 2. Curves A vs B
+    const ratio = mirror.ke / mirror.ka;
+    const pA = { R0: TRUE.R0, V: TRUE.V, Imax: TRUE.Imax, IC50: mirror.IC50 * mirror.scale, ka: mirror.ka, ke: mirror.ke };
+    const pB = { R0: TRUE.R0, V: TRUE.V, Imax: TRUE.Imax, IC50: mirror.IC50 * mirror.scale * ratio, ka: mirror.ke, ke: mirror.ka };
+    const D = TRUE.D_high * mirror.scale;
+
+    const tg = [];
+    for (let i = 0; i <= 120; i++) tg.push((24 * i) / 120);
+    let maxDiff = 0;
+    const rA = tg.map(t => bioResp(t, D, pA));
+    const rB = tg.map(t => bioResp(t, D, pB));
+    for (let i = 0; i < tg.length; i++) maxDiff = Math.max(maxDiff, Math.abs(rA[i] - rB[i]));
+    const cA = tg.map(t => concPK(t, D, pA.V, pA.ka, pA.ke));
+    const cB = tg.map(t => concPK(t, D, pB.V, pB.ka, pB.ke));
+
+    drawCurvePair(bioEl, 155, tg, rA, rB, 8, 22, "Biomarker R(t)", false);
+    drawCurvePair(pkEl, 155, tg, cA, cB, 0, Math.max(...cA, ...cB, 4) * 1.15, "Plasma C(t)", mirror.pkMeasured, pA);
+
+    document.getElementById("mirrorDiffPill").textContent = `max |R_A − R_B| = ${maxDiff.toExponential(2)}`;
+    document.getElementById("mirrorStatus").innerHTML =
+      `<span><strong>Twin B:</strong> k_a=${pB.ka.toFixed(2)}, k_e=${pB.ke.toFixed(2)}, IC₅₀=${pB.IC50.toFixed(2)} (scaled by <strong>k_e/k_a = ${ratio.toFixed(2)}×</strong>)</span>` +
+      `<span><strong>Scaling check:</strong> D=${D.toFixed(0)} mg, V=${pA.V}, IC₅₀=${pA.IC50.toFixed(2)} → <code>D/(V·IC₅₀) = ${(D / (pA.V * pA.IC50)).toFixed(2)}</code></span>`;
+  }
+
+  function drawCurvePair(el, hFix, tg, yA, yB, yMin, yMax, yLab, showObs, obsParam) {
+    const cv = setupCanvas(el, hFix);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(0, 0, w, h);
+    const pad = { l: 46, r: 16, t: 10, b: 24 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.4, passes: 1, seed: 3,
+    });
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    ctx.fillText(yMax.toFixed(0), pad.l - 6, pad.t + 6);
+    ctx.fillText(yMin.toFixed(0), pad.l - 6, pad.t + ph);
+    ctx.textAlign = "left";
+    ctx.fillText("0 h", pad.l + 3, pad.t + ph + 13);
+    ctx.textAlign = "right";
+    ctx.fillText("24 h", pad.l + pw, pad.t + ph + 13);
+
+    // A solid teal
+    ctx.save();
+    ctx.strokeStyle = P.state; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    tg.forEach((t, i) => i ? ctx.lineTo(tx(t), ty(yA[i])) : ctx.moveTo(tx(t), ty(yA[i])));
+    ctx.stroke();
+
+    // B dashed vermillion
+    ctx.strokeStyle = P.flux; ctx.lineWidth = 2.2; ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    tg.forEach((t, i) => i ? ctx.lineTo(tx(t), ty(yB[i])) : ctx.moveTo(tx(t), ty(yB[i])));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (showObs && obsParam) {
+      const tMeas = 2.0;
+      const cMeas = concPK(tMeas, TRUE.D_high * mirror.scale, obsParam.V, obsParam.ka, obsParam.ke);
+      ctx.beginPath();
+      ctx.arc(tx(tMeas), ty(cMeas), 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#F9FCF9"; ctx.fill();
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = P.ink;
+      ctx.font = '700 10px Montserrat, system-ui, sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText("1 plasma sample separates A and B", tx(tMeas) + 10, ty(cMeas) - 6);
+    }
+
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '600 10px Montserrat, system-ui, sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillText(yLab, pad.l + 8, pad.t + 12);
+    ctx.restore();
+  }
+
+  function updatePlaneFromEvent(e) {
+    const r = planeEl.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const pad = { l: 42, r: 18, t: 18, b: 36 };
+    const pw = r.width - pad.l - pad.r, ph = 280 - pad.t - pad.b;
+    const minK = 0.1, maxK = 1.6;
+    const ka = minK + ((px - pad.l) / pw) * (maxK - minK);
+    const ke = minK + (1 - (py - pad.t) / ph) * (maxK - minK);
+    mirror.ka = Math.max(0.12, Math.min(1.55, ka));
+    mirror.ke = Math.max(0.12, Math.min(1.55, ke));
+    drawMirror();
+  }
+  planeEl.addEventListener("pointerdown", e => { mirror.dragging = true; planeEl.setPointerCapture(e.pointerId); updatePlaneFromEvent(e); });
+  planeEl.addEventListener("pointermove", e => { if (mirror.dragging) updatePlaneFromEvent(e); });
+  planeEl.addEventListener("pointerup", () => { mirror.dragging = false; });
+
+  document.getElementById("btnMeasurePK").addEventListener("click", e => {
+    mirror.pkMeasured = !mirror.pkMeasured;
+    e.currentTarget.classList.toggle("active", mirror.pkMeasured);
+    e.currentTarget.textContent = mirror.pkMeasured ? "Plasma sample measured ✓" : "Measure 1 plasma sample";
+    drawMirror();
+  });
+  document.getElementById("btnScaleCheck").addEventListener("click", e => {
+    mirror.scale = mirror.scale === 1 ? 3 : 1;
+    e.currentTarget.classList.toggle("active", mirror.scale === 3);
+    e.currentTarget.textContent = mirror.scale === 3 ? "Scaled ×3 (R unchanged!)" : "Scale D & IC₅₀ × 3";
+    drawMirror();
+  });
+  document.getElementById("btnResetMirror").addEventListener("click", () => {
+    mirror.ka = 0.30; mirror.ke = 1.20; mirror.scale = 1; mirror.pkMeasured = false;
+    document.getElementById("btnMeasurePK").classList.remove("active");
+    document.getElementById("btnMeasurePK").textContent = "Measure 1 plasma sample";
+    document.getElementById("btnScaleCheck").classList.remove("active");
+    document.getElementById("btnScaleCheck").textContent = "Scale D & IC₅₀ × 3";
+    drawMirror();
+  });
+
+  // ---------------------------------------------------------------------------
+  // BENCH B: LIVE PROFILE LIKELIHOOD & COLLINEARITY (Nelder-Mead + Jacobi)
+  // ---------------------------------------------------------------------------
+  const profState = {
+    twoDoses: false,
+    earlySamples: false,
+    seed: 101,
+    data: [],
+    grid: [],
+    prof: [],
+    mle: null,
+  };
+
+  function boxMuller(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function generateData() {
+    const rng = IC.mulberry32(profState.seed);
+    const baseT = [0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24];
+    const times = profState.earlySamples ? [0.25, 0.75, 1.5, ...baseT] : baseT;
+    const doses = profState.twoDoses ? [TRUE.D_high, TRUE.D_low] : [TRUE.D_high];
+    const pts = [];
+    for (const D of doses) {
+      for (const t of times) {
+        const mu = bioResp(t, D, TRUE);
+        pts.push({ D, t, y: mu + TRUE.sigma * boxMuller(rng) });
+      }
+    }
+    profState.data = pts;
+  }
+
+  // Negative log-likelihood (fixed ke, R0, V; free: logit-ish Imax, log IC50, log ka, log sigma)
+  function nll(Imax, logIC50, logKa, logSig) {
+    if (Imax <= 0.02 || Imax >= 0.98) return 1e9;
+    const ka = Math.exp(logKa);
+    if (ka < 0.04 || ka > 1.12) return 1e9; // stay on one branch of flip-flop
+    const sig = Math.exp(logSig);
+    if (sig < 0.05 || sig > 8) return 1e9;
+    const IC50 = Math.exp(logIC50);
+    const p = { R0: TRUE.R0, V: TRUE.V, Imax, IC50, ka, ke: TRUE.ke };
+    let sse = 0;
+    for (let i = 0; i < profState.data.length; i++) {
+      const d = profState.data[i];
+      const r = d.y - bioResp(d.t, d.D, p);
+      sse += r * r;
+    }
+    const n = profState.data.length;
+    return n * Math.log(sig) + 0.5 * sse / (sig * sig);
+  }
+
+  // Compact Nelder-Mead minimizer
+  function nelderMead(fn, x0, maxIter = 180) {
+    const n = x0.length;
+    const simplex = [{ x: x0.slice(), f: fn(x0) }];
+    for (let i = 0; i < n; i++) {
+      const xi = x0.slice();
+      xi[i] += xi[i] === 0 ? 0.08 : 0.14 * Math.abs(xi[i]) + 0.05;
+      simplex.push({ x: xi, f: fn(xi) });
+    }
+    for (let iter = 0; iter < maxIter; iter++) {
+      simplex.sort((a, b) => a.f - b.f);
+      if (simplex[n].f - simplex[0].f < 1e-7) break;
+      const c = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += simplex[i].x[j] / n;
+      const xr = c.map((cj, j) => cj + (cj - simplex[n].x[j]));
+      const fr = fn(xr);
+      if (fr < simplex[0].f) {
+        const xe = c.map((cj, j) => cj + 2 * (xr[j] - cj));
+        const fe = fn(xe);
+        simplex[n] = fe < fr ? { x: xe, f: fe } : { x: xr, f: fr };
+      } else if (fr < simplex[n - 1].f) {
+        simplex[n] = { x: xr, f: fr };
+      } else {
+        const xc = c.map((cj, j) => cj + 0.5 * (simplex[n].x[j] - cj));
+        const fc = fn(xc);
+        if (fc < simplex[n].f) simplex[n] = { x: xc, f: fc };
+        else {
+          for (let i = 1; i <= n; i++) {
+            simplex[i].x = simplex[i].x.map((v, j) => simplex[0].x[j] + 0.5 * (v - simplex[0].x[j]));
+            simplex[i].f = fn(simplex[i].x);
+          }
+        }
+      }
+    }
+    simplex.sort((a, b) => a.f - b.f);
+    return simplex[0];
+  }
+
+  // Symmetric Jacobi eigenvalues (small matrices 3x3 to 5x5)
+  function jacobiMinEig(A) {
+    const n = A.length;
+    const M = A.map(row => row.slice());
+    for (let sweep = 0; sweep < 40; sweep++) {
+      let maxVal = 0, p = 0, q = 1;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if (Math.abs(M[i][j]) > maxVal) { maxVal = Math.abs(M[i][j]); p = i; q = j; }
+        }
+      }
+      if (maxVal < 1e-12) break;
+      const phi = 0.5 * Math.atan2(2 * M[p][q], M[q][q] - M[p][p]);
+      const c = Math.cos(phi), s = Math.sin(phi);
+      for (let i = 0; i < n; i++) {
+        if (i !== p && i !== q) {
+          const mip = M[i][p], miq = M[i][q];
+          M[i][p] = M[p][i] = c * mip - s * miq;
+          M[i][q] = M[q][i] = s * mip + c * miq;
+        }
+      }
+      const mpp = M[p][p], mqq = M[q][q], mpq = M[p][q];
+      M[p][p] = c * c * mpp - 2 * s * c * mpq + s * s * mqq;
+      M[q][q] = s * s * mpp + 2 * s * c * mpq + c * c * mqq;
+      M[p][q] = M[q][p] = 0;
+    }
+    const eigs = [];
+    for (let i = 0; i < n; i++) eigs.push(M[i][i]);
+    eigs.sort((a, b) => a - b);
+    return eigs;
+  }
+
+  function invert3x3(m) {
+    const [[a,b,c],[d,e,f],[g,h,i]] = m;
+    const det = a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g);
+    if (Math.abs(det) < 1e-18) return null;
+    return [
+      [(e*i-f*h)/det, (c*h-b*i)/det, (b*f-c*e)/det],
+      [(f*g-d*i)/det, (a*i-c*g)/det, (c*d-a*f)/det],
+      [(d*h-e*g)/det, (b*g-a*h)/det, (a*e-b*d)/det],
+    ];
+  }
+
+  function computeFIMMetrics(parNames) {
+    const baseT = [0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24];
+    const times = profState.earlySamples ? [0.25, 0.75, 1.5, ...baseT] : baseT;
+    const doses = profState.twoDoses ? [TRUE.D_high, TRUE.D_low] : [TRUE.D_high];
+    const rows = [];
+    for (const D of doses) {
+      for (const t of times) {
+        const row = [];
+        for (const name of parNames) {
+          const val = TRUE[name];
+          const h = 1e-5 * val;
+          const pp = { ...TRUE, [name]: val + h };
+          const pm = { ...TRUE, [name]: val - h };
+          if (name === "kin" || name === "kout") { pp.R0 = pp.kin / pp.kout; pm.R0 = pm.kin / pm.kout; }
+          row.push(val * (bioResp(t, D, pp) - bioResp(t, D, pm)) / (2 * h));
+        }
+        rows.push(row);
+      }
+    }
+    const k = parNames.length;
+    const norms = new Array(k).fill(0);
+    for (const r of rows) for (let j = 0; j < k; j++) norms[j] += r[j] * r[j];
+    const colN = norms.map(x => Math.sqrt(x) || 1);
+    const SnTSn = Array.from({ length: k }, () => new Array(k).fill(0));
+    const FIM = Array.from({ length: k }, () => new Array(k).fill(0));
+    for (const r of rows) {
+      for (let i = 0; i < k; i++) {
+        for (let j = 0; j < k; j++) {
+          SnTSn[i][j] += (r[i] / colN[i]) * (r[j] / colN[j]);
+          FIM[i][j] += (r[i] * r[j]) / (TRUE.sigma * TRUE.sigma);
+        }
+      }
+    }
+    const eigs = jacobiMinEig(SnTSn);
+    const gamma = 1 / Math.sqrt(Math.max(eigs[0], 1e-16));
+    let corr12 = NaN;
+    if (k === 3) {
+      const cov = invert3x3(FIM);
+      if (cov && cov[0][0] > 0 && cov[1][1] > 0) corr12 = cov[0][1] / Math.sqrt(cov[0][0] * cov[1][1]);
+    }
+    return { gamma, corr12 };
+  }
+
+  function runProfile() {
+    generateData();
+    const x0 = [TRUE.Imax, Math.log(TRUE.IC50), Math.log(TRUE.ka), Math.log(TRUE.sigma)];
+    const full = nelderMead(x => nll(x[0], x[1], x[2], x[3]), x0, 260);
+    profState.mle = {
+      Imax: full.x[0],
+      IC50: Math.exp(full.x[1]),
+      ka: Math.exp(full.x[2]),
+      sigma: Math.exp(full.x[3]),
+      nll: full.f,
+    };
+
+    const logTrue = Math.log(TRUE.IC50);
+    const grid = [];
+    const prof = [];
+    const nGrid = 28;
+    for (let i = 0; i < nGrid; i++) {
+      const lg = logTrue + (-3.4 + (5.8 * i) / (nGrid - 1));
+      grid.push(Math.exp(lg));
+      const res = nelderMead(q => nll(q[0], lg, q[1], q[2]), [full.x[0], full.x[2], full.x[3]], 170);
+      prof.push(Math.max(0, 2 * (res.f - full.f)));
+    }
+    profState.grid = grid;
+    profState.prof = prof;
+
+    // 95% profile CI
+    const thr = 3.841;
+    const inside = [];
+    for (let i = 0; i < nGrid; i++) if (prof[i] <= thr) inside.push(i);
+    const openLow = inside.length && inside[0] === 0;
+    const openHigh = inside.length && inside[inside.length - 1] === nGrid - 1;
+    const loStr = openLow ? "open" : grid[inside[0]].toFixed(2);
+    const hiStr = openHigh ? "open" : grid[inside[inside.length - 1]].toFixed(2);
+
+    const m3 = computeFIMMetrics(["Imax", "IC50", "ka"]);
+    const m5 = computeFIMMetrics(["Imax", "IC50", "ka", "kin", "kout"]);
+
+    const mCI = document.getElementById("mCI");
+    mCI.className = "metric " + (openLow || openHigh ? "bad" : "good");
+    mCI.querySelector(".m-val").textContent = `[${loStr}, ${hiStr}]`;
+
+    const mCorr = document.getElementById("mCorr");
+    mCorr.className = "metric " + (Math.abs(m3.corr12) > 0.92 ? "bad" : "good");
+    mCorr.querySelector(".m-val").textContent = isFinite(m3.corr12) ? m3.corr12.toFixed(2) : "—";
+
+    const mGamma = document.getElementById("mGamma");
+    mGamma.className = "metric " + (m3.gamma > 10 ? "bad" : "good");
+    mGamma.querySelector(".m-val").textContent = m3.gamma.toFixed(1);
+
+    document.getElementById("mCombo").querySelector(".m-val").textContent =
+      m5.gamma > 1e5 ? "~" + m5.gamma.toExponential(0) : m5.gamma.toExponential(1);
+
+    const statusPill = document.getElementById("profileStatusPill");
+    if (openLow || openHigh) {
+      statusPill.className = "pill warn";
+      statusPill.textContent = "practically non-identifiable (open CI)";
+    } else {
+      statusPill.className = "pill";
+      statusPill.textContent = "identifiable (finite 95% CI)";
+    }
+
+    drawProfile();
+    drawDataPlot();
+  }
+
+  function drawProfile() {
+    const cv = setupCanvas(document.getElementById("profileCanvas"), 280);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 46, r: 18, t: 18, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const g = profState.grid, pr = profState.prof;
+    const lxMin = Math.log(g[0]), lxMax = Math.log(g[g.length - 1]);
+    const yMax = 14;
+    const tx = v => pad.l + ((Math.log(v) - lxMin) / (lxMax - lxMin)) * pw;
+    const ty = y => pad.t + ph - (Math.min(yMax, y) / yMax) * ph;
+
+    // 95% threshold band
+    ctx.fillStyle = "rgba(0,158,115,0.08)";
+    ctx.fillRect(pad.l, ty(3.841), pw, ty(0) - ty(3.841));
+    IC.inkStroke(ctx, [[pad.l, ty(3.841)], [pad.l + pw, ty(3.841)]], {
+      color: P.inkSoft, width: 1.4, dash: [6, 4], passes: 1, seed: 2,
+    });
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    ctx.fillText("χ² = 3.84 (95%)", pad.l + pw - 4, ty(3.841) - 5);
+
+    // True IC50 vertical line
+    IC.inkStroke(ctx, [[tx(TRUE.IC50), pad.t], [tx(TRUE.IC50), pad.t + ph]], {
+      color: P.state, width: 1.4, dash: [3, 3], passes: 1, seed: 8,
+    });
+    ctx.fillStyle = "#005b42";
+    ctx.textAlign = "center";
+    ctx.fillText("true 1.9", tx(TRUE.IC50), pad.t + 10);
+
+    // Axes
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.5, passes: 1, seed: 13,
+    });
+    [0, 4, 8, 12].forEach(v => {
+      ctx.fillStyle = P.inkSoft; ctx.textAlign = "right";
+      ctx.fillText(String(v), pad.l - 7, ty(v) + 3);
+    });
+    [0.1, 0.5, 2, 10].forEach(v => {
+      if (v >= g[0] && v <= g[g.length - 1]) {
+        ctx.fillStyle = P.inkSoft; ctx.textAlign = "center";
+        ctx.fillText(String(v), tx(v), pad.t + ph + 14);
+      }
+    });
+    ctx.fillStyle = P.ink; ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("IC₅₀ (mg/L, log scale)", pad.l + pw / 2, h - 7);
+    ctx.save();
+    ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("2 [ℓ(θ̂) − ℓ_p]", 0, 0);
+    ctx.restore();
+
+    // Profile curve
+    const col = profState.twoDoses ? P.state : P.flux;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    g.forEach((v, i) => i ? ctx.lineTo(tx(v), ty(pr[i])) : ctx.moveTo(tx(v), ty(pr[i])));
+    ctx.stroke();
+  }
+
+  function drawDataPlot() {
+    const cv = setupCanvas(document.getElementById("dataCanvas"), 280);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper;
+    ctx.fillRect(0, 0, w, h);
+    const pad = { l: 44, r: 16, t: 18, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((y - 8) / (22 - 8)) * ph;
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.5, passes: 1, seed: 17,
+    });
+    ctx.fillStyle = P.inkSoft;
+    ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    [10, 15, 20].forEach(v => ctx.fillText(String(v), pad.l - 7, ty(v) + 3));
+    ctx.textAlign = "center";
+    [0, 6, 12, 18, 24].forEach(v => ctx.fillText(v + " h", tx(v), pad.t + ph + 14));
+    ctx.fillStyle = P.ink; ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctx.fillText("Time (h)", pad.l + pw / 2, h - 7);
+
+    const fitP = { R0: TRUE.R0, V: TRUE.V, Imax: profState.mle.Imax, IC50: profState.mle.IC50, ka: profState.mle.ka, ke: TRUE.ke };
+    const doses = profState.twoDoses ? [TRUE.D_high, TRUE.D_low] : [TRUE.D_high];
+    doses.forEach((D, idx) => {
+      const col = idx === 0 ? P.flux : P.state;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const t = (24 * i) / 96;
+        const y = bioResp(t, D, fitP);
+        if (i === 0) ctx.moveTo(tx(t), ty(y)); else ctx.lineTo(tx(t), ty(y));
+      }
+      ctx.stroke();
+
+      profState.data.filter(d => d.D === D).forEach(d => {
+        ctx.beginPath();
+        ctx.arc(tx(d.t), ty(d.y), 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#F9FCF9"; ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke();
+      });
+
+      ctx.fillStyle = col;
+      ctx.font = '700 10.5px Montserrat, system-ui, sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText(D + " mg", pad.l + 8, pad.t + 12 + idx * 14);
+    });
+    const peakHigh = Math.max(...Array.from({ length: 100 }, (_, i) => concPK(i * 0.1, TRUE.D_high, TRUE.V, TRUE.ka, TRUE.ke)));
+    const peakLow = Math.max(...Array.from({ length: 100 }, (_, i) => concPK(i * 0.1, TRUE.D_low, TRUE.V, TRUE.ka, TRUE.ke)));
+    document.getElementById("occNote").textContent = profState.twoDoses
+      ? `peaks: ${(peakHigh / TRUE.IC50).toFixed(1)}× & ${(peakLow / TRUE.IC50).toFixed(2)}× IC₅₀`
+      : `peak: ${(peakHigh / TRUE.IC50).toFixed(1)}× IC₅₀ (near saturation)`;
+  }
+
+  // Bench B buttons
+  document.getElementById("btnOneDose").addEventListener("click", () => {
+    profState.twoDoses = false;
+    document.getElementById("btnOneDose").classList.add("active");
+    document.getElementById("btnTwoDose").classList.remove("active");
+    runProfile();
+  });
+  document.getElementById("btnTwoDose").addEventListener("click", () => {
+    profState.twoDoses = true;
+    document.getElementById("btnTwoDose").classList.add("active");
+    document.getElementById("btnOneDose").classList.remove("active");
+    runProfile();
+  });
+  document.getElementById("btnEarly").addEventListener("click", e => {
+    profState.earlySamples = !profState.earlySamples;
+    e.currentTarget.classList.toggle("active", profState.earlySamples);
+    runProfile();
+  });
+  document.getElementById("btnNewNoise").addEventListener("click", () => {
+    profState.seed += 17;
+    runProfile();
+  });
+
+  // Predict first
+  document.querySelectorAll("#betOpts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+      btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+      document.getElementById("betReveal").classList.add("show");
+    });
+  });
+
+  // Code snippets (adapted from M12_profile.R & M12_collinearity.R)
+  const SNIPPETS = {
+    r: `# Profile likelihood of IC50 (adapted from M12_profile.R)
+prof <- sapply(log_ic50_grid, function(g) {
+  fit_best(function(q) nll(c(q[1], g, q[2], q[3]), dat), starts)$value - best$value
+})
+ci <- range(exp(log_ic50_grid)[2 * prof <= qchisq(0.95, 1)])
+
+# Collinearity index (Brun et al. 2001, from M12_collinearity.R)
+Sn <- sweep(S, 2, sqrt(colSums(S^2)), "/")   # unit-length columns
+gamma <- 1 / sqrt(min(eigen(crossprod(Sn))$values))  # >10-20 => poor`,
+    py: `# Profile likelihood of IC50 (scipy.optimize)
+prof = []
+for g in log_ic50_grid:
+  res = minimize(lambda q: nll([q[0], g, q[1], q[2]], dat), x0_sub)
+  prof.append(2 * (res.fun - best.fun))
+inside = np.exp(log_ic50_grid)[np.array(prof) <= 3.841]
+
+# Collinearity index (Brun et al. 2001)
+Sn = S / np.linalg.norm(S, axis=0)
+gamma = 1.0 / np.sqrt(np.min(np.linalg.eigvalsh(Sn.T @ Sn)))`,
+  };
+  const codeSnip = document.getElementById("codeSnip");
+  codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+      codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+    });
+  });
+
+  // Font toggle synced with main site
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  window.addEventListener("resize", () => { drawMirror(); drawProfile(); drawDataPlot(); });
+
+  // Boot
+  drawMirror();
+  runProfile();
+})();
+</script>
+</body>
+</html>

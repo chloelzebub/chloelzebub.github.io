@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M5 · Disease Case Files — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE; --paper-card: #F9FCF9; --paper-deep: #E1EAE1;
+    --ink: #2B2620; --ink-soft: #635A4F;
+    --state: #009E73; --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00; --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579; --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn { font: inherit; font-size: 0.75rem; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); cursor: pointer; }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px; }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; letter-spacing: -0.015em; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+
+  .chip-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
+  .chip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); font-weight: 600; margin-right: 4px; }
+  button.chip { font: inherit; font-size: 0.8rem; font-weight: 500; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.chip:hover { border-color: var(--ink); }
+  button.chip.active { background: var(--ink); color: var(--paper-card); border-color: var(--ink); }
+
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule); background: rgba(225, 234, 225, 0.45); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn { font: inherit; font-size: 0.77rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+
+  .sandbox-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr); }
+  @media (max-width: 900px) { .sandbox-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 900px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  canvas { display: block; width: 100%; height: 295px; }
+
+  .five-q { display: flex; flex-direction: column; gap: 8px; }
+  .fq-row { padding: 7px 10px; border-radius: 6px; background: rgba(238, 244, 238,0.58); border-left: 3px solid var(--state); font-size: 0.82rem; }
+  .fq-row strong { display: block; font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.07em; color: #005b42; margin-bottom: 1px; }
+
+  .bet-card { margin-top: 16px; padding: 14px 16px; background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96)); border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px; }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt { font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer; }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 6px; }
+  table.mini th, table.mini td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(43,38,32,0.1); }
+  table.mini th { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+  .err-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08); background: rgba(238, 244, 238, 0.45); margin-bottom: 6px; }
+  .err-badge { font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px; }
+
+  .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav a:hover { color: var(--flux); }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part I · Foundations · Module 5 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part I, Module 5</div>
+      <h1>Disease Case Files</h1>
+      <p class="subtitle">
+        Four diseases, one exact set of building blocks from Modules 1–4. Switch motifs and toggle key compartments off to see which curve feature disappears—before writing a single line of fitting code.
+      </p>
+    </div>
+  </header>
+
+  <div class="chip-bar">
+    <span class="chip-label">Case file:</span>
+    <button class="chip active" data-case="cancer">1 · Cancer (TGI)</button>
+    <button class="chip" data-case="viral">2 · Within-host infection</button>
+    <button class="chip" data-case="neuro">3 · Alzheimer's cascade</button>
+    <button class="chip" data-case="pain">4 · Pain (placebo + drug)</button>
+  </div>
+
+  <!-- FOUR DISEASE MODELS -->
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group" id="toggleBar"></div>
+      <span id="caseNote" style="font-size:0.78rem;color:var(--ink-soft);"></span>
+    </div>
+
+    <div class="sandbox-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span id="plotTitle">Tumor Volume Over Time</span>
+          <span id="plotSub">toy illustrative parameters</span>
+        </div>
+        <canvas id="caseCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span>The Same Five Questions</span><span>from M5</span></div>
+        <div class="five-q" id="fiveQ"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICT FIRST -->
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;">
+      <span>Predict first</span>
+      <span></span>
+    </div>
+    <div class="bet-q">
+      In <strong>Case 1 (Cancer)</strong>, five daily doses start at day 7. If you remove the 3-box damage chain (<code>D₁→D₂→D₃</code>) and kill cells straight into oblivion, what visually disappears?
+    </div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">The delayed shrinkage—volume drops immediately on day 7 instead of continuing to rise briefly</button>
+      <button class="bet-opt" data-ok="false">Tumor regrowth after dosing stops</button>
+      <button class="bet-opt" data-ok="false">The carrying capacity K</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">
+      Because damaged cells still take up volume until they clear through <code>D₁→D₂→D₃</code>, real tumors often keep swelling for a few days after treatment starts. Toggle <strong>Damage chain</strong> off above to see it drop immediately.
+    </div>
+  </div>
+
+  <!-- WRITTEN FIELD NOTES (MINED FROM FULL M5_disease_cases.tex) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 5">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Four diseases, one structure</h3>
+      <table class="mini">
+        <thead><tr><th></th><th>Cancer</th><th>Infection</th><th>Neuro</th><th>Pain</th></tr></thead>
+        <tbody>
+          <tr><td><strong>State</strong></td><td>Cells</td><td>T, E, I, V</td><td>4 stages</td><td>Latent pain</td></tr>
+          <tr><td><strong>Block</strong></td><td>Growth + transit</td><td>Mass action + eclipse</td><td>Cascade</td><td>Turnover</td></tr>
+          <tr><td><strong>Drug arrow</strong></td><td>Kill flux</td><td>Infection / prod.</td><td>Early stage</td><td>Production</td></tr>
+          <tr><td><strong>Time scale</strong></td><td>Days–weeks</td><td>Hours–days</td><td>Years</td><td>Days–weeks</td></tr>
+          <tr><td><strong>Readout</strong></td><td>Volume</td><td>Viral load</td><td>PET, scores</td><td>0–10 rating</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.8rem;color:var(--ink-soft);margin-top:8px;">The readout is rarely a state itself—volume, viral titer, cognitive scores, and pain ratings are noisy observations (next: <strong>M6</strong>).</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Choosing a tumor growth law without checking how far you extrapolate.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Modeling tumor volume as one box, so responses appear instant.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Placing the drug on the arrow that fits best rather than the one it acts on.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Presenting a hypothesized cascade (like amyloid → tau) as proven fact.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Omitting a placebo term, crediting the entire improvement to the drug.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Treating a bounded 0–10 rating as if it were a concentration.</span></div>
+    </article>
+  </section>
+
+  <nav class="mod-nav" aria-label="Module sequence">
+    <a href="m4-pd-blocks.html">← M4 · PD building blocks</a>
+    <span style="font-weight:700;">M5 · Disease case files</span>
+    <a href="m6-error-models.html">M6 · Data &amp; error models →</a>
+  </nav>
+
+  <footer>
+    <span>Chloe George · Simulated disease trajectories.</span>
+    <span>References: Simeoni et al. 2004 · Baccam et al. 2006 · Jack et al. 2010 (hypotheses, illustrative toy params).</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  const state = {
+    activeCase: "cancer",
+    cancerLaw: "logistic",  // exp | logistic | gompertz
+    cancerChain: true,
+    viralEclipse: true,
+    viralDrug: true,
+    neuroEarly: true,
+    painPlacebo: true,
+  };
+
+  const META = {
+    cancer: {
+      title: "Cancer · Tumor Growth & Delayed Kill",
+      sub: "5 daily doses starting at day 7; solid = treated, dashed = control",
+      note: "Simeoni-style damage chain",
+      q: [
+        ["Question", "Which dose and schedule control tumor growth in preclinical studies?"],
+        ["States", "Proliferating cells P; damaged transit chain D₁, D₂, D₃."],
+        ["Fluxes", "Growth (exp / logistic / Gompertz) + mass-action kill k₂·C·P + transit k₁."],
+        ["Drug action", "Moves proliferating cells into the damage chain."],
+        ["Readout", "Tumor volume = P + D₁ + D₂ + D₃ (damaged cells still take space!)."],
+      ],
+    },
+    viral: {
+      title: "Within-Host Infection · Target–Eclipse–Virus",
+      sub: "Log₁₀ viral titer over 10 days (Baccam-style structure)",
+      note: "target–eclipse–virus",
+      q: [
+        ["Question", "How strongly and how early must an antiviral block infection or production?"],
+        ["States", "Target cells T, eclipse phase E, infected cells I, free virus V."],
+        ["Fluxes", "Infection β·T·V, maturation k·E, viral production p·I, clearance δ·I & c·V."],
+        ["Drug action", "Multiplier (1 − ε) on viral production p·I."],
+        ["Readout", "Swab/plasma viral load (log₁₀ scale, with BLQ detection limit)."],
+      ],
+    },
+    neuro: {
+      title: "Alzheimer's Disease · Staggered Cascade (Hypothesis)",
+      sub: "Four logistic-type stages on a shared disease timeline",
+      note: "patients enter at different unknown points",
+      q: [
+        ["Question", "Where in the cascade should a drug act, and how early must treatment start?"],
+        ["States", "Amyloid → Tau → Neurodegeneration → Cognition (arbitrary units)."],
+        ["Fluxes", "Each stage drives the next via dashed influence (like yeast–glucose in M1)."],
+        ["Drug action", "Slows amyloid accumulation — compare early vs. late intervention."],
+        ["Readout", "PET, plasma biomarkers, and cognitive scores."],
+      ],
+    },
+    pain: {
+      title: "Pain · Latent Turnover with Placebo + Drug",
+      sub: "Baseline 7/10 over 28 days — compare drug arm vs. placebo arm",
+      note: "both arms improve",
+      q: [
+        ["Question", "How large is the drug effect beyond placebo, and how fast does it onset?"],
+        ["States", "Latent pain intensity P (anchored k_in = k_out · P₀)."],
+        ["Fluxes", "dP/dt = k_in · PL(t) · (1 − I_max·Occ) − k_out · P."],
+        ["Drug action", "Separate multiplier from PL(t) = 1 − P_max(1 − e^(−k_pl·t))."],
+        ["Readout", "Bounded, noisy 0–10 self-reported rating (needs matched error model in M6)."],
+      ],
+    },
+  };
+
+  function renderToggles() {
+    const bar = document.getElementById("toggleBar");
+    bar.innerHTML = "";
+    const addBtn = (label, active, warn, onClick) => {
+      const b = document.createElement("button");
+      b.className = "btn" + (warn ? " warn" : "") + (active ? " active" : "");
+      b.textContent = label;
+      b.addEventListener("click", () => { onClick(); renderToggles(); draw(); });
+      bar.appendChild(b);
+    };
+    if (state.activeCase === "cancer") {
+      ["exp", "logistic", "gompertz"].forEach(law => {
+        addBtn(law[0].toUpperCase() + law.slice(1), state.cancerLaw === law, false, () => state.cancerLaw = law);
+      });
+      addBtn(state.cancerChain ? "Damage chain: ON" : "Damage chain: OFF", state.cancerChain, true, () => state.cancerChain = !state.cancerChain);
+    } else if (state.activeCase === "viral") {
+      addBtn(state.viralEclipse ? "Eclipse phase: ON" : "Eclipse phase: OFF", state.viralEclipse, false, () => state.viralEclipse = !state.viralEclipse);
+      addBtn(state.viralDrug ? "Antiviral (75%): ON" : "Antiviral: OFF", state.viralDrug, true, () => state.viralDrug = !state.viralDrug);
+    } else if (state.activeCase === "neuro") {
+      addBtn("Early intervention (t = 4)", state.neuroEarly, false, () => state.neuroEarly = true);
+      addBtn("Late intervention (t = 14)", !state.neuroEarly, true, () => state.neuroEarly = false);
+    } else {
+      addBtn(state.painPlacebo ? "Placebo term: ON" : "Placebo term: OFF", state.painPlacebo, !state.painPlacebo, () => state.painPlacebo = !state.painPlacebo);
+    }
+    const m = META[state.activeCase];
+    document.getElementById("plotTitle").textContent = m.title;
+    document.getElementById("plotSub").textContent = m.sub;
+    document.getElementById("caseNote").textContent = m.note;
+    const fq = document.getElementById("fiveQ");
+    fq.innerHTML = m.q.map(([k, v]) => `<div class="fq-row"><strong>${k}</strong>${v}</div>`).join("");
+  }
+
+  function simCancer() {
+    const dt = 0.05, tEnd = 28;
+    const lam = 0.24, K = 1200, k1 = 0.65, k2 = 0.72;
+    function run(treated) {
+      let P = 80, D1 = 0, D2 = 0, D3 = 0;
+      const pts = [];
+      for (let i = 0; i <= Math.round(tEnd / dt); i++) {
+        const t = i * dt;
+        const doseOn = treated && t >= 7 && t < 12 ? 1.0 : 0.0;
+        const tot = P + D1 + D2 + D3;
+        if (i % 4 === 0) pts.push({ t, y: tot });
+        const gro = state.cancerLaw === "exp" ? lam * P
+                  : state.cancerLaw === "logistic" ? lam * P * (1 - tot / K)
+                  : lam * P * Math.log(Math.max(1.001, K / Math.max(1, tot)));
+        const kill = k2 * doseOn * P;
+        if (state.cancerChain) {
+          P += dt * (gro - kill);
+          D1 += dt * (kill - k1 * D1);
+          D2 += dt * (k1 * D1 - k1 * D2);
+          D3 += dt * (k1 * D2 - k1 * D3);
+        } else {
+          P += dt * (gro - kill);
+        }
+        P = Math.max(0, P); D1 = Math.max(0, D1); D2 = Math.max(0, D2); D3 = Math.max(0, D3);
+      }
+      return pts;
+    }
+    return { ctrl: run(false), trt: run(true) };
+  }
+
+  function simViral() {
+    const dt = 0.02, tEnd = 10;
+    const beta = 2.4e-5, kE = 4.0, p = 2.5, delta = 1.6, c = 3.2;
+    const eps = state.viralDrug ? 0.75 : 0.0;
+    let T = 1e5, E = 0, I = 10, V = 100;
+    const pts = [];
+    for (let i = 0; i <= Math.round(tEnd / dt); i++) {
+      const t = i * dt;
+      if (i % 5 === 0) pts.push({ t, y: Math.log10(Math.max(1, V)) });
+      const inf = beta * T * V;
+      if (state.viralEclipse) {
+        T += dt * (-inf);
+        E += dt * (inf - kE * E);
+        I += dt * (kE * E - delta * I);
+      } else {
+        T += dt * (-inf);
+        I += dt * (inf - delta * I);
+      }
+      V += dt * (p * (1 - eps) * I - c * V);
+      T = Math.max(0, T); E = Math.max(0, E); I = Math.max(0, I); V = Math.max(0, V);
+    }
+    return pts;
+  }
+
+  function simNeuro() {
+    const dt = 0.05, tEnd = 26;
+    const tInt = state.neuroEarly ? 4 : 14;
+    let A = 0.05, T = 0.02, N = 0.01, C = 0.005;
+    const out = { A: [], T: [], N: [], C: [] };
+    for (let i = 0; i <= Math.round(tEnd / dt); i++) {
+      const t = i * dt;
+      if (i % 4 === 0) { out.A.push({ t, y: A }); out.T.push({ t, y: T }); out.N.push({ t, y: N }); out.C.push({ t, y: C }); }
+      const slow = t >= tInt ? 0.35 : 1.0;
+      A += dt * (0.45 * slow * A * (1 - A));
+      T += dt * (0.42 * A * (1 - T));
+      N += dt * (0.36 * T * (1 - N));
+      C += dt * (0.30 * N * (1 - C));
+    }
+    return out;
+  }
+
+  function simPain() {
+    const dt = 0.1, tEnd = 28;
+    const P0 = 7, kout = 0.25, kin = kout * P0, Pmax = 0.35, kpl = 0.22, Imax = 0.38;
+    const out = { plac: [], drug: [] };
+    let pp = P0, pd = P0;
+    for (let i = 0; i <= Math.round(tEnd / dt); i++) {
+      const t = i * dt;
+      if (i % 4 === 0) { out.plac.push({ t, y: pp }); out.drug.push({ t, y: pd }); }
+      const pl = state.painPlacebo ? (1 - Pmax * (1 - Math.exp(-kpl * t))) : 1.0;
+      pp += dt * (kin * pl - kout * pp);
+      pd += dt * (kin * pl * (1 - Imax) - kout * pd);
+    }
+    return out;
+  }
+
+  function draw() {
+    const el = document.getElementById("caseCanvas");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, el.clientWidth || 500), h = 295;
+    el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+    const ctx = el.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 22, t: 18, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    function axes(tMax, yMin, yMax, xLab, yLab) {
+      IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.5, passes: 1, seed: 3 });
+      ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace';
+      ctx.textAlign = "right";
+      ctx.fillText(yMax.toFixed(yMax <= 2 ? 1 : 0), pad.l - 7, pad.t + 6);
+      ctx.fillText(yMin.toFixed(yMin <= 2 && yMin > 0 ? 1 : 0), pad.l - 7, pad.t + ph);
+      ctx.textAlign = "center";
+      [0, tMax / 2, tMax].forEach(t => ctx.fillText(Math.round(t).toString(), pad.l + (t / tMax) * pw, pad.t + ph + 14));
+      ctx.fillStyle = P.ink; ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+      ctx.fillText(xLab, pad.l + pw / 2, h - 6);
+      ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.fillText(yLab, 0, 0); ctx.restore();
+    }
+    function line(pts, tMax, yMin, yMax, col, dash, lw, label) {
+      const tx = t => pad.l + (t / tMax) * pw;
+      const ty = y => pad.t + ph - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * ph;
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(tx(p.t), ty(p.y)) : ctx.moveTo(tx(p.t), ty(p.y)));
+      ctx.stroke(); ctx.restore();
+      if (label) {
+        const last = pts[pts.length - 1];
+        ctx.fillStyle = col; ctx.font = '700 10.5px Montserrat, system-ui, sans-serif';
+        ctx.textAlign = "right"; ctx.fillText(label, tx(last.t) - 2, Math.max(pad.t + 12, ty(last.y) - 8));
+      }
+    }
+
+    function lineMid(pts, tMax, yMin, yMax, col, dash, lw, label) {
+      const tx = t => pad.l + (t / tMax) * pw;
+      const ty = y => pad.t + ph - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * ph;
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(tx(p.t), ty(p.y)) : ctx.moveTo(tx(p.t), ty(p.y)));
+      ctx.stroke(); ctx.restore();
+      if (label) {
+        // Place label at the curve's y ~ 0.50 inflection point where staggered cascades are widest apart
+        let mid = pts[Math.floor(pts.length / 2)];
+        let bestD = Infinity;
+        pts.forEach(p => { const d = Math.abs(p.y - 0.52); if (d < bestD) { bestD = d; mid = p; } });
+        ctx.save();
+        ctx.fillStyle = "rgba(238, 244, 238,0.88)";
+        ctx.font = '700 10.5px Montserrat, system-ui, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const lx = Math.max(pad.l + 4, Math.min(pad.l + pw - tw - 6, tx(mid.t) - tw / 2));
+        const ly = ty(mid.y) - 10;
+        ctx.fillRect(lx - 3, ly - 8, tw + 6, 15);
+        ctx.fillStyle = col; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(label, lx, ly);
+        ctx.restore();
+      }
+    }
+
+    if (state.activeCase === "cancer") {
+      const { ctrl, trt } = simCancer();
+      const yMax = state.cancerLaw === "exp" ? 2600 : 1350;
+      ctx.fillStyle = "rgba(213,94,0,0.08)";
+      ctx.fillRect(pad.l + (7 / 28) * pw, pad.t, (5 / 28) * pw, ph);
+      axes(28, 0, yMax, "Day", "Tumor volume (mm³)");
+      line(ctrl, 28, 0, yMax, P.infl, [6, 4], 2.0, "Control");
+      line(trt, 28, 0, yMax, P.state, null, 2.7, "Treated");
+    } else if (state.activeCase === "viral") {
+      const pts = simViral();
+      axes(10, 0, 6, "Day", "log₁₀ viral load");
+      line(pts, 10, 0, 6, state.viralDrug ? P.state : P.flux, null, 2.7, state.viralDrug ? "Treated (75%)" : "Untreated");
+    } else if (state.activeCase === "neuro") {
+      const out = simNeuro();
+      axes(26, 0, 1.05, "Disease time (arbitrary)", "Severity (0–1)");
+      lineMid(out.A, 26, 0, 1.05, P.infl, [6, 4], 2.0, "Amyloid");
+      lineMid(out.T, 26, 0, 1.05, "#2B6CB0", null, 2.2, "Tau");
+      lineMid(out.N, 26, 0, 1.05, P.flux, null, 2.2, "Neurodeg.");
+      lineMid(out.C, 26, 0, 1.05, P.state, null, 2.7, "Cognition");
+    } else {
+      const out = simPain();
+      axes(28, 0, 8, "Day", "Pain rating (0–10)");
+      line(out.plac, 28, 0, 8, P.infl, [6, 4], 2.1, state.painPlacebo ? "Placebo" : "No placebo");
+      line(out.drug, 28, 0, 8, P.state, null, 2.7, "Drug arm");
+    }
+  }
+
+  document.querySelectorAll("[data-case]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeCase = btn.dataset.case;
+      document.querySelectorAll("[data-case]").forEach(b => b.classList.toggle("active", b === btn));
+      renderToggles(); draw();
+    });
+  });
+  document.querySelectorAll("#betOpts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+      btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+      document.getElementById("betReveal").classList.add("show");
+    });
+  });
+
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  window.addEventListener("resize", draw);
+  renderToggles();
+  draw();
+})();
+</script>
+</body>
+</html>

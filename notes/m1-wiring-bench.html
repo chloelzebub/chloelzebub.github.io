@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M1 · From Wiring Diagram to ODEs — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE;
+    --paper-card: #F9FCF9;
+    --paper-deep: #E1EAE1;
+    --ink: #2B2620;
+    --ink-soft: #635A4F;
+    --state: #009E73;
+    --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00;
+    --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579;
+    --infl-bg: rgba(140, 133, 121, 0.14);
+    --hl: rgba(246, 226, 122, 0.65);
+    --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", "Cambria Math", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.45), transparent 55%),
+      radial-gradient(circle at 80% 90%, rgba(120,100,70,0.08), transparent 55%);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 20px 44px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--rule);
+    margin-bottom: 16px;
+  }
+  .kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  h1 {
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    position: relative;
+    display: inline-block;
+  }
+  h1::after {
+    content: "";
+    display: block;
+    height: 3px;
+    margin-top: 3px;
+    background: var(--ink);
+    border-radius: 2px;
+    opacity: 0.85;
+    transform: rotate(-0.35deg);
+  }
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    max-width: 660px;
+  }
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .swatch-box { width: 12px; height: 10px; border: 2px solid var(--state); border-radius: 3px; display: inline-block; }
+  .swatch-flux { width: 16px; height: 0; border-top: 2.5px solid var(--flux); display: inline-block; }
+  .swatch-infl { width: 16px; height: 0; border-top: 2px dashed var(--infl); display: inline-block; }
+
+  /* Preset bar */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .preset-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  button.chip {
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  button.chip:hover { border-color: var(--ink); transform: translateY(-1px); }
+  button.chip.active {
+    background: var(--ink);
+    color: var(--paper-card);
+    border-color: var(--ink);
+  }
+
+  /* Main bench grid */
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .bench { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--paper-card);
+    border: 1.25px solid var(--rule);
+    border-radius: 10px;
+    box-shadow: 0 2px 0 rgba(43,38,32,0.06);
+    overflow: hidden;
+  }
+
+  /* Canvas toolbar */
+  .canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.45);
+  }
+  .tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  button.tool {
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  button.tool:hover { border-color: var(--ink); }
+  button.tool.active {
+    background: var(--ink);
+    color: var(--paper-card);
+    border-color: var(--ink);
+  }
+  button.tool.flux-btn.active { background: var(--flux); border-color: var(--flux); }
+  button.tool.state-btn.active { background: var(--state); border-color: var(--state); }
+  button.tool.infl-btn.active { background: var(--infl); border-color: var(--infl); }
+  button.action {
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(213, 94, 0, 0.45);
+    background: var(--flux-bg);
+    color: #9e4500;
+    cursor: pointer;
+  }
+  button.action:hover { background: rgba(213, 94, 0, 0.2); }
+  button.action.secondary {
+    border-color: var(--rule);
+    background: var(--paper-card);
+    color: var(--ink);
+  }
+  button.action.secondary:hover { border-color: var(--ink); }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 410px;
+    background: var(--paper);
+    user-select: none;
+    touch-action: none;
+  }
+  #diagramCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #diagramCanvas.dragging { cursor: grabbing; }
+  #diagramCanvas.crosshair { cursor: crosshair; }
+
+  .canvas-toast {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    max-width: calc(100% - 28px);
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: rgba(249, 252, 249, 0.94);
+    border: 1px solid var(--rule);
+    font-size: 0.78rem;
+    color: var(--ink);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 2px 6px rgba(43,38,32,0.08);
+  }
+  .canvas-toast strong { color: var(--flux); }
+
+  .time-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.35);
+    font-size: 0.76rem;
+    flex-wrap: wrap;
+  }
+  .conservation-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.71rem;
+    background: var(--state-bg);
+    color: #00664a;
+    border: 1px solid rgba(0, 158, 115, 0.28);
+  }
+  .dot-ok {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--state); display: inline-block;
+  }
+
+  /* Plot card below diagram */
+  .plot-card {
+    margin-top: 14px;
+    padding: 12px 14px 10px;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin-bottom: 6px;
+  }
+  .panel-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .panel-note {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  #plotCanvas {
+    width: 100%;
+    height: 175px;
+    display: block;
+  }
+
+  /* Right column: Equations, Matrix, Controls, Bet */
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side-card {
+    padding: 13px 15px;
+  }
+  .eq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--math);
+    font-size: 1.04rem;
+    margin-top: 6px;
+  }
+  .eq-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border-left: 3px solid transparent;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .eq-row.active-state {
+    background: var(--state-bg);
+    border-left-color: var(--state);
+  }
+  .lhs { color: var(--state); font-weight: 600; white-space: nowrap; }
+  .eq-term {
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.1s ease, color 0.1s ease;
+    white-space: nowrap;
+  }
+  .eq-term.plus { color: #0b5d44; }
+  .eq-term.minus { color: #9e4500; }
+  .eq-term:hover, .eq-term.active {
+    background: var(--hl);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Stoichiometry Matrix */
+  .matrix-wrap {
+    overflow-x: auto;
+    margin-top: 6px;
+  }
+  table.stoich {
+    border-collapse: collapse;
+    font-family: var(--math);
+    font-size: 0.9rem;
+    width: 100%;
+  }
+  table.stoich th, table.stoich td {
+    text-align: center;
+    padding: 4px 7px;
+    border-bottom: 1px solid rgba(43,38,32,0.08);
+  }
+  table.stoich th.col-head {
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--flux);
+    border-radius: 4px 4px 0 0;
+  }
+  table.stoich th.row-head {
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--state);
+    white-space: nowrap;
+  }
+  table.stoich .hl-col {
+    background: var(--hl);
+    font-weight: 700;
+  }
+  table.stoich tr.sum-row td {
+    border-top: 1.2px solid var(--rule);
+    border-bottom: none;
+    font-size: 0.76rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-soft);
+  }
+  table.stoich td.zero-sum { color: #00664a; font-weight: 700; }
+
+  /* Sliders */
+  .slider-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    align-items: center;
+    margin-top: 9px;
+  }
+  .slider-row label {
+    font-size: 0.8rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .slider-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+  }
+  .slider-row input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--flux);
+    cursor: pointer;
+    margin: 2px 0 0;
+  }
+
+  /* Predict first card */
+  .bet-card {
+    background: linear-gradient(180deg, rgba(246, 226, 122, 0.20), rgba(249, 252, 249, 0.96));
+    border: 1.2px solid rgba(185, 145, 30, 0.35);
+  }
+  .bet-q {
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 4px 0 9px;
+  }
+  .bet-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  button.bet-opt {
+    text-align: left;
+    font: inherit;
+    font-size: 0.8rem;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,0.72);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.1s ease, background 0.1s ease;
+  }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal {
+    margin-top: 9px;
+    font-size: 0.8rem;
+    color: var(--ink);
+    padding-top: 8px;
+    border-top: 1px dashed var(--rule);
+    display: none;
+  }
+  .bet-reveal.show { display: block; }
+
+  /* 15-Module Vision Map */
+  .vision {
+    margin-top: 22px;
+    padding: 16px 18px 18px;
+  }
+  .vision-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .vision-head h2 {
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 700;
+  }
+  .vision-parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .vision-parts { grid-template-columns: 1fr; }
+  }
+  .part-col {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 10px;
+    background: rgba(238, 244, 238, 0.55);
+  }
+  .part-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .mod-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  button.mod-pill {
+    font: inherit;
+    font-size: 0.74rem;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  button.mod-pill:hover { border-color: var(--ink); transform: translateY(-1px); }
+  button.mod-pill.live {
+    border-color: var(--state);
+    background: var(--state-bg);
+    color: #005b42;
+    font-weight: 700;
+  }
+  button.mod-pill.selected {
+    background: var(--ink);
+    color: var(--paper-card);
+    border-color: var(--ink);
+  }
+  .vision-preview {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: var(--paper);
+    border: 1px dashed rgba(43,38,32,0.28);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+  .vision-preview strong { color: var(--ink); }
+  .vision-preview .tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--flux-bg);
+    color: #9e4500;
+  }
+  .vision-preview .tag.live { background: var(--state-bg); color: #005b42; }
+
+  /* Optional OpenDyslexic matching blog site (localStorage key: font-choice) */
+  html.font-dyslexic {
+    --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif;
+  }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+
+  /* Slim Modeling notes top nav */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.78rem;
+    padding: 0 0 12px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed var(--rule);
+    color: var(--ink-soft);
+  }
+  .top-nav a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn {
+    font: inherit;
+    font-size: 0.75rem;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  /* Modeling notes reading sections (Paul's Online Notes rhythm) */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 860px) {
+    .notes-grid { grid-template-columns: 1fr; }
+  }
+  .note-card {
+    padding: 15px 17px;
+  }
+  .note-card h3 {
+    font-size: 0.95rem;
+    margin: 0 0 6px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .note-card .sec-num {
+    color: var(--flux);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    margin-right: 6px;
+  }
+  .note-card p, .note-card li {
+    font-size: 0.85rem;
+    color: var(--ink);
+    margin: 0 0 7px;
+  }
+  .note-card ul { padding-left: 18px; margin: 4px 0 0; }
+  .note-card code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.79rem;
+    background: rgba(225, 234, 225, 0.75);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre.code-snip {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #2B2620;
+    color: #EEF4EE;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .code-tabs {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .err-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.83rem;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(43,38,32,0.08);
+    background: rgba(238, 244, 238, 0.45);
+    margin-bottom: 6px;
+  }
+  .err-badge {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--flux-bg);
+    color: #9e4500;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+  .mod-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: var(--paper-card);
+    font-size: 0.82rem;
+  }
+  .mod-nav .muted { color: var(--ink-soft); }
+
+  footer {
+    margin-top: 18px;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part I · Foundations · Module 1 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part I, Module 1 Prototype</div>
+      <h1>From Wiring Diagram to ODEs</h1>
+      <p class="subtitle">
+        Boxes are states; solid arrows carry material governed by the ODEs; dashed lines change rates without transferring mass. Hover any arrow, equation term, or matrix column to trace it across all three views.
+      </p>
+    </div>
+    <div class="legend" aria-label="Semantic color legend">
+      <span class="leg-item"><span class="swatch-box"></span>State (box)</span>
+      <span class="leg-item"><span class="swatch-flux"></span>Flux (material)</span>
+      <span class="leg-item"><span class="swatch-infl"></span>Influence (no transfer)</span>
+    </div>
+  </header>
+
+  <div class="preset-bar">
+    <span class="preset-label">Model:</span>
+    <button class="chip" data-preset="onebox">One-box turnover</button>
+    <button class="chip active" data-preset="oral">Oral tablet chain</button>
+    <button class="chip" data-preset="branch">Branch &amp; recycle</button>
+    <button class="chip" data-preset="yeast">Yeast &amp; glucose</button>
+    <button class="chip" data-preset="tumor">Tumor PK–PD</button>
+  </div>
+
+  <div class="bench">
+    <!-- Left column: Interactive Ink Canvas + Live Time Course -->
+    <div>
+      <div class="card">
+        <div class="canvas-toolbar">
+          <div class="tool-group" role="group" aria-label="Canvas mode">
+            <button class="tool active" data-mode="move">Move / Inspect</button>
+            <button class="tool state-btn" data-mode="add-state">+ State</button>
+            <button class="tool flux-btn" data-mode="add-flux">+ Flux</button>
+            <button class="tool infl-btn" data-mode="add-infl">+ Influence</button>
+          </div>
+          <div class="tool-group">
+            <button class="action" id="btnBolus">Drop bolus</button>
+            <button class="action secondary" id="btnInfuse">Infusion: off</button>
+            <button class="action secondary" id="btnTestDash">Test dashed line</button>
+            <button class="action secondary" id="btnReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="diagramCanvas"></canvas>
+          <div class="canvas-toast" id="toast">
+            Tip: drag boxes to rearrange, or hover any <strong>vermillion arrow</strong> to link it to its equations and stoichiometry column.
+          </div>
+        </div>
+
+        <div class="time-strip">
+          <div>
+            <button class="tool" id="btnPlayPause">Pause</button>
+            <span style="margin-left:8px;color:var(--ink-soft);">t = <strong id="tReadout" style="font-variant-numeric:tabular-nums;color:var(--ink);">0.0</strong> h</span>
+          </div>
+          <div class="conservation-pill" id="massPill" title="Cumulative mass-balance residual: |Σx(t) - Σx(0) - (∫in - ∫out)|">
+            <span class="dot-ok"></span>
+            <span id="massReadout">mass residual: 0.00e+0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card plot-card">
+        <div class="panel-head">
+          <span class="panel-title">Live simulation trace (RK4)</span>
+          <span class="panel-note" id="plotSubtitle">Total amount in each state over time</span>
+        </div>
+        <canvas id="plotCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Right column: Synchronized ODEs, Stoichiometry Matrix, Controls, Your Bet -->
+    <div class="side">
+      <div class="card side-card">
+        <div class="panel-head">
+          <span class="panel-title">1. Differential equations</span>
+          <span class="panel-note">1 box = 1 equation</span>
+        </div>
+        <div class="eq-list" id="eqList"></div>
+      </div>
+
+      <div class="card side-card">
+        <div class="panel-head">
+          <span class="panel-title">2. Matrix form: dx/dt = S·v</span>
+          <span class="panel-note">transfers sum to 0</span>
+        </div>
+        <div class="matrix-wrap" id="matrixWrap"></div>
+      </div>
+
+      <div class="card side-card">
+        <div class="panel-head">
+          <span class="panel-title">3. Knobs</span>
+          <span class="panel-note" id="knobHint">illustrative rates</span>
+        </div>
+        <div id="sliderWrap"></div>
+      </div>
+
+      <div class="card side-card bet-card" id="betCard">
+        <div class="panel-head">
+          <span class="panel-title" style="color:#7d5f0b;">Predict first</span>
+          <span class="panel-note" id="betTag"></span>
+        </div>
+        <div class="bet-q" id="betQ"></div>
+        <div class="bet-opts" id="betOpts"></div>
+        <div class="bet-reveal" id="betReveal"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modeling notes Written Companion (Paul's Online Notes rhythm) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 1">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>The diagram is the hypothesis</h3>
+      <p>Before writing a formula, the picture already makes three falsifiable claims (a missing arrow asserts the rate is zero):</p>
+      <ul>
+        <li><strong>Each teal box</strong> is a state. <em>Freeze-time test:</em> could you measure its amount at a single moment? Clearance fails—it lives on an arrow.</li>
+        <li><strong>Each solid vermillion arrow</strong> is a flux of real material: a <em>source</em> (from outside), a <em>transfer</em> (box → box), or a <em>sink</em> (to outside).</li>
+        <li><strong>Each gray dashed line</strong> is an influence: blunt end (⊣) inhibits, arrowhead/<code>(+)</code> stimulates. It adds <strong>no term</strong> to any balance equation—it becomes an argument of <code>f(·)</code> in Module 2.</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Mass balance &amp; <code>dx/dt = S · v</code></h3>
+      <p>Every state gets exactly one equation: <strong>Σ(arrows in) − Σ(arrows out)</strong>. Only solid arrows contribute:</p>
+      <ul>
+        <li><strong>Living state:</strong> <code>dN/dt = growth − death + immigration − removal</code></li>
+        <li><strong>Non-living state:</strong> <code>dG/dt = source − consumption − removal</code></li>
+      </ul>
+      <p style="margin-top:6px;">Collect the <code>+1</code> / <code>−1</code> signs into the stoichiometry matrix <strong>S</strong> (rows = states, columns = arrows). Every internal transfer column sums to <strong>0</strong>; sources sum to <strong>+1</strong> and sinks to <strong>−1</strong>. This is how reaction-based tools store models internally.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span><strong>Influence in a balance:</strong> adding a drug term straight into <code>dTumor/dt</code> instead of inside <code>v_kill</code>.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span><strong>One flux, two names:</strong> writing a transfer one way where it leaves and another where it lands.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span><strong>Dose as an arrow:</strong> a bolus is an initial amount (<code>G(0) = dose</code>) or event, not a source arrow.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span><strong>Forced transfer:</strong> drawing <em>Glucose → Yeast</em> as one arrow instead of two linked by dashed influences.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span><strong>No way out:</strong> a box that only accumulates without a biological reason.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span><strong>Round-trip signs:</strong> writing <code>Plasma ⇄ Tissue</code> with the same sign on both sides (or using one double-headed arrow).</span></div>
+    </article>
+
+    <article class="card note-card">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§4</span>From scratch: one row per arrow</h3>
+        <div class="tool-group">
+          <button type="button" class="tool active" data-lang="r">R</button>
+          <button type="button" class="tool" data-lang="py">Python</button>
+        </div>
+      </div>
+      <p style="margin-top:6px;">Store each diagram once as an edge list (<code>flux, from, to, depends_on</code>); ODEs, stoichiometry <code>S</code>, and structural checks follow automatically. <em>Spot the 3 bugs in the debug block:</em></p>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <!-- Prev / Next Module Navigation -->
+  <nav class="mod-nav" aria-label="Module sequence">
+    <a href="m0-why-models.html" style="color:var(--ink);text-decoration:none;font-weight:600;">← M0 · Why mechanistic models?</a>
+    <span style="font-weight:700;">M1 · Wiring diagrams to ODEs</span>
+    <a href="m2-flux-forms.html" style="color:var(--ink);text-decoration:none;font-weight:600;">M2 · Choosing flux forms →</a>
+  </nav>
+
+  <!-- Vision Strip: All 15 Modules -->
+  <section class="card vision" aria-label="15-module interactive course map">
+    <div class="vision-head">
+      <h2>Module index</h2>
+      <span class="panel-note">Click any module to preview its signature toy</span>
+    </div>
+    <div class="vision-parts">
+      <div class="part-col">
+        <div class="part-label">Part I · Foundations</div>
+        <div class="mod-grid" id="part1Grid"></div>
+      </div>
+      <div class="part-col">
+        <div class="part-label">Part II · Calibration</div>
+        <div class="mod-grid" id="part2Grid"></div>
+      </div>
+      <div class="part-col">
+        <div class="part-label">Part III · Interrogation &amp; Scale</div>
+        <div class="mod-grid" id="part3Grid"></div>
+      </div>
+    </div>
+    <div class="vision-preview" id="visionPreview"></div>
+  </section>
+
+  <footer>
+    <span>Chloe George — cream paper, double-pass pen ink, Okabe–Ito semantics, real RK4 simulation.</span>
+    <span>Illustrative toy parameters only; Chloe George · Simulated data.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  // ---------------------------------------------------------------------------
+  // 15-Module Course Vision Data
+  // ---------------------------------------------------------------------------
+  const MODULES = [
+    { id: "M0", part: 1, title: "Why mechanistic models?", toy: "Low-dose extrapolation",
+      desc: "Fit a flexible curve vs. a mechanistic model to early data, then scrub the time/dose curtain forward to see where extrapolation holds—and where it breaks." },
+    { id: "M1", part: 1, title: "From wiring diagram to ODEs", toy: "Diagram builder", live: true,
+      desc: "This page! Draw states, fluxes, and dashed influences; watch particles obey RK4 mass balance while equations and S·v sync in real time." },
+    { id: "M2", part: 1, title: "Choosing flux forms", toy: "Flux comparison",
+      desc: "One pipe with sliders that morph across 0th-order, 1st-order, Michaelis–Menten, and Hill kinetics—comparing particle flow, rate curve, and time course." },
+    { id: "M3", part: 1, title: "Steady states & intuition", toy: "Phase line & bifurcation",
+      desc: "Flick a marble on the dx/dt curve, shift fixed points, separate fast/slow timescales, and push a feedback loop across a jump." },
+    { id: "M4", part: 1, title: "PD building blocks", toy: "Hysteresis loops",
+      desc: "Toggle Direct, Indirect Response (4 flavors), and Transit Chains (0–5 boxes); scrub time to watch concentration–effect hysteresis unroll live." },
+    { id: "M5", part: 1, title: "Disease case files", toy: "Four disease models",
+      desc: "Interactive blueprint switcher across 4 canonical public models (cell kill, tumor growth, tolerance, biomarker) with box/arrow ablation toggles." },
+
+    { id: "M6", part: 2, title: "Data & error models", toy: "Residual diagnostics",
+      desc: "Generate data with additive, proportional, or combined noise; fit the wrong error model and check residual variance immediately." },
+    { id: "M7", part: 2, title: "Maximum likelihood (MLE)", toy: "Likelihood surface",
+      desc: "Drag a dot across a live 2D log-likelihood contour while the curve fits in real time; swap noise seeds to watch the MLE hop." },
+    { id: "M8", part: 2, title: "Sampling parameter space", toy: "Space-filling designs",
+      desc: "Crank N from 8 to 256 side-by-side to watch gaps collapse, then launch a mini virtual population from the sampled cloud." },
+    { id: "M9", part: 2, title: "Bayesian estimation", toy: "Random-walk Metropolis–Hastings",
+      desc: "Watch an actual Markov chain step across a posterior (accept = ink dot, reject = faded X) while tuning step size and priors." },
+    { id: "M10", part: 2, title: "Uncertainty quantification", toy: "Interval layers",
+      desc: "Overlay confidence interval, credible interval, and structural multiverse spread (bridging to Blog Post 04) on one forecast." },
+    { id: "M13", part: 3, title: "Population (NLME)", toy: "Shrinkage & VPC",
+      desc: "Toggle sparse vs. dense sampling for one subject and physically watch their estimate shrink toward the population mean." },
+    { id: "M14", part: 3, title: "Model credibility", toy: "Verification checks",
+      desc: "Spot planted numerical artifacts (step-size error, mass leak, unit bug) in a live model to earn a passing credibility scorecard." },
+
+    { id: "M11", part: 3, title: "Sensitivity analysis", toy: "Local vs. global indices",
+      desc: "Slide the nominal point on a nonlinear model and watch Local/OAT bars flip while Morris and Sobol track curvature and interactions." },
+    { id: "M12", part: 3, title: "Identifiability", toy: "Flip-flop & profile likelihood",
+      desc: "Drag (k_a, k_e) across the mirror line to see identical curves, then add a second dose to snap a flat profile canyon into a bowl." },
+  ];
+
+  // ---------------------------------------------------------------------------
+  // Presets (simulated PK/PD/biology models)
+  // ---------------------------------------------------------------------------
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  const PRESETS = {
+    onebox: {
+      name: "One-box turnover",
+      subtitle: "Zero-order formation balanced by first-order removal — add a drug influence and see both routes lower X.",
+      bolusTarget: "X",
+      bolusAmt: 20,
+      infuseTarget: "X",
+      infuseRate: 5,
+      states: [
+        { id: "X", label: "Target X", short: "X", x: 320, y: 165, w: 128, h: 76, init: 25, max: 60 },
+      ],
+      fluxes: [
+        { id: "v_in", label: "v_in", from: null, to: "X", kind: "const", param: "kin", curve: 0, cloudPos: [105, 203], seed: 11 },
+        { id: "v_out", label: "v_out", from: "X", to: null, kind: "lin", param: "kout", curve: 0, cloudPos: [645, 203], seed: 22 },
+      ],
+      influences: [
+        { id: "i_drug", label: "drug", fromBox: null, floatingLabel: "Drug (inhibitor)", floatingPos: [384, 58], targetFlux: "v_in", sign: -1, curve: -10, seed: 33 },
+      ],
+      params: { kin: 12, kout: 0.4, drug: 0.5 },
+      sliders: [
+        { key: "kin", label: "Formation k_in", min: 2, max: 24, step: 0.5, unit: "/h" },
+        { key: "kout", label: "Removal k_out", min: 0.1, max: 1.0, step: 0.02, unit: "/h" },
+        { key: "drug", label: "Drug inhibition (on v_in)", min: 0, max: 0.9, step: 0.05, unit: "" },
+      ],
+      bet: {
+        q: "At steady state, k_in = 12 and k_out = 0.4 (so X* = 30). If a drug inhibits v_in by 50%, what happens to the new steady state X*?",
+        opts: [
+          { text: "It drops halfway, to X* = 15", ok: true },
+          { text: "It drops to 0 because formation is blocked", ok: false },
+          { text: "It stays at 30 because k_out didn't change", ok: false },
+        ],
+        reveal: "Half the inflow means the box only needs to be half as full for outflow (k_out · X) to catch back up: X* = (0.5 · 12) / 0.4 = 15. Slide Drug inhibition to 0.50 and watch it settle.",
+      },
+      customRate(flux, y, p, infOn) {
+        if (flux.id === "v_in") return p.kin * (1 - p.drug) + (infOn ? 5 : 0);
+        if (flux.id === "v_out") return p.kout * (y.X || 0);
+        return 0;
+      },
+    },
+
+    oral: {
+      name: "Oral tablet chain",
+      subtitle: "Bolus drops into Gut at t = 0 with no arrow. Every transfer appears twice: −v_abs in Gut, +v_abs in Plasma.",
+      bolusTarget: "G",
+      bolusAmt: 40,
+      infuseTarget: "P",
+      infuseRate: 8,
+      states: [
+        { id: "G", label: "Gut", short: "G", x: 115, y: 162, w: 120, h: 74, init: 40, max: 60 },
+        { id: "P", label: "Plasma", short: "P", x: 345, y: 162, w: 126, h: 74, init: 0, max: 45 },
+      ],
+      fluxes: [
+        { id: "v_abs", label: "v_abs", from: "G", to: "P", kind: "lin", param: "ka", curve: -20, seed: 12 },
+        { id: "v_el", label: "v_el", from: "P", to: null, kind: "lin", param: "ke", curve: 0, cloudPos: [655, 199], seed: 25 },
+      ],
+      influences: [],
+      params: { ka: 0.45, ke: 0.25 },
+      sliders: [
+        { key: "ka", label: "Absorption rate k_a", min: 0.05, max: 1.5, step: 0.02, unit: "/h" },
+        { key: "ke", label: "Elimination rate k_e", min: 0.05, max: 1.2, step: 0.02, unit: "/h" },
+      ],
+      bet: {
+        q: "Hover v_abs above. In the stoichiometry matrix S, what is the sum of the v_abs column?",
+        opts: [
+          { text: "0  (mass leaves Gut and enters Plasma)", ok: true },
+          { text: "+1 (a new drug molecule is created)", ok: false },
+          { text: "−1 (drug leaves the whole system)", ok: false },
+        ],
+        reveal: "Every internal transfer conserves mass: −1 in the source row and +1 in the target row, so the column sums to 0. Only sources (+1) and sinks (−1) change total mass inside the diagram.",
+      },
+      customRate(flux, y, p, infOn) {
+        if (flux.id === "v_abs") return p.ka * (y.G || 0);
+        if (flux.id === "v_el") return p.ke * (y.P || 0);
+        return 0;
+      },
+    },
+
+    branch: {
+      name: "Branch & recycle",
+      subtitle: "Plasma exchanges reversibly with Tissue while leaving through two distinct sinks (kidney and liver).",
+      bolusTarget: "P",
+      bolusAmt: 35,
+      infuseTarget: "P",
+      infuseRate: 7,
+      states: [
+        { id: "T", label: "Tissue", short: "T", x: 300, y: 52, w: 122, h: 66, init: 4, max: 40 },
+        { id: "P", label: "Plasma", short: "P", x: 300, y: 205, w: 122, h: 68, init: 36, max: 50 },
+      ],
+      fluxes: [
+        { id: "v_pt", label: "v_pt", from: "P", to: "T", kind: "lin", param: "k12", curve: -40, seed: 3 },
+        { id: "v_tp", label: "v_tp", from: "T", to: "P", kind: "lin", param: "k21", curve: -40, seed: 7 },
+        { id: "v_ren", label: "v_ren", from: "P", to: null, kind: "lin", param: "kr", curve: 18, cloudPos: [120, 290], seed: 14 },
+        { id: "v_hep", label: "v_hep", from: "P", to: null, kind: "lin", param: "kh", curve: -18, cloudPos: [600, 290], seed: 19 },
+      ],
+      influences: [],
+      params: { k12: 0.35, k21: 0.22, kr: 0.12, kh: 0.18 },
+      sliders: [
+        { key: "k12", label: "Plasma → Tissue (k₁₂)", min: 0.05, max: 1.0, step: 0.02, unit: "/h" },
+        { key: "k21", label: "Tissue → Plasma (k₂₁)", min: 0.05, max: 1.0, step: 0.02, unit: "/h" },
+        { key: "kr", label: "Renal sink (k_r)", min: 0.0, max: 0.6, step: 0.02, unit: "/h" },
+        { key: "kh", label: "Hepatic sink (k_h)", min: 0.0, max: 0.6, step: 0.02, unit: "/h" },
+      ],
+      bet: {
+        q: "How many columns of S sum to 0 in this 4-arrow model?",
+        opts: [
+          { text: "Two (v_pt and v_tp)", ok: true },
+          { text: "All four arrows", ok: false },
+          { text: "None, because drug is cleared overall", ok: false },
+        ],
+        reveal: "Check the bottom sum row of matrix S! The reversible loop (v_pt, v_tp) shuffles material between Plasma and Tissue (sums 0, 0). Renal and hepatic sinks leave the system (sums −1, −1).",
+      },
+      customRate(flux, y, p) {
+        if (flux.id === "v_pt") return p.k12 * (y.P || 0);
+        if (flux.id === "v_tp") return p.k21 * (y.T || 0);
+        if (flux.id === "v_ren") return p.kr * (y.P || 0);
+        if (flux.id === "v_hep") return p.kh * (y.P || 0);
+        return 0;
+      },
+    },
+
+    yeast: {
+      name: "Yeast & glucose",
+      subtitle: "Interaction without transfer: glucose never turns directly into a yeast cell arrow—it drives growth via dashed influences.",
+      bolusTarget: "G",
+      bolusAmt: 25,
+      infuseTarget: "G",
+      infuseRate: 4,
+      states: [
+        { id: "Y", label: "Yeast", short: "Y", x: 165, y: 120, w: 124, h: 74, init: 5, max: 45 },
+        { id: "G", label: "Glucose", short: "G", x: 430, y: 120, w: 124, h: 74, init: 35, max: 45 },
+      ],
+      fluxes: [
+        { id: "v_gro", label: "v_gro", from: null, to: "Y", kind: "custom", curve: 0, cloudPos: [92, 275], seed: 41 },
+        { id: "v_use", label: "v_use", from: "G", to: null, kind: "custom", curve: 0, cloudPos: [625, 275], seed: 52 },
+      ],
+      influences: [
+        { id: "i_gy", fromBox: "G", targetFlux: "v_gro", sign: +1, curve: -18, seed: 61 },
+        { id: "i_yg", fromBox: "Y", targetFlux: "v_use", sign: +1, curve: 18, seed: 63 },
+      ],
+      params: { r: 0.45, K: 10, yield: 0.7 },
+      sliders: [
+        { key: "r", label: "Max growth rate r", min: 0.1, max: 1.0, step: 0.02, unit: "/h" },
+        { key: "K", label: "Half-sat glucose K", min: 2, max: 30, step: 1, unit: "" },
+        { key: "yield", label: "Yield (Y / G)", min: 0.25, max: 1.5, step: 0.05, unit: "" },
+      ],
+      bet: {
+        q: "With no death arrow on Yeast, can Yeast ever decrease once Glucose hits 0?",
+        opts: [
+          { text: "No — Yeast only rises and levels off", ok: true },
+          { text: "Yes — it decays because Glucose ran out", ok: false },
+        ],
+        reveal: "No outgoing arrow means dY/dt ≥ 0 always! When Glucose approaches 0, v_gro slows to 0 and Yeast simply plateaus. Click 'Test dashed line' to confirm no Glucose dot ever crosses to Yeast.",
+      },
+      customRate(flux, y, p) {
+        const Y = Math.max(0, y.Y || 0), G = Math.max(0, y.G || 0);
+        const gro = p.r * Y * (G / (p.K + G));
+        if (flux.id === "v_gro") return gro;
+        if (flux.id === "v_use") return gro / p.yield;
+        return 0;
+      },
+    },
+
+    tumor: {
+      name: "Tumor PK–PD",
+      subtitle: "Our public running example: oral PK drives plasma exposure, which stimulates tumor kill via a dashed influence.",
+      bolusTarget: "G",
+      bolusAmt: 40,
+      infuseTarget: "P",
+      infuseRate: 5,
+      states: [
+        { id: "G", label: "Gut", short: "G", x: 95, y: 80, w: 112, h: 66, init: 40, max: 55 },
+        { id: "P", label: "Plasma", short: "P", x: 295, y: 80, w: 118, h: 66, init: 0, max: 45 },
+        { id: "M", label: "Tumor", short: "M", x: 295, y: 240, w: 118, h: 68, init: 20, max: 55 },
+      ],
+      fluxes: [
+        { id: "v_abs", label: "v_abs", from: "G", to: "P", kind: "lin", param: "ka", curve: -12, seed: 8 },
+        { id: "v_el", label: "v_el", from: "P", to: null, kind: "lin", param: "ke", curve: 0, cloudPos: [620, 113], seed: 16 },
+        { id: "v_gro", label: "v_gro", from: null, to: "M", kind: "custom", curve: 0, cloudPos: [105, 274], seed: 24 },
+        { id: "v_kill", label: "v_kill", from: "M", to: null, kind: "custom", curve: 0, cloudPos: [620, 274], seed: 32 },
+      ],
+      influences: [
+        { id: "i_pkpd", fromBox: "P", targetFlux: "v_kill", sign: +1, curve: -32, seed: 44 },
+      ],
+      params: { ka: 0.55, ke: 0.22, kg: 0.14, kkill: 0.032 },
+      sliders: [
+        { key: "ka", label: "Absorption k_a", min: 0.1, max: 1.5, step: 0.02, unit: "/h" },
+        { key: "ke", label: "Clearance k_e", min: 0.05, max: 1.0, step: 0.02, unit: "/h" },
+        { key: "kg", label: "Tumor growth k_g", min: 0.02, max: 0.35, step: 0.01, unit: "/h" },
+        { key: "kkill", label: "Kill potency k_kill", min: 0.0, max: 0.1, step: 0.002, unit: "" },
+      ],
+      bet: {
+        q: "Does drug in Plasma ever get consumed by the Tumor arrow in this diagram?",
+        opts: [
+          { text: "No — Plasma connects to v_kill by a dashed influence", ok: true },
+          { text: "Yes — Plasma mass flows straight into Tumor", ok: false },
+        ],
+        reveal: "That dashed influence is an explicit modeling assumption: we ignore target-mediated drug disposition (TMDD). To include it, we would replace the dashed link with a solid flux or consumption arrow.",
+      },
+      customRate(flux, y, p) {
+        const G = Math.max(0, y.G || 0), Pl = Math.max(0, y.P || 0), M = Math.max(0, y.M || 0);
+        if (flux.id === "v_abs") return p.ka * G;
+        if (flux.id === "v_el") return p.ke * Pl;
+        if (flux.id === "v_gro") return p.kg * M * Math.max(0, 1 - M / 52);
+        if (flux.id === "v_kill") return p.kkill * Pl * M;
+        return 0;
+      },
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // App State
+  // ---------------------------------------------------------------------------
+  const state = {
+    presetKey: "oral",
+    model: null,
+    mode: "move", // move | add-state | add-flux | add-infl
+    playing: true,
+    t: 0,
+    y: {},
+    cumIn: 0,
+    cumOut: 0,
+    initSum: 0,
+    infusing: false,
+    history: [], // [{ t, y: {...} }]
+    particles: [], // { fluxId, u, speed, size, bounce }
+    emitAcc: {},
+    hoverFlux: null,
+    hoverInfl: null,
+    selectedFlux: null,
+    hoverState: null,
+    dragBox: null,
+    dragOff: [0, 0],
+    wireStart: null, // { type: 'box'|'outside', id, pos }
+    pointerPos: [0, 0],
+    testDot: null, // { inflId, u, dir, phase }
+    nextUserId: 1,
+    paperCache: null,
+    paperW: 0,
+    paperH: 0,
+    logicalW: 720,
+    logicalH: 410,
+  };
+
+  const diagramCanvas = document.getElementById("diagramCanvas");
+  const dCtx = diagramCanvas.getContext("2d");
+  const plotCanvas = document.getElementById("plotCanvas");
+  const pCtx = plotCanvas.getContext("2d");
+  const toastEl = document.getElementById("toast");
+
+  function setToast(html) {
+    toastEl.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rate Evaluation & RK4 Integrator
+  // ---------------------------------------------------------------------------
+  function fluxRate(flux, y) {
+    const p = state.model.params;
+    const preset = PRESETS[state.presetKey];
+    if (!flux.isUser && preset && preset.customRate) {
+      let base = preset.customRate(flux, y, p, state.infusing && flux.to === preset.infuseTarget && flux.from === null);
+      if (flux.id === "v_in" && state.presetKey === "onebox") return Math.max(0, base);
+      return Math.max(0, base);
+    }
+    // User-added flux
+    const baseRate = flux.from ? 0.35 * Math.max(0, y[flux.from] || 0) : 4.0;
+    // Apply any user-added dashed inhibitors
+    let mod = 1.0;
+    for (const inf of state.model.influences) {
+      if (inf.targetFlux === flux.id && inf.isUser) {
+        const src = Math.max(0, y[inf.fromBox] || 0);
+        mod *= 1 / (1 + 0.08 * src);
+      }
+    }
+    return Math.max(0, baseRate * mod);
+  }
+
+  function derivatives(y) {
+    const dy = {};
+    for (const s of state.model.states) dy[s.id] = 0;
+    let inRate = 0, outRate = 0;
+    for (const f of state.model.fluxes) {
+      const v = fluxRate(f, y);
+      if (f.from && dy.hasOwnProperty(f.from)) dy[f.from] -= v;
+      else inRate += v;
+      if (f.to && dy.hasOwnProperty(f.to)) dy[f.to] += v;
+      else outRate += v;
+    }
+    // Direct infusion onto preset target when preset has no source arrow into it
+    const preset = PRESETS[state.presetKey];
+    if (state.infusing && preset && preset.infuseTarget && dy.hasOwnProperty(preset.infuseTarget)) {
+      const hasSource = state.model.fluxes.some(f => f.from === null && f.to === preset.infuseTarget);
+      if (!hasSource) {
+        dy[preset.infuseTarget] += preset.infuseRate;
+        inRate += preset.infuseRate;
+      }
+    }
+    return { dy, inRate, outRate };
+  }
+
+  function rk4Step(dt) {
+    const y0 = state.y;
+    const ids = state.model.states.map(s => s.id);
+    const k1 = derivatives(y0);
+    const y1 = {}; ids.forEach(id => y1[id] = Math.max(0, y0[id] + 0.5 * dt * k1.dy[id]));
+    const k2 = derivatives(y1);
+    const y2 = {}; ids.forEach(id => y2[id] = Math.max(0, y0[id] + 0.5 * dt * k2.dy[id]));
+    const k3 = derivatives(y2);
+    const y3 = {}; ids.forEach(id => y3[id] = Math.max(0, y0[id] + dt * k3.dy[id]));
+    const k4 = derivatives(y3);
+    ids.forEach(id => {
+      state.y[id] = Math.max(0, y0[id] + (dt / 6) * (k1.dy[id] + 2 * k2.dy[id] + 2 * k3.dy[id] + k4.dy[id]));
+    });
+    state.cumIn += (dt / 6) * (k1.inRate + 2 * k2.inRate + 2 * k3.inRate + k4.inRate);
+    state.cumOut += (dt / 6) * (k1.outRate + 2 * k2.outRate + 2 * k3.outRate + k4.outRate);
+    state.t += dt;
+  }
+
+  function massResidual() {
+    let sum = 0;
+    for (const s of state.model.states) sum += state.y[s.id] || 0;
+    return Math.abs(sum - state.initSum - (state.cumIn - state.cumOut));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Load Preset
+  // ---------------------------------------------------------------------------
+  function loadPreset(key) {
+    state.presetKey = key;
+    const p = PRESETS[key];
+    // Scale 720x380 design coordinates smoothly to fit the current canvas size
+    const sx = Math.min(1.08, (state.logicalW - 24) / 696);
+    const sy = Math.min(1.05, (state.logicalH - 20) / 370);
+    const ox = (state.logicalW - 720 * sx) / 2;
+    const oy = (state.logicalH - 380 * sy) / 2;
+    const mapX = x => Math.round(ox + x * sx);
+    const mapY = y => Math.round(oy + y * sy);
+    const mapW = w => Math.max(88, Math.round(w * Math.min(sx, 1.05)));
+    const mapH = h => Math.max(58, Math.round(h * Math.min(sy, 1.05)));
+
+    const states = clone(p.states).map(s => ({
+      ...s,
+      x: Math.max(10, Math.min(state.logicalW - mapW(s.w) - 10, mapX(s.x))),
+      y: Math.max(10, Math.min(state.logicalH - mapH(s.h) - 10, mapY(s.y))),
+      w: mapW(s.w),
+      h: mapH(s.h),
+    }));
+    const fluxes = clone(p.fluxes).map(f => ({
+      ...f,
+      cloudPos: f.cloudPos ? [
+        Math.max(38, Math.min(state.logicalW - 38, mapX(f.cloudPos[0]))),
+        Math.max(38, Math.min(state.logicalH - 42, mapY(f.cloudPos[1]))),
+      ] : null,
+    }));
+    const influences = clone(p.influences).map(inf => ({
+      ...inf,
+      floatingPos: inf.floatingPos ? [
+        Math.max(60, Math.min(state.logicalW - 60, mapX(inf.floatingPos[0]))),
+        Math.max(34, Math.min(state.logicalH - 40, mapY(inf.floatingPos[1]))),
+      ] : null,
+    }));
+
+    state.model = {
+      name: p.name,
+      subtitle: p.subtitle,
+      states,
+      fluxes,
+      influences,
+      params: clone(p.params),
+      sliders: clone(p.sliders),
+    };
+    resetSimulation();
+    renderUI();
+    document.querySelectorAll(".preset-bar .chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.preset === key);
+    });
+    document.getElementById("plotSubtitle").textContent = p.subtitle;
+    setToast(`Loaded <strong>${p.name}</strong>. Drag any box, hover arrows, or switch to <strong>+ Flux</strong> to edit the diagram live.`);
+  }
+
+  function resetSimulation() {
+    state.t = 0;
+    state.y = {};
+    state.emitAcc = {};
+    state.particles = [];
+    state.history = [];
+    state.infusing = false;
+    state.cumIn = 0;
+    state.cumOut = 0;
+    state.initSum = 0;
+    state.testDot = null;
+    for (const s of state.model.states) {
+      state.y[s.id] = s.init;
+      state.initSum += s.init;
+    }
+    state.history.push({ t: 0, y: { ...state.y } });
+    document.getElementById("btnInfuse").textContent = "Infusion: off";
+  }
+
+  // ---------------------------------------------------------------------------
+  // Geometry Helpers for Fluxes & Influences
+  // ---------------------------------------------------------------------------
+  function findBox(id) {
+    return state.model.states.find(s => s.id === id) || null;
+  }
+  function findFlux(id) {
+    return state.model.fluxes.find(f => f.id === id) || null;
+  }
+
+  function getFluxGeom(f) {
+    const bFrom = f.from ? findBox(f.from) : null;
+    const bTo = f.to ? findBox(f.to) : null;
+    let p0, p1;
+    if (bFrom && bTo) {
+      const c0 = [bFrom.x + bFrom.w / 2, bFrom.y + bFrom.h / 2];
+      const c1 = [bTo.x + bTo.w / 2, bTo.y + bTo.h / 2];
+      p0 = IC.boxEdgePoint(bFrom, c1);
+      p1 = IC.boxEdgePoint(bTo, c0);
+    } else if (!bFrom && bTo) {
+      const cp = f.cloudPos || [Math.max(46, bTo.x - 110), bTo.y + bTo.h / 2];
+      const d = [bTo.x + bTo.w / 2 - cp[0], bTo.y + bTo.h / 2 - cp[1]];
+      const L = Math.hypot(d[0], d[1]) || 1;
+      p0 = [cp[0] + (d[0] / L) * 26, cp[1] + (d[1] / L) * 26];
+      p1 = IC.boxEdgePoint(bTo, cp);
+    } else if (bFrom && !bTo) {
+      const cp = f.cloudPos || [Math.min(state.logicalW - 50, bFrom.x + bFrom.w + 110), bFrom.y + bFrom.h / 2];
+      const d = [cp[0] - (bFrom.x + bFrom.w / 2), cp[1] - (bFrom.y + bFrom.h / 2)];
+      const L = Math.hypot(d[0], d[1]) || 1;
+      p0 = IC.boxEdgePoint(bFrom, cp);
+      p1 = [cp[0] - (d[0] / L) * 26, cp[1] - (d[1] / L) * 26];
+    } else {
+      return null;
+    }
+    const mx = (p0[0] + p1[0]) / 2;
+    const my = (p0[1] + p1[1]) / 2;
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const curve = f.curve || 0;
+    const pc = [mx + nx * curve, my + ny * curve];
+    const mid = IC.quadPoint(p0, pc, p1, 0.5);
+    return { p0, pc, p1, mid, nrm: [nx, ny], len };
+  }
+
+  function getInflGeom(inf) {
+    const flux = findFlux(inf.targetFlux);
+    if (!flux) return null;
+    const fg = getFluxGeom(flux);
+    if (!fg) return null;
+    const target = [fg.mid[0] + fg.nrm[0] * (inf.sign < 0 ? -12 : 12), fg.mid[1] + fg.nrm[1] * (inf.sign < 0 ? -12 : 12)];
+    let p0;
+    if (inf.fromBox) {
+      const box = findBox(inf.fromBox);
+      if (!box) return null;
+      p0 = IC.boxEdgePoint(box, fg.mid);
+    } else {
+      p0 = inf.floatingPos || [fg.mid[0], fg.mid[1] - 85];
+    }
+    // Land influence tip cleanly 10px short of the arrow shaft so (+)/blunt never covers the arrow or dots
+    const toMidX = fg.mid[0] - p0[0], toMidY = fg.mid[1] - p0[1];
+    const toMidL = Math.hypot(toMidX, toMidY) || 1;
+    const land = [fg.mid[0] - (toMidX / toMidL) * 11, fg.mid[1] - (toMidY / toMidL) * 11];
+    const mx = (p0[0] + land[0]) / 2;
+    const my = (p0[1] + land[1]) / 2;
+    const dx = land[0] - p0[0], dy = land[1] - p0[1];
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const pc = [mx + nx * (inf.curve || 0), my + ny * (inf.curve || 0)];
+    return { p0, pc, p1: land, target: land, mid: IC.quadPoint(p0, pc, land, 0.5) };
+  }
+
+  function distToQuad(px, py, p0, pc, p1) {
+    let best = Infinity;
+    for (let i = 0; i <= 16; i++) {
+      const q = IC.quadPoint(p0, pc, p1, i / 16);
+      const d = Math.hypot(px - q[0], py - q[1]);
+      if (d < best) best = d;
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Resize & Paper Texture Caching
+  // ---------------------------------------------------------------------------
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const stage = document.getElementById("canvasStage");
+    const w = Math.max(300, stage.clientWidth);
+    const h = Math.max(300, stage.clientHeight);
+    state.logicalW = w;
+    state.logicalH = h;
+    diagramCanvas.width = Math.round(w * dpr);
+    diagramCanvas.height = Math.round(h * dpr);
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (!state.paperCache || state.paperW !== w || state.paperH !== h) {
+      state.paperCache = IC.makePaperCanvas(w, h, 42);
+      state.paperW = w;
+      state.paperH = h;
+    }
+
+    const pw = Math.max(260, plotCanvas.clientWidth || (w - 28));
+    const ph = 175;
+    plotCanvas.width = Math.round(pw * dpr);
+    plotCanvas.height = Math.round(ph * dpr);
+    pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", () => { resizeCanvases(); drawPlot(); });
+
+  // ---------------------------------------------------------------------------
+  // Rendering: Main Ink Diagram
+  // ---------------------------------------------------------------------------
+  function drawDiagram() {
+    const w = state.logicalW, h = state.logicalH;
+    dCtx.drawImage(state.paperCache, 0, 0, w, h);
+
+    // Subtle margin scale ticks like a lab notebook page
+    dCtx.save();
+    dCtx.strokeStyle = "rgba(43,38,32,0.06)";
+    dCtx.lineWidth = 1;
+    for (let x = 32; x < w; x += 48) {
+      dCtx.beginPath(); dCtx.moveTo(x, 0); dCtx.lineTo(x, 6); dCtx.stroke();
+    }
+    dCtx.restore();
+
+    const activeFluxId = state.hoverFlux || state.selectedFlux;
+
+    // 1. Outside clouds
+    for (const f of state.model.fluxes) {
+      if (!f.from || !f.to) {
+        const cp = f.cloudPos || (!f.from ? [85, 200] : [w - 85, 200]);
+        IC.drawOutsideCloud(dCtx, cp[0], cp[1], 24, f.seed || 7, "outside");
+      }
+    }
+
+    // 2. Solid flux arrows
+    for (const f of state.model.fluxes) {
+      const g = getFluxGeom(f);
+      if (!g) continue;
+      const isActive = activeFluxId === f.id;
+      const v = fluxRate(f, state.y);
+      const thick = Math.min(4.4, Math.max(1.8, 1.8 + v * 0.14));
+      IC.drawInkArrow(dCtx, g.p0, g.pc, g.p1, {
+        color: P.flux,
+        width: thick,
+        seed: f.seed || 1,
+        active: isActive,
+      });
+
+      // Flux label & rate pill — offset perpendicular to shaft & away from any incoming influence
+      const infsOnFlux = state.model.influences.filter(inf => inf.targetFlux === f.id);
+      const isVert = Math.abs(g.p1[1] - g.p0[1]) > Math.abs(g.p1[0] - g.p0[0]) * 1.15;
+      let lx, ly;
+      if (isVert) {
+        // Place left or right outside curved vertical arcs
+        const side = (f.curve || 0) <= 0 ? (g.nrm[0] >= 0 ? -1 : 1) : (g.nrm[0] >= 0 ? 1 : -1);
+        lx = g.mid[0] + side * 42;
+        ly = g.mid[1];
+      } else {
+        // Horizontal-ish arrows: put both name and rate cleanly above OR below the shaft
+        let placeBelow = (f.curve || 0) > 15;
+        if (infsOnFlux.length > 0) {
+          const ig = getInflGeom(infsOnFlux[0]);
+          if (ig) placeBelow = ig.p0[1] < g.mid[1]; // opposite side of the incoming influence!
+        }
+        lx = g.mid[0];
+        ly = g.mid[1] + (placeBelow ? 28 : -26);
+      }
+
+      dCtx.save();
+      dCtx.font = '600 12px "Euler", Georgia, serif';
+      const wName = dCtx.measureText(f.label).width;
+      dCtx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const rateTxt = `${v.toFixed(1)}/h`;
+      const wRate = dCtx.measureText(rateTxt).width;
+      const pw = Math.max(wName, wRate) + 12;
+      const ph = 30;
+
+      // Soft cream backing so paper/grain/dots never obscure the text
+      dCtx.fillStyle = "rgba(238, 244, 238, 0.88)";
+      dCtx.beginPath();
+      dCtx.roundRect(lx - pw / 2, ly - ph / 2, pw, ph, 5);
+      dCtx.fill();
+
+      if (isActive) {
+        IC.drawHatchHighlight(dCtx, lx - pw / 2, ly - ph / 2, pw, ph, P.flux, 7);
+      }
+      dCtx.font = '600 12px "Euler", Georgia, serif';
+      dCtx.fillStyle = isActive ? P.ink : P.flux;
+      dCtx.textAlign = "center";
+      dCtx.textBaseline = "middle";
+      dCtx.fillText(f.label, lx, ly - 6.5);
+      dCtx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dCtx.fillStyle = P.inkSoft;
+      dCtx.fillText(rateTxt, lx, ly + 7.5);
+      dCtx.restore();
+    }
+
+    // 3. Dashed influence lines
+    for (const inf of state.model.influences) {
+      const g = getInflGeom(inf);
+      if (!g) continue;
+      const isActive = state.hoverInfl === inf.id;
+      IC.drawInkArrow(dCtx, g.p0, g.pc, g.target, {
+        color: isActive ? P.ink : P.infl,
+        width: isActive ? 2.4 : 2.0,
+        seed: inf.seed || 9,
+        dashed: true,
+        head: inf.sign < 0 ? "blunt" : "plus",
+        active: isActive,
+      });
+      if (isActive) {
+        dCtx.save();
+        dCtx.font = '600 10px Montserrat, system-ui, sans-serif';
+        dCtx.fillStyle = P.ink;
+        dCtx.textAlign = "center";
+        dCtx.fillText("click to test dot", g.mid[0], g.mid[1] - 11);
+        dCtx.restore();
+      }
+      if (inf.floatingLabel) {
+        dCtx.save();
+        dCtx.font = '600 11.5px Montserrat, system-ui, sans-serif';
+        const tw = dCtx.measureText(inf.floatingLabel).width;
+        dCtx.fillStyle = "rgba(249, 252, 249,0.92)";
+        dCtx.strokeStyle = P.infl;
+        dCtx.lineWidth = 1.2;
+        dCtx.setLineDash([4, 3]);
+        dCtx.fillRect(g.p0[0] - tw / 2 - 10, g.p0[1] - 24, tw + 20, 22);
+        dCtx.strokeRect(g.p0[0] - tw / 2 - 10, g.p0[1] - 24, tw + 20, 22);
+        dCtx.setLineDash([]);
+        dCtx.fillStyle = P.inkSoft;
+        dCtx.textAlign = "center";
+        dCtx.textBaseline = "middle";
+        dCtx.fillText(inf.floatingLabel, g.p0[0], g.p0[1] - 13);
+        dCtx.restore();
+      }
+    }
+
+    // 4. Material particles moving strictly along solid arrows
+    for (const pt of state.particles) {
+      const f = findFlux(pt.fluxId);
+      if (!f) continue;
+      const g = getFluxGeom(f);
+      if (!g) continue;
+      const pos = IC.quadPoint(g.p0, g.pc, g.p1, pt.u);
+      const isActive = activeFluxId === f.id;
+      dCtx.save();
+      dCtx.fillStyle = isActive ? P.ink : P.flux;
+      dCtx.globalAlpha = 0.88;
+      dCtx.beginPath();
+      dCtx.arc(pos[0], pos[1], isActive ? pt.size + 0.9 : pt.size, 0, Math.PI * 2);
+      dCtx.fill();
+      dCtx.restore();
+    }
+
+    // 5. Test dot bouncing off dashed influence line
+    if (state.testDot) {
+      const inf = state.model.influences.find(i => i.id === state.testDot.inflId);
+      if (inf) {
+        const g = getInflGeom(inf);
+        if (g) {
+          const pos = IC.quadPoint(g.p0, g.pc, g.target, state.testDot.u);
+          dCtx.save();
+          dCtx.fillStyle = P.flux;
+          dCtx.strokeStyle = P.ink;
+          dCtx.lineWidth = 1.4;
+          dCtx.beginPath();
+          dCtx.arc(pos[0], pos[1], 5.5, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.stroke();
+          if (state.testDot.phase === "bounce") {
+            dCtx.fillStyle = P.flux;
+            dCtx.font = '700 11px Montserrat, system-ui, sans-serif';
+            dCtx.textAlign = "center";
+            dCtx.fillText("no transfer", pos[0], pos[1] - 12);
+          }
+          dCtx.restore();
+        }
+      }
+    }
+
+    // 6. State boxes
+    for (const s of state.model.states) {
+      const amt = Math.max(0, state.y[s.id] || 0);
+      const frac = amt / (s.max || 50);
+      const isActive = state.hoverState === s.id;
+      IC.drawInkBox(dCtx, s.x, s.y, s.w, s.h, {
+        color: P.state,
+        liquidFrac: frac,
+        seed: s.id.charCodeAt(0) * 17 + s.id.length,
+        active: isActive,
+      });
+
+      dCtx.save();
+      dCtx.fillStyle = P.ink;
+      dCtx.textAlign = "center";
+      dCtx.textBaseline = "middle";
+      dCtx.font = '700 14px Montserrat, system-ui, sans-serif';
+      dCtx.fillText(s.label, s.x + s.w / 2, s.y + s.h * 0.36);
+
+      dCtx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      dCtx.fillStyle = "#00664a";
+      dCtx.fillText(amt.toFixed(1), s.x + s.w / 2, s.y + s.h * 0.67);
+
+      // Tiny live dX/dt hint on hover
+      if (isActive) {
+        dCtx.font = 'italic 10px "Euler", Georgia, serif';
+        dCtx.fillStyle = P.inkSoft;
+        dCtx.fillText(`d${s.short}/dt`, s.x + s.w / 2, s.y - 10);
+      }
+      dCtx.restore();
+    }
+
+    // 7. Wire-creation rubber band preview
+    if (state.wireStart) {
+      const startPt = state.wireStart.type === "box"
+        ? IC.boxEdgePoint(findBox(state.wireStart.id), state.pointerPos)
+        : state.wireStart.pos;
+      const isInfl = state.mode === "add-infl";
+      IC.drawInkArrow(dCtx, startPt, [(startPt[0] + state.pointerPos[0]) / 2, (startPt[1] + state.pointerPos[1]) / 2], state.pointerPos, {
+        color: isInfl ? P.infl : P.flux,
+        dashed: isInfl,
+        head: isInfl ? "blunt" : "arrow",
+        width: 2.2,
+        alpha: 0.8,
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendering: Live Time-Course Plot (Inked Axes)
+  // ---------------------------------------------------------------------------
+  const LINE_COLORS = ["#009E73", "#D55E00", "#2B6CB0", "#8B5CF6", "#B45309", "#2B2620"];
+
+  function drawPlot() {
+    const w = plotCanvas.width / Math.min(window.devicePixelRatio || 1, 2);
+    const h = plotCanvas.height / Math.min(window.devicePixelRatio || 1, 2);
+    pCtx.clearRect(0, 0, w, h);
+
+    const pad = { l: 44, r: 20, t: 14, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    // Inked axes
+    IC.inkStroke(pCtx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.5, seed: 77, amp: 0.8, passes: 1,
+    });
+
+    const hist = state.history;
+    const tMin = hist.length ? hist[0].t : 0;
+    const tMax = Math.max(tMin + 12, hist.length ? hist[hist.length - 1].t : 12);
+    let yMax = 20;
+    for (const s of state.model.states) yMax = Math.max(yMax, (s.max || 30) * 0.9);
+    for (const pt of hist) {
+      for (const s of state.model.states) yMax = Math.max(yMax, (pt.y[s.id] || 0) * 1.12);
+    }
+
+    // Subtle gridlines
+    pCtx.save();
+    pCtx.strokeStyle = "rgba(43,38,32,0.08)";
+    pCtx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    pCtx.fillStyle = P.inkSoft;
+    pCtx.textAlign = "right";
+    pCtx.textBaseline = "middle";
+    for (let i = 0; i <= 2; i++) {
+      const val = (yMax * i) / 2;
+      const py = pad.t + ph - (val / yMax) * ph;
+      pCtx.beginPath(); pCtx.moveTo(pad.l, py); pCtx.lineTo(pad.l + pw, py); pCtx.stroke();
+      pCtx.fillText(Math.round(val).toString(), pad.l - 7, py);
+    }
+    pCtx.textAlign = "left";
+    pCtx.textBaseline = "top";
+    pCtx.fillText(tMin.toFixed(0) + " h", pad.l + 4, pad.t + ph + 8);
+    pCtx.textAlign = "center";
+    pCtx.fillText(((tMin + tMax) / 2).toFixed(0) + " h", pad.l + pw / 2, pad.t + ph + 8);
+    pCtx.textAlign = "right";
+    pCtx.fillText(tMax.toFixed(0) + " h", pad.l + pw, pad.t + ph + 8);
+    pCtx.restore();
+
+    // Curves + de-overlapped direct end labels
+    const endLabels = [];
+    state.model.states.forEach((s, idx) => {
+      if (hist.length < 2) return;
+      const col = LINE_COLORS[idx % LINE_COLORS.length];
+      pCtx.save();
+      pCtx.strokeStyle = col;
+      pCtx.lineWidth = state.hoverState === s.id ? 3.2 : 2.1;
+      pCtx.beginPath();
+      hist.forEach((pt, i) => {
+        const px = pad.l + ((pt.t - tMin) / (tMax - tMin)) * pw;
+        const py = pad.t + ph - ((pt.y[s.id] || 0) / yMax) * ph;
+        if (i === 0) pCtx.moveTo(px, py);
+        else pCtx.lineTo(px, py);
+      });
+      pCtx.stroke();
+      pCtx.restore();
+
+      const last = hist[hist.length - 1];
+      const lx = Math.min(pad.l + pw - 2, pad.l + ((last.t - tMin) / (tMax - tMin)) * pw + 6);
+      const rawY = Math.max(pad.t + 10, Math.min(pad.t + ph - 10, pad.t + ph - ((last.y[s.id] || 0) / yMax) * ph));
+      endLabels.push({ label: s.label, col, x: lx, y: rawY });
+    });
+
+    // Vertical repulsion pass so inline curve labels never kiss
+    endLabels.sort((a, b) => a.y - b.y);
+    const minGap = 13;
+    for (let i = 1; i < endLabels.length; i++) {
+      if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+        endLabels[i].y = endLabels[i - 1].y + minGap;
+      }
+    }
+    for (let i = endLabels.length - 1; i >= 0; i--) {
+      const maxY = pad.t + ph - 7;
+      if (endLabels[i].y > maxY) {
+        endLabels[i].y = maxY;
+        if (i > 0 && endLabels[i].y - endLabels[i - 1].y < minGap) {
+          endLabels[i - 1].y = endLabels[i].y - minGap;
+        }
+      }
+    }
+    endLabels.forEach(lb => {
+      pCtx.save();
+      pCtx.font = '700 11px Montserrat, system-ui, sans-serif';
+      pCtx.fillStyle = lb.col;
+      pCtx.textAlign = lb.x > pad.l + pw - 44 ? "right" : "left";
+      pCtx.textBaseline = "middle";
+      pCtx.fillText(lb.label, lb.x, lb.y);
+      pCtx.restore();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Synchronized Side Panels: Equations, Matrix S, Sliders, Your Bet
+  // ---------------------------------------------------------------------------
+  function renderEquations() {
+    const el = document.getElementById("eqList");
+    const active = state.hoverFlux || state.selectedFlux;
+    el.innerHTML = "";
+    for (const s of state.model.states) {
+      const row = document.createElement("div");
+      row.className = "eq-row" + (state.hoverState === s.id ? " active-state" : "");
+      row.addEventListener("mouseenter", () => { state.hoverState = s.id; });
+      row.addEventListener("mouseleave", () => { if (state.hoverState === s.id) state.hoverState = null; });
+
+      const lhs = document.createElement("span");
+      lhs.className = "lhs";
+      lhs.textContent = `d${s.short}/dt =`;
+      row.appendChild(lhs);
+
+      const terms = [];
+      for (const f of state.model.fluxes) {
+        if (f.to === s.id) terms.push({ f, sign: +1 });
+        if (f.from === s.id) terms.push({ f, sign: -1 });
+      }
+      if (!terms.length) {
+        const z = document.createElement("span");
+        z.style.color = "var(--ink-soft)";
+        z.textContent = "0";
+        row.appendChild(z);
+      } else {
+        terms.forEach((t, i) => {
+          const sp = document.createElement("span");
+          sp.className = "eq-term " + (t.sign > 0 ? "plus" : "minus") + (active === t.f.id ? " active" : "");
+          const prefix = t.sign > 0 ? (i === 0 ? "" : "+ ") : "− ";
+          sp.textContent = `${prefix}${t.f.label}`;
+          sp.addEventListener("mouseenter", () => highlightFlux(t.f.id));
+          sp.addEventListener("mouseleave", () => highlightFlux(null));
+          sp.addEventListener("click", () => toggleSelectFlux(t.f.id));
+          row.appendChild(sp);
+        });
+      }
+      el.appendChild(row);
+    }
+  }
+
+  function renderMatrix() {
+    const wrap = document.getElementById("matrixWrap");
+    const active = state.hoverFlux || state.selectedFlux;
+    const states = state.model.states;
+    const fluxes = state.model.fluxes;
+    if (!fluxes.length) {
+      wrap.innerHTML = "<p style='font-size:0.8rem;color:var(--ink-soft);'>No fluxes yet.</p>";
+      return;
+    }
+    const tbl = document.createElement("table");
+    tbl.className = "stoich";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    hr.innerHTML = `<th class="row-head">S</th>`;
+    for (const f of fluxes) {
+      const th = document.createElement("th");
+      th.className = "col-head" + (active === f.id ? " hl-col" : "");
+      th.textContent = f.label;
+      th.addEventListener("mouseenter", () => highlightFlux(f.id));
+      th.addEventListener("mouseleave", () => highlightFlux(null));
+      th.addEventListener("click", () => toggleSelectFlux(f.id));
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    const colSums = new Array(fluxes.length).fill(0);
+    for (const s of states) {
+      const tr = document.createElement("tr");
+      const rh = document.createElement("th");
+      rh.className = "row-head";
+      rh.textContent = s.label;
+      tr.appendChild(rh);
+      fluxes.forEach((f, j) => {
+        const val = (f.to === s.id ? 1 : 0) - (f.from === s.id ? 1 : 0);
+        colSums[j] += val;
+        const td = document.createElement("td");
+        td.className = active === f.id ? "hl-col" : "";
+        td.textContent = val === 0 ? "0" : val > 0 ? "+1" : "−1";
+        td.style.color = val === 0 ? "rgba(43,38,32,0.32)" : val > 0 ? "#00664a" : "#9e4500";
+        td.addEventListener("mouseenter", () => highlightFlux(f.id));
+        td.addEventListener("mouseleave", () => highlightFlux(null));
+        td.style.cursor = "pointer";
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+
+    // Sum row
+    const sr = document.createElement("tr");
+    sr.className = "sum-row";
+    sr.innerHTML = `<td style="text-align:left;font-weight:600;">Σ col</td>`;
+    colSums.forEach((sm, j) => {
+      const td = document.createElement("td");
+      td.className = (sm === 0 ? "zero-sum " : "") + (active === fluxes[j].id ? "hl-col" : "");
+      td.textContent = sm === 0 ? "0" : sm > 0 ? "+1" : "−1";
+      sr.appendChild(td);
+    });
+    tbody.appendChild(sr);
+    tbl.appendChild(tbody);
+    wrap.innerHTML = "";
+    wrap.appendChild(tbl);
+  }
+
+  function renderSliders() {
+    const wrap = document.getElementById("sliderWrap");
+    wrap.innerHTML = "";
+    for (const sl of state.model.sliders) {
+      const row = document.createElement("div");
+      row.className = "slider-row";
+      const valSpan = document.createElement("span");
+      valSpan.className = "slider-val";
+      valSpan.textContent = `${Number(state.model.params[sl.key]).toFixed(2)} ${sl.unit}`.trim();
+
+      const lbl = document.createElement("label");
+      lbl.textContent = sl.label;
+
+      const inp = document.createElement("input");
+      inp.type = "range";
+      inp.min = sl.min;
+      inp.max = sl.max;
+      inp.step = sl.step;
+      inp.value = state.model.params[sl.key];
+      inp.addEventListener("input", () => {
+        state.model.params[sl.key] = parseFloat(inp.value);
+        valSpan.textContent = `${Number(inp.value).toFixed(2)} ${sl.unit}`.trim();
+      });
+
+      row.appendChild(lbl);
+      row.appendChild(valSpan);
+      row.appendChild(inp);
+      wrap.appendChild(row);
+    }
+  }
+
+  function renderBet() {
+    const bet = PRESETS[state.presetKey].bet;
+    document.getElementById("betQ").textContent = bet.q;
+    const opts = document.getElementById("betOpts");
+    const rev = document.getElementById("betReveal");
+    opts.innerHTML = "";
+    rev.className = "bet-reveal";
+    rev.textContent = bet.reveal;
+    bet.opts.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "bet-opt";
+      b.textContent = o.text;
+      b.addEventListener("click", () => {
+        opts.querySelectorAll("button").forEach(x => x.classList.remove("correct", "wrong"));
+        b.classList.add(o.ok ? "correct" : "wrong");
+        rev.classList.add("show");
+      });
+      opts.appendChild(b);
+    });
+  }
+
+  function renderUI() {
+    renderEquations();
+    renderMatrix();
+    renderSliders();
+    renderBet();
+  }
+
+  function highlightFlux(id) {
+    if (state.hoverFlux === id) return;
+    state.hoverFlux = id;
+    renderEquations();
+    renderMatrix();
+  }
+  function toggleSelectFlux(id) {
+    state.selectedFlux = state.selectedFlux === id ? null : id;
+    renderEquations();
+    renderMatrix();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pointer Interaction (Move / Add State / Add Flux / Add Influence)
+  // ---------------------------------------------------------------------------
+  function getCanvasPos(e) {
+    const r = diagramCanvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  function hitBox(px, py) {
+    for (let i = state.model.states.length - 1; i >= 0; i--) {
+      const s = state.model.states[i];
+      if (px >= s.x && px <= s.x + s.w && py >= s.y && py <= s.y + s.h) return s;
+    }
+    return null;
+  }
+
+  function hitFlux(px, py) {
+    for (const f of state.model.fluxes) {
+      const g = getFluxGeom(f);
+      if (g && distToQuad(px, py, g.p0, g.pc, g.p1) < 13) return f;
+    }
+    return null;
+  }
+
+  function hitInfl(px, py) {
+    for (const inf of state.model.influences) {
+      const g = getInflGeom(inf);
+      if (g && distToQuad(px, py, g.p0, g.pc, g.target) < 12) return inf;
+    }
+    return null;
+  }
+
+  diagramCanvas.addEventListener("pointerdown", e => {
+    const [px, py] = getCanvasPos(e);
+    state.pointerPos = [px, py];
+
+    if (state.mode === "add-state") {
+      const id = `U${state.nextUserId++}`;
+      const w = 112, h = 66;
+      state.model.states.push({
+        id,
+        label: `State ${id}`,
+        short: id,
+        x: Math.max(12, Math.min(state.logicalW - w - 12, px - w / 2)),
+        y: Math.max(12, Math.min(state.logicalH - h - 12, py - h / 2)),
+        w, h, init: 10, max: 40,
+      });
+      state.y[id] = 10;
+      state.initSum += 10;
+      renderEquations();
+      renderMatrix();
+      setToast(`Added <strong>State ${id}</strong> (+1 differential equation!). Now switch to <strong>+ Flux</strong> to connect it.`);
+      return;
+    }
+
+    if (state.mode === "add-flux" || state.mode === "add-infl") {
+      const b = hitBox(px, py);
+      if (b) state.wireStart = { type: "box", id: b.id, pos: [px, py] };
+      else if (state.mode === "add-flux") state.wireStart = { type: "outside", id: null, pos: [px, py] };
+      diagramCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Move / Inspect mode
+    const b = hitBox(px, py);
+    if (b) {
+      state.dragBox = b;
+      state.dragOff = [px - b.x, py - b.y];
+      diagramCanvas.classList.add("dragging");
+      diagramCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    const inf = hitInfl(px, py);
+    if (inf) {
+      triggerTestDot(inf.id);
+      return;
+    }
+
+    const f = hitFlux(px, py);
+    if (f) {
+      toggleSelectFlux(f.id);
+      setToast(`Locked <strong>${f.label}</strong> — highlighted across the arrow, ODEs, and column of matrix <strong>S</strong>.`);
+    } else {
+      state.selectedFlux = null;
+      renderEquations();
+      renderMatrix();
+    }
+  });
+
+  diagramCanvas.addEventListener("pointermove", e => {
+    const [px, py] = getCanvasPos(e);
+    state.pointerPos = [px, py];
+
+    if (state.dragBox) {
+      state.dragBox.x = Math.max(8, Math.min(state.logicalW - state.dragBox.w - 8, px - state.dragOff[0]));
+      state.dragBox.y = Math.max(8, Math.min(state.logicalH - state.dragBox.h - 8, py - state.dragOff[1]));
+      return;
+    }
+
+    if (state.mode === "move" && !state.wireStart) {
+      const b = hitBox(px, py);
+      const nextState = b ? b.id : null;
+      const f = !b ? hitFlux(px, py) : null;
+      const inf = (!b && !f) ? hitInfl(px, py) : null;
+      state.hoverInfl = inf ? inf.id : null;
+      diagramCanvas.style.cursor = b ? "grab" : (f || inf) ? "pointer" : "default";
+      if (nextState !== state.hoverState) {
+        state.hoverState = nextState;
+        renderEquations();
+      }
+      highlightFlux(f ? f.id : null);
+    }
+  });
+
+  diagramCanvas.addEventListener("pointerup", e => {
+    const [px, py] = getCanvasPos(e);
+    if (state.dragBox) {
+      state.dragBox = null;
+      diagramCanvas.classList.remove("dragging");
+      return;
+    }
+
+    if (state.wireStart) {
+      const st = state.wireStart;
+      state.wireStart = null;
+      if (state.mode === "add-flux") {
+        const endBox = hitBox(px, py);
+        const fromId = st.type === "box" ? st.id : null;
+        const toId = endBox ? endBox.id : null;
+        if (fromId === toId) return;
+        const fid = `v_${state.nextUserId++}`;
+        state.model.fluxes.push({
+          id: fid, label: fid, from: fromId, to: toId, kind: "lin", isUser: true,
+          curve: (fromId && toId) ? -18 : 0,
+          cloudPos: (!fromId || !toId) ? (fromId ? [px, py] : st.pos) : null,
+          seed: Math.floor(Math.random() * 900) + 10,
+        });
+        renderEquations();
+        renderMatrix();
+        setToast(`Added solid flux <strong>${fid}</strong> — particles, ODEs, and matrix <strong>S</strong> updated immediately!`);
+      } else if (state.mode === "add-infl") {
+        const targetFlux = hitFlux(px, py);
+        if (st.type === "box" && targetFlux) {
+          state.model.influences.push({
+            id: `i_${state.nextUserId++}`, fromBox: st.id, targetFlux: targetFlux.id,
+            sign: -1, curve: -18, isUser: true, seed: Math.floor(Math.random() * 900) + 10,
+          });
+          setToast(`Added dashed inhibitor from <strong>${st.id}</strong> onto <strong>${targetFlux.label}</strong>. No material crosses it!`);
+        } else {
+          setToast("To add an influence, drag from a <strong>State box</strong> directly onto a <strong>solid Flux arrow</strong>.");
+        }
+      }
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Toolbar Buttons
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll(".preset-bar .chip").forEach(btn => {
+    btn.addEventListener("click", () => loadPreset(btn.dataset.preset));
+  });
+
+  document.querySelectorAll("[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+      diagramCanvas.classList.toggle("crosshair", state.mode !== "move");
+      const hints = {
+        move: "Drag any box, hover arrows, or click a dashed line to test it.",
+        "add-state": "Click anywhere on the cream paper to ink a new <strong>State box</strong>.",
+        "add-flux": "Drag from a box (or empty paper = outside) to another box (or outside) to draw a <strong>solid Flux arrow</strong>.",
+        "add-infl": "Drag from a <strong>State box</strong> onto a <strong>solid Flux arrow</strong> to add a dashed inhibitory influence.",
+      };
+      setToast(hints[state.mode]);
+    });
+  });
+
+  document.getElementById("btnBolus").addEventListener("click", () => {
+    const p = PRESETS[state.presetKey];
+    const target = p.bolusTarget && state.y.hasOwnProperty(p.bolusTarget) ? p.bolusTarget : state.model.states[0].id;
+    state.y[target] = (state.y[target] || 0) + p.bolusAmt;
+    state.initSum += p.bolusAmt;
+    setToast(`Dropped a bolus of <strong>+${p.bolusAmt}</strong> into <strong>${findBox(target).label}</strong> (initial-condition jump, no arrow needed).`);
+  });
+
+  document.getElementById("btnInfuse").addEventListener("click", e => {
+    state.infusing = !state.infusing;
+    e.currentTarget.textContent = state.infusing ? "Infusion: ON" : "Infusion: off";
+    setToast(state.infusing ? "Continuous infusion started into the target state." : "Infusion stopped.");
+  });
+
+  function triggerTestDot(inflId) {
+    const inf = inflId ? state.model.influences.find(i => i.id === inflId) : state.model.influences[0];
+    if (!inf) {
+      setToast("This model has no dashed influence yet — try <strong>One-box</strong>, <strong>Yeast &amp; glucose</strong>, or <strong>Tumor PK–PD</strong> (or draw one with <strong>+ Influence</strong>).");
+      return;
+    }
+    state.testDot = { inflId: inf.id, u: 0.02, phase: "forward" };
+    setToast("Sending a material dot along the dashed influence… watch what happens!");
+  }
+  document.getElementById("btnTestDash").addEventListener("click", () => triggerTestDot());
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    loadPreset(state.presetKey);
+  });
+
+  document.getElementById("btnPlayPause").addEventListener("click", e => {
+    state.playing = !state.playing;
+    e.currentTarget.textContent = state.playing ? "Pause" : "Resume";
+  });
+
+  // ---------------------------------------------------------------------------
+  // Animation Loop (Fixed RK4 substeps + particle emission)
+  // ---------------------------------------------------------------------------
+  let lastTs = 0, histTimer = 0;
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (state.playing) {
+      const simDt = rawDt * 1.1; // 1.1 model-hours per second
+      const sub = 6;
+      for (let i = 0; i < sub; i++) rk4Step(simDt / sub);
+
+      histTimer += rawDt;
+      if (histTimer > 0.08) {
+        histTimer = 0;
+        state.history.push({ t: state.t, y: { ...state.y } });
+        if (state.history.length > 260) state.history.shift();
+      }
+
+      // Emit material particles proportional to real instantaneous flux
+      for (const f of state.model.fluxes) {
+        const v = fluxRate(f, state.y);
+        state.emitAcc[f.id] = (state.emitAcc[f.id] || 0) + v * simDt * 0.42;
+        let safety = 0;
+        while (state.emitAcc[f.id] >= 1 && safety < 5) {
+          state.emitAcc[f.id] -= 1;
+          safety++;
+          state.particles.push({
+            fluxId: f.id,
+            u: 0,
+            speed: Math.min(1.6, 0.55 + v * 0.025),
+            size: 2.8 + Math.random() * 1.2,
+          });
+        }
+      }
+
+      // Advance particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        state.particles[i].u += state.particles[i].speed * rawDt;
+        if (state.particles[i].u >= 1) state.particles.splice(i, 1);
+      }
+
+      // Update readout pills
+      document.getElementById("tReadout").textContent = state.t.toFixed(1);
+      document.getElementById("massReadout").textContent = `mass residual: ${massResidual().toExponential(2)}`;
+    }
+
+    // Animate dashed-line bounce test dot even if paused (lingers gently so the moment reads clearly)
+    if (state.testDot) {
+      if (state.testDot.phase === "forward") {
+        state.testDot.u += rawDt * 0.55;
+        if (state.testDot.u >= 0.56) {
+          state.testDot.phase = "bounce";
+          setToast("<strong>Nothing moves along a dashed line.</strong> Only solid arrows carry material; the source state count stayed untouched.");
+        }
+      } else {
+        state.testDot.u -= rawDt * 0.45;
+        if (state.testDot.u <= 0.02) state.testDot = null;
+      }
+    }
+
+    drawDiagram();
+    drawPlot();
+    requestAnimationFrame(tick);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Render 15-Module Vision Map
+  // ---------------------------------------------------------------------------
+  function initVisionMap() {
+    const grids = {
+      1: document.getElementById("part1Grid"),
+      2: document.getElementById("part2Grid"),
+      3: document.getElementById("part3Grid"),
+    };
+    const preview = document.getElementById("visionPreview");
+
+    function showMod(m) {
+      document.querySelectorAll(".mod-pill").forEach(p => p.classList.toggle("selected", p.dataset.mod === m.id));
+      preview.innerHTML = `
+        <div>
+          <strong>${m.id} · ${m.title}</strong> — <em>${m.toy}</em><br>
+          <span style="color:var(--ink-soft);font-size:0.82rem;">${m.desc}</span>
+        </div>
+        <span class="tag ${m.live ? "live" : ""}">${m.live ? "Current" : "Module"}</span>
+      `;
+    }
+
+    MODULES.forEach(m => {
+      const btn = document.createElement("button");
+      btn.className = "mod-pill" + (m.live ? " live" : "");
+      btn.dataset.mod = m.id;
+      btn.textContent = m.id;
+      btn.title = `${m.id}: ${m.title}`;
+      btn.addEventListener("click", () => showMod(m));
+      grids[m.part].appendChild(btn);
+    });
+    showMod(MODULES[1]); // Start on M1
+  }
+
+  // ---------------------------------------------------------------------------
+  // Font Toggle (synced with site's font-choice localStorage key) & Code Snippets
+  // ---------------------------------------------------------------------------
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  const SNIPPETS = {
+    r: `# One row per arrow — Tumor PK-PD (from M01_lab.R pattern)
+states <- c("Gut", "Plasma", "Tumor")
+arrows <- arrow_table(
+  c("v_abs",  "Gut",    "Plasma", ""),
+  c("v_el",   "Plasma", "",       ""),
+  c("v_gro",  "",       "Tumor",  ""),
+  c("v_kill", "Tumor",  "",       "Plasma"))
+
+# Debug me! 3 mistakes hidden below (from M01_lab.R):
+debug_states <- c("Plasma", "Tissue")
+debug_arrows <- arrow_table(
+  c("v_abs", "Gut",    "Plasma", ""),  # 1. unknown state
+  c("v_pt",  "Plasma", "Tisue",  ""),  # 2. typo
+  c("v_tp",  "Tissue", "Plasma", ""),
+  c("v_abs", "Plasma", "",       ""))  # 3. duplicate flux name`,
+    py: `# One row per arrow — Tumor PK-PD (flux, from, to, depends_on)
+states = ["Gut", "Plasma", "Tumor"]
+arrows = [
+  ("v_abs",  "Gut",    "Plasma", []),
+  ("v_el",   "Plasma", None,     []),
+  ("v_gro",  None,     "Tumor",  []),
+  ("v_kill", "Tumor",  None,     ["Plasma"]),
+]
+
+# Debug me! 3 mistakes hidden below:
+debug_states = ["Plasma", "Tissue"]
+debug_arrows = [
+  ("v_abs", "Gut",    "Plasma", []),  # 1. unknown state
+  ("v_pt",  "Plasma", "Tisue",  []),  # 2. typo
+  ("v_tp",  "Tissue", "Plasma", []),
+  ("v_abs", "Plasma", None,     []),  # 3. duplicate flux name
+]`,
+  };
+  const codeSnip = document.getElementById("codeSnip");
+  codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+      codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------------
+  resizeCanvases();
+  initVisionMap();
+  loadPreset("oral");
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

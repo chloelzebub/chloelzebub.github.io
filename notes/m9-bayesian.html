@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M9 · Bayesian Estimation — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE;
+    --paper-card: #F9FCF9;
+    --paper-deep: #E1EAE1;
+    --ink: #2B2620;
+    --ink-soft: #635A4F;
+    --state: #009E73;
+    --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00;
+    --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579;
+    --infl-bg: rgba(140, 133, 121, 0.14);
+    --hl: rgba(246, 226, 122, 0.65);
+    --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--sans); line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px;
+    border-bottom: 1px dashed var(--rule); color: var(--ink-soft);
+  }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn {
+    font: inherit; font-size: 0.75rem; background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px;
+    color: var(--ink-soft); cursor: pointer;
+  }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px;
+  }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; letter-spacing: -0.015em; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+    font-size: 0.79rem; color: var(--ink-soft); background: var(--paper-card);
+    border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .dot-acc { width: 9px; height: 9px; border-radius: 50%; background: var(--state); display: inline-block; }
+  .x-rej { color: var(--flux); font-weight: 700; font-size: 0.9rem; line-height: 1; }
+
+  .card {
+    background: var(--paper-card); border: 1.25px solid var(--rule);
+    border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden;
+  }
+  .section-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 8px; margin: 22px 0 10px;
+  }
+  .section-head h2 { font-size: 1.12rem; margin: 0; font-weight: 700; }
+  .section-head .hint { font-size: 0.82rem; color: var(--ink-soft); }
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.45);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn {
+    font: inherit; font-size: 0.77rem; font-weight: 600;
+    padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule);
+    background: var(--paper-card); color: var(--ink); cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px;
+    border-radius: 999px; border: 1px solid rgba(0,158,115,0.3);
+    background: var(--state-bg); color: #005b42;
+  }
+  .pill.warn { border-color: rgba(213,94,0,0.35); background: var(--flux-bg); color: #8c3d00; }
+
+  .mcmc-grid {
+    display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(0, 1.15fr);
+  }
+  @media (max-width: 920px) { .mcmc-grid { grid-template-columns: 1fr; } }
+  .pane { padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--rule); }
+  @media (max-width: 920px) { .pane + .pane { border-left: none; border-top: 1px solid var(--rule); } }
+  .pane-title {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 700; color: var(--ink-soft); margin-bottom: 6px;
+  }
+  canvas { display: block; width: 100%; }
+  #postCanvas { height: 320px; }
+  #traceCanvas { height: 150px; }
+  #fitCanvas { height: 150px; margin-top: 12px; }
+  #conjCanvas { height: 220px; }
+
+  .knob-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px; padding: 11px 14px; border-top: 1px solid var(--rule);
+    background: rgba(225, 234, 225, 0.35);
+  }
+  @media (max-width: 820px) { .knob-strip { grid-template-columns: 1fr; } }
+  .knob label {
+    display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600;
+  }
+  .knob label span { font-family: var(--mono); font-weight: 500; color: var(--ink-soft); }
+  .knob input[type="range"] { width: 100%; accent-color: var(--flux); margin-top: 4px; cursor: pointer; }
+  .knob .ksub { font-size: 0.71rem; color: var(--ink-soft); margin-top: 2px; }
+
+  .metrics-bar {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px; padding: 12px 14px; border-top: 1px solid var(--rule);
+    background: rgba(238, 244, 238, 0.55);
+  }
+  @media (max-width: 880px) { .metrics-bar { grid-template-columns: repeat(2, 1fr); } }
+  .metric {
+    background: var(--paper-card); border: 1px solid var(--rule);
+    border-radius: 7px; padding: 8px 10px;
+  }
+  .metric .m-lbl { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; }
+  .metric .m-val { font-family: var(--mono); font-size: 0.96rem; font-weight: 700; margin-top: 2px; color: var(--ink); }
+  .metric .m-sub { font-size: 0.7rem; color: var(--ink-soft); margin-top: 1px; }
+  .metric.good .m-val { color: #00664a; }
+  .metric.bad .m-val { color: #a64600; }
+
+  /* Bench B conjugate */
+  .conj-grid {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  }
+  @media (max-width: 860px) { .conj-grid { grid-template-columns: 1fr; } }
+  .conj-knobs { display: flex; flex-direction: column; gap: 10px; }
+  .math-eq {
+    font-family: var(--math); font-size: 0.98rem;
+    background: rgba(238, 244, 238, 0.68); border-left: 3px solid var(--state);
+    padding: 8px 11px; border-radius: 4px; margin: 8px 0;
+  }
+
+  /* Bet card */
+  .bet-card {
+    margin-top: 16px; padding: 14px 16px;
+    background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96));
+    border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px;
+  }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt {
+    font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px;
+    border: 1px solid var(--rule); background: rgba(255,255,255,0.78);
+    color: var(--ink); cursor: pointer;
+  }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+
+  .notes-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; margin-top: 18px;
+  }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card ul, .note-card ol { padding-left: 18px; margin: 4px 0 0; }
+  .note-card code {
+    font-family: var(--mono); font-size: 0.78rem;
+    background: rgba(225, 234, 225, 0.75); padding: 1px 4px; border-radius: 3px;
+  }
+  .err-item {
+    display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem;
+    padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08);
+    background: rgba(238, 244, 238, 0.45); margin-bottom: 6px;
+  }
+  .err-badge {
+    font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px;
+  }
+  pre.code-snip {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 7px;
+    background: #2B2620; color: #EEF4EE; font-family: var(--mono);
+    font-size: 0.73rem; line-height: 1.5; overflow-x: auto;
+  }
+  .code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .mod-nav {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 10px; margin-top: 18px; padding: 12px 16px;
+    border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card);
+    font-size: 0.78rem;
+  }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer {
+    margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part II · Calibration &amp; Uncertainty · Module 9 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part II, Module 9</div>
+      <h1>Bayesian Estimation</h1>
+      <p class="subtitle">
+        For nonlinear models the posterior has no closed form. Random-walk Metropolis–Hastings draws correlated samples from the unnormalized log-posterior; step size and priors control how well the chain mixes.
+      </p>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><i class="dot-acc"></i>Accepted move</span>
+      <span class="leg-item"><span class="x-rej">×</span>Rejected proposal</span>
+    </div>
+  </header>
+
+  <!-- BENCH A: METROPOLIS-HASTINGS -->
+  <div class="section-head">
+    <h2><span class="sec-num">Bench A</span>Random-walk Metropolis–Hastings</h2>
+    <span class="hint">Public Oral PK → Biomarker <code>E<sub>max</sub></code> model (<code>σ = 0.65</code> fixed for 2D contours; 2 dispersed chains track <code>R̂</code>)</span>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn active" id="btnPlay">Pause</button>
+        <button class="btn" id="btnStep1">Step +1</button>
+        <button class="btn" id="btnBurst">+500 steps</button>
+        <button class="btn warn" id="btnPriorBias">Prior center: 0.30</button>
+        <button class="btn" id="btnReset">Reset chains</button>
+      </div>
+      <span class="pill" id="iterPill">iter: 0</span>
+    </div>
+
+    <div class="mcmc-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span>2D Log-Posterior Contours (I<sub>max</sub>, k<sub>a</sub>)</span>
+          <span>chain 1 = teal · chain 2 = ink</span>
+        </div>
+        <canvas id="postCanvas"></canvas>
+      </div>
+      <div class="pane">
+        <div class="pane-title">
+          <span>Trace Plots (burn-in shaded)</span>
+          <span>k<sub>a</sub> (1/h) &amp; I<sub>max</sub></span>
+        </div>
+        <canvas id="traceCanvas"></canvas>
+
+        <div class="pane-title" style="margin-top:12px;">
+          <span>Data &amp; Posterior Draws</span>
+          <span>gray = sampled curves</span>
+        </div>
+        <canvas id="fitCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="knob-strip">
+      <div class="knob">
+        <label>Proposal step scale <span id="stepVal">1.0×</span></label>
+        <input type="range" id="stepSlider" min="0.1" max="5.0" step="0.1" value="1.0">
+        <div class="ksub">Compare 0.1× (high autocorrelation) vs. 5.0× (frequent rejections).</div>
+      </div>
+      <div class="knob">
+        <label><span>Prior SD on log(k<sub>a</sub>)</span><span id="priorSdVal">0.70</span></label>
+        <input type="range" id="priorSdSlider" min="0.15" max="2.20" step="0.05" value="0.70">
+        <div class="ksub">Compare 0.20 (tight) vs. 2.00 (wide)</div>
+      </div>
+      <div class="knob">
+        <label>Burn-in discarded <span id="burnVal">120</span></label>
+        <input type="range" id="burnSlider" min="0" max="500" step="20" value="120">
+        <div class="ksub">Early steps before the chains reach the high-probability ridge</div>
+      </div>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric" id="mAcc">
+        <div class="m-lbl">Acceptance rate</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">sweet spot: 0.20–0.50</div>
+      </div>
+      <div class="metric" id="mImax">
+        <div class="m-lbl">I<sub>max</sub> median [95%]</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">true = 0.55</div>
+      </div>
+      <div class="metric" id="mKa">
+        <div class="m-lbl">k<sub>a</sub> median [95%]</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">true = 0.30 /h</div>
+      </div>
+      <div class="metric" id="mNeff">
+        <div class="m-lbl">Eff. sample size n<sub>eff</sub></div>
+        <div class="m-val">—</div>
+        <div class="m-sub">k<sub>a</sub> after burn-in</div>
+      </div>
+      <div class="metric" id="mRhat">
+        <div class="m-lbl">R̂ (2 chains)</div>
+        <div class="m-val">—</div>
+        <div class="m-sub">target &lt; 1.01–1.05</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICT FIRST -->
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;">
+      <span>Predict first</span>
+      <span></span>
+    </div>
+    <div class="bet-q">
+      You set a tiny proposal step size (<code>0.1×</code>) and your Metropolis–Hastings acceptance rate jumps to <strong>95%</strong>. Is the chain exploring the posterior wonderfully or horribly?
+    </div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="false">Wonderfully — almost every move is accepted</button>
+      <button class="bet-opt" data-ok="true">Horribly — it barely moves, so consecutive samples are heavily correlated</button>
+      <button class="bet-opt" data-ok="false">Acceptance rate doesn't affect MCMC efficiency</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">
+      Drag <em>Proposal step scale</em> down to <code>0.1×</code> and click <code>+500 steps</code>: acceptance soars above 85%, yet the trace plot looks like a slow wandering caterpillar and <code>n_eff</code> collapses. Typical random-walk targets sit around <code>0.20–0.50</code>.
+    </div>
+  </div>
+
+  <!-- BENCH B: CONJUGATE NORMAL-NORMAL COMPROMISE -->
+  <div class="section-head">
+    <h2><span class="sec-num">Bench B</span>Prior + Likelihood = Posterior (Precision-Weighted Compromise)</h2>
+    <span class="hint">Exact Normal–Normal example from <code>M9_bayesian.tex</code> slide 4</span>
+  </div>
+  <div class="card">
+    <div class="conj-grid">
+      <div class="pane">
+        <div class="pane-title">
+          <span>Density Comparison</span>
+          <span>gray = prior · orange = likelihood · teal = posterior</span>
+        </div>
+        <canvas id="conjCanvas"></canvas>
+        <div class="math-eq" id="conjEq"></div>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span>Adjust Precision</span><span>more precise = more weight</span></div>
+        <div class="conj-knobs">
+          <div class="knob">
+            <label><span>Prior mean μ<sub>0</sub></span><span id="cMu0V">1.0</span></label>
+            <input type="range" id="cMu0" min="-1" max="4" step="0.1" value="1.0">
+          </div>
+          <div class="knob">
+            <label><span>Prior SD σ<sub>0</sub></span><span id="cSd0V">0.8</span></label>
+            <input type="range" id="cSd0" min="0.2" max="2.5" step="0.05" value="0.8">
+          </div>
+          <div class="knob">
+            <label><span>Data estimate θ̂</span><span id="cThV">3.0</span></label>
+            <input type="range" id="cTh" min="-1" max="5" step="0.1" value="3.0">
+          </div>
+          <div class="knob">
+            <label><span>Data SE s</span><span id="cSV">0.6</span></label>
+            <input type="range" id="cS" min="0.15" max="2.0" step="0.05" value="0.6">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WRITTEN FIELD NOTES (MINED FROM FULL M9 .tex + .R + .stan) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 9">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Two views of a parameter &amp; Bayes' rule</h3>
+      <p><strong>Frequentist (M7):</strong> <code>θ</code> is fixed, data are random. <strong>Bayesian (M9):</strong> data are fixed once observed, <code>θ</code> carries a probability distribution. Both share the exact same likelihood <code>L(θ) = P(z | θ)</code>.</p>
+      <div class="math-eq">p(θ | z) = L(θ) · p(θ) / P(z) &nbsp;∝&nbsp; L(θ) · p(θ)</div>
+      <p><strong>Screening-test intuition (1% prevalence):</strong> 80% detection and 9.6% false positives yields only <code>80 / (80 + 950) ≈ 7.8%</code> chance of disease after a positive test. The prior matters as much as the test.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>Choosing priors &amp; Jacobian watch-out</h3>
+      <ul>
+        <li><strong>Informative:</strong> anchored in earlier trials or physiology.</li>
+        <li><strong>Weakly informative:</strong> limits parameters to plausible orders of magnitude (e.g., <code>k_a ~ LogNormal(log 0.3, 0.7²)</code>).</li>
+        <li><strong>Uniform on a range:</strong> <em>not</em> "uninformative"—a flat prior on <code>k</code> is not flat on <code>log k</code>!</li>
+        <li><strong>MAP vs. MLE:</strong> with a flat prior, MAP (maximizing <code>L·p</code>) and MLE coincide.</li>
+        <li><strong>Change-of-variables rule:</strong> putting a normal prior on <code>log(k_a)</code> when sampling <code>k_a</code> requires the Jacobian term <code>−log(k_a)</code> on the log scale.</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>Why random-walk MH struggles &amp; Stan / HMC</h3>
+      <p>Always work on the <strong>log scale</strong> (<code>log_post = log_prior + log_lik</code>) to avoid numerical underflow. The normalizing constant <code>P(z)</code> cancels inside the acceptance ratio <code>r</code>.</p>
+      <p>When dimensions grow or parameters correlate strongly (like <code>I_max</code> &amp; <code>IC₅₀</code> in M12), random-walk proposals crawl. <strong>Hamiltonian Monte Carlo (Stan, PyMC, Torsten, NONMEM NUTS)</strong> uses the gradient of <code>log p(θ | z)</code> to glide along the ridge in long, well-directed steps.</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§4</span>Common errors</h3>
+      <div class="err-item"><span class="err-badge">1</span><span>Choosing priors after looking at the data, or forgetting to report them.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span>Assuming a uniform prior is uninformative on every scale.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span>Changing variables (e.g. sampling <code>log k</code>) without the Jacobian term.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span>Running a single chain and never checking convergence (<code>R̂</code>, <code>n_eff</code>).</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span>Reporting posterior summaries from a chain that has not mixed.</span></div>
+      <div class="err-item"><span class="err-badge">6</span><span>Treating the posterior as prior-independent when data are sparse.</span></div>
+    </article>
+
+    <article class="card note-card" style="grid-column: 1 / -1;">
+      <div class="code-tabs">
+        <h3 style="margin:0;"><span class="sec-num">§5</span>From scratch: Metropolis–Hastings &amp; Stan</h3>
+        <div class="btn-group">
+          <button type="button" class="btn active" data-lang="r">R</button>
+          <button type="button" class="btn" data-lang="py">Python</button>
+          <button type="button" class="btn" data-lang="stan">Stan</button>
+        </div>
+      </div>
+      <pre class="code-snip" id="codeSnip"></pre>
+    </article>
+  </section>
+
+  <nav class="mod-nav" aria-label="Module sequence">
+    <a href="m8-sampling.html" style="color:var(--ink);text-decoration:none;font-weight:600;">← M8 · Sampling</a>
+    <span style="font-weight:700;">M9 · Bayesian estimation</span>
+    <a href="m10-uncertainty.html" style="color:var(--ink);text-decoration:none;font-weight:600;">M10 · Uncertainty →</a>
+  </nav>
+
+  <footer>
+    <span>Chloe George · Oral PK → biomarker model.</span>
+    <span>References: Metropolis et al. 1953 · Hastings 1970 · Gelman &amp; Rubin 1992 · Carpenter et al. 2017 · Vehtari et al. 2021.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  // Public Oral PK -> Biomarker Emax model (exact twin of M12 / M9)
+  const TRUE = { R0: 20.0, V: 0.25, D: 20.0, ke: 1.20, IC50: 1.90, Imax: 0.55, ka: 0.30, sigma: 0.65 };
+
+  function bioResp(t, Imax, ka) {
+    const c = Math.abs(TRUE.ke - ka) < 1e-6
+      ? (TRUE.D / TRUE.V) * ka * t * Math.exp(-ka * t)
+      : (TRUE.D / TRUE.V) * (ka / (TRUE.ke - ka)) * (Math.exp(-ka * t) - Math.exp(-TRUE.ke * t));
+    return TRUE.R0 * (1 - Imax * (c / (c + TRUE.IC50)));
+  }
+
+  function gaussian(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  // Deterministic synthetic dataset (12 samples over 24 h)
+  const TIMES = [0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24];
+  const DATA = (() => {
+    const rng = IC.mulberry32(909);
+    return TIMES.map(t => ({ t, y: bioResp(t, TRUE.Imax, TRUE.ka) + TRUE.sigma * gaussian(rng) }));
+  })();
+
+  // Bounds matching parameter plane
+  const I_MIN = 0.25, I_MAX = 0.85, K_MIN = 0.06, K_MAX = 0.90;
+
+  const state = {
+    playing: true,
+    stepScale: 1.0,
+    priorSd: 0.70,
+    priorMean: 0.30,
+    burnIn: 120,
+    rng: IC.mulberry32(42),
+    chains: [],   // [{ cur, lp, hist: [{i,k}], acc, total, recentRejects: [] }]
+    contourImg: null,
+    contourKey: "",
+  };
+
+  function logPost(Imax, ka) {
+    if (Imax <= 0.01 || Imax >= 0.99 || ka <= 0.02 || ka >= 1.12) return -Infinity;
+    // LogNormal(log(priorMean), priorSd) prior on ka WITH Jacobian -log(ka)!
+    const lk = Math.log(ka);
+    const z = (lk - Math.log(state.priorMean)) / state.priorSd;
+    const logPrior = -0.5 * z * z - lk;
+    let sse = 0;
+    for (let i = 0; i < DATA.length; i++) {
+      const r = DATA[i].y - bioResp(DATA[i].t, Imax, ka);
+      sse += r * r;
+    }
+    const logLik = -0.5 * sse / (TRUE.sigma * TRUE.sigma);
+    return logPrior + logLik;
+  }
+
+  function resetChains() {
+    state.rng = IC.mulberry32(42);
+    const starts = [[0.32, 0.72], [0.76, 0.12]]; // dispersed start points
+    state.chains = starts.map(([i0, k0]) => ({
+      cur: [i0, k0],
+      lp: logPost(i0, k0),
+      hist: [{ i: i0, k: k0 }],
+      acc: 0,
+      total: 0,
+      recentRejects: [],
+      lastProp: null,
+      lastAcc: true,
+    }));
+    invalidateContour();
+    updateMetrics();
+  }
+
+  function stepChain(ch) {
+    const si = 0.024 * state.stepScale;
+    const sk = 0.036 * state.stepScale;
+    const pi = ch.cur[0] + gaussian(state.rng) * si;
+    const pk = ch.cur[1] + gaussian(state.rng) * sk;
+    const lpProp = logPost(pi, pk);
+    const accept = Math.log(Math.max(1e-12, state.rng())) < (lpProp - ch.lp);
+    ch.total++;
+    ch.lastProp = [pi, pk];
+    ch.lastAcc = accept;
+    if (accept) {
+      ch.cur = [pi, pk];
+      ch.lp = lpProp;
+      ch.acc++;
+    } else {
+      ch.recentRejects.push({ i: pi, k: pk });
+      if (ch.recentRejects.length > 40) ch.recentRejects.shift();
+    }
+    ch.hist.push({ i: ch.cur[0], k: ch.cur[1] });
+    if (ch.hist.length > 2600) ch.hist.shift();
+  }
+
+  function stepAll(n) {
+    for (let s = 0; s < n; s++) state.chains.forEach(stepChain);
+    updateMetrics();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Diagnostics: quantile, n_eff (autocorrelation), Gelman-Rubin R-hat
+  // ---------------------------------------------------------------------------
+  function quantile(arr, q) {
+    if (!arr.length) return NaN;
+    const s = arr.slice().sort((a, b) => a - b);
+    const pos = q * (s.length - 1);
+    const lo = Math.floor(pos), hi = Math.ceil(pos);
+    return s[lo] + (pos - lo) * (s[hi] - s[lo]);
+  }
+  function mean(arr) { return arr.reduce((a, b) => a + b, 0) / (arr.length || 1); }
+  function variance(arr, mu) {
+    if (arr.length < 2) return 0;
+    return arr.reduce((s, x) => s + (x - mu) * (x - mu), 0) / (arr.length - 1);
+  }
+  function effSampleSize(arr) {
+    const n = arr.length;
+    if (n < 20) return n;
+    const mu = mean(arr);
+    const v = variance(arr, mu);
+    if (v <= 1e-12) return 1;
+    let sumRho = 0;
+    const maxLag = Math.min(40, Math.floor(n / 3));
+    for (let lag = 1; lag < maxLag; lag++) {
+      let c = 0;
+      for (let t = 0; t < n - lag; t++) c += (arr[t] - mu) * (arr[t + lag] - mu);
+      const rho = c / ((n - lag) * v);
+      if (rho <= 0) break;
+      sumRho += rho;
+    }
+    return Math.max(1, Math.round(n / (1 + 2 * sumRho)));
+  }
+  function rHat(chainsArr) {
+    const m = chainsArr.length;
+    const n = Math.min(...chainsArr.map(a => a.length));
+    if (n < 20) return NaN;
+    const slices = chainsArr.map(a => a.slice(a.length - n));
+    const means = slices.map(mean);
+    const vars = slices.map((a, idx) => variance(a, means[idx]));
+    const W = mean(vars);
+    const grand = mean(means);
+    const B = (n / (m - 1)) * means.reduce((s, x) => s + (x - grand) * (x - grand), 0);
+    if (W <= 1e-14) return NaN;
+    const varPlus = ((n - 1) / n) * W + (1 / n) * B;
+    return Math.sqrt(varPlus / W);
+  }
+
+  function updateMetrics() {
+    const c0 = state.chains[0];
+    document.getElementById("iterPill").textContent = `iter: ${c0.total}`;
+    const accRate = c0.total ? c0.acc / c0.total : 0;
+    const mAcc = document.getElementById("mAcc");
+    mAcc.className = "metric " + (accRate >= 0.20 && accRate <= 0.52 ? "good" : "bad");
+    mAcc.querySelector(".m-val").textContent = c0.total ? (accRate * 100).toFixed(0) + "%" : "—";
+
+    const burn = Math.min(state.burnIn, Math.max(0, c0.hist.length - 10));
+    const iSamples = c0.hist.slice(burn).map(d => d.i);
+    const kSamples = c0.hist.slice(burn).map(d => d.k);
+    if (c0.hist.length > state.burnIn + 15) {
+      document.getElementById("mImax").querySelector(".m-val").textContent =
+        `${quantile(iSamples, 0.5).toFixed(2)} [${quantile(iSamples, 0.025).toFixed(2)}, ${quantile(iSamples, 0.975).toFixed(2)}]`;
+      document.getElementById("mKa").querySelector(".m-val").textContent =
+        `${quantile(kSamples, 0.5).toFixed(2)} [${quantile(kSamples, 0.025).toFixed(2)}, ${quantile(kSamples, 0.975).toFixed(2)}]`;
+      const neff = effSampleSize(kSamples);
+      const mN = document.getElementById("mNeff");
+      mN.className = "metric " + (neff >= 80 ? "good" : "bad");
+      mN.querySelector(".m-val").textContent = String(neff);
+
+      const rh = rHat(state.chains.map(c => c.hist.slice(burn).map(d => d.k)));
+      const mR = document.getElementById("mRhat");
+      if (isFinite(rh)) {
+        mR.className = "metric " + (rh < 1.05 ? "good" : "bad");
+        mR.querySelector(".m-val").textContent = rh.toFixed(3);
+      } else {
+        mR.className = "metric"; mR.querySelector(".m-val").textContent = "—";
+      }
+    } else {
+      ["mImax", "mKa", "mNeff", "mRhat"].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = "metric";
+        el.querySelector(".m-val").textContent = "warming up…";
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Canvas Setup & Cached Posterior Heatmap
+  // ---------------------------------------------------------------------------
+  function setupCanvas(el, hFixed) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, el.clientWidth || 400);
+    const h = hFixed || el.clientHeight || 220;
+    el.width = Math.round(w * dpr);
+    el.height = Math.round(h * dpr);
+    const ctx = el.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function invalidateContour() { state.contourKey = ""; }
+
+  function buildContour(pw, ph) {
+    const key = `${pw}x${ph}|${state.priorMean}|${state.priorSd}`;
+    if (state.contourKey === key && state.contourImg) return state.contourImg;
+    const cw = 90, ch = 72;
+    const off = document.createElement("canvas");
+    off.width = cw; off.height = ch;
+    const octx = off.getContext("2d");
+    const grid = new Float64Array(cw * ch);
+    let maxLP = -Infinity;
+    for (let y = 0; y < ch; y++) {
+      const ka = K_MAX - (y / (ch - 1)) * (K_MAX - K_MIN);
+      for (let x = 0; x < cw; x++) {
+        const im = I_MIN + (x / (cw - 1)) * (I_MAX - I_MIN);
+        const lp = logPost(im, ka);
+        grid[y * cw + x] = lp;
+        if (lp > maxLP) maxLP = lp;
+      }
+    }
+    const img = octx.createImageData(cw, ch);
+    const d = img.data;
+    for (let i = 0; i < cw * ch; i++) {
+      const diff = maxLP - grid[i];
+      // Cream paper -> soft teal density bands -> crisp contour lines
+      const band = Math.exp(-diff / 3.8);
+      const isLine = Math.abs((diff % 2.2)) < 0.14 && diff < 12;
+      const idx = i * 4;
+      if (isLine) {
+        d[idx] = 0; d[idx + 1] = 110; d[idx + 2] = 82; d[idx + 3] = 115;
+      } else {
+        d[idx] = Math.round(243 - band * 145);
+        d[idx + 1] = Math.round(236 - band * 35);
+        d[idx + 2] = Math.round(221 - band * 70);
+        d[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    state.contourImg = off;
+    state.contourKey = key;
+    return off;
+  }
+
+  function drawPosterior() {
+    const cv = setupCanvas(document.getElementById("postCanvas"), 320);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 48, r: 16, t: 14, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = i => pad.l + ((i - I_MIN) / (I_MAX - I_MIN)) * pw;
+    const ty = k => pad.t + ph - ((k - K_MIN) / (K_MAX - K_MIN)) * ph;
+
+    ctx.drawImage(buildContour(pw, ph), pad.l, pad.t, pw, ph);
+
+    // Axes
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.5, passes: 1, seed: 3,
+    });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "center";
+    [0.3, 0.45, 0.6, 0.75].forEach(v => ctx.fillText(v.toFixed(2), tx(v), pad.t + ph + 14));
+    ctx.textAlign = "right";
+    [0.15, 0.35, 0.55, 0.75].forEach(v => ctx.fillText(v.toFixed(2), pad.l - 7, ty(v) + 3));
+    ctx.fillStyle = P.ink; ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("I_max", pad.l + pw / 2, h - 7);
+    ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Absorption k_a (/h)", 0, 0); ctx.restore();
+
+    // True cross
+    const trueX = tx(TRUE.Imax), trueY = ty(TRUE.ka);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(trueX - 6, trueY); ctx.lineTo(trueX + 6, trueY);
+    ctx.moveTo(trueX, trueY - 6); ctx.lineTo(trueX, trueY + 6);
+    ctx.stroke();
+
+    // Chain trails & dots
+    state.chains.forEach((ch, ci) => {
+      const col = ci === 0 ? P.state : P.ink;
+      const tail = ch.hist.slice(-180);
+      ctx.save();
+      ctx.strokeStyle = ci === 0 ? "rgba(0,158,115,0.45)" : "rgba(43,38,32,0.30)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      tail.forEach((pt, idx) => idx ? ctx.lineTo(tx(pt.i), ty(pt.k)) : ctx.moveTo(tx(pt.i), ty(pt.k)));
+      ctx.stroke();
+
+      // Accepted samples
+      const pts = ch.hist.slice(-300);
+      ctx.fillStyle = col;
+      pts.forEach((pt, idx) => {
+        ctx.globalAlpha = 0.22 + 0.55 * (idx / pts.length);
+        ctx.beginPath(); ctx.arc(tx(pt.i), ty(pt.k), ci === 0 ? 2.1 : 1.7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Rejected proposals on chain 1
+      if (ci === 0) {
+        ctx.strokeStyle = P.flux; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.72;
+        ch.recentRejects.forEach(r => {
+          const rx = tx(r.i), ry = ty(r.k);
+          if (rx >= pad.l && rx <= pad.l + pw && ry >= pad.t && ry <= pad.t + ph) {
+            ctx.beginPath();
+            ctx.moveTo(rx - 3.2, ry - 3.2); ctx.lineTo(rx + 3.2, ry + 3.2);
+            ctx.moveTo(rx + 3.2, ry - 3.2); ctx.lineTo(rx - 3.2, ry + 3.2);
+            ctx.stroke();
+          }
+        });
+      }
+
+      // Current head dot
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = "#F9FCF9"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(tx(ch.cur[0]), ty(ch.cur[1]), 6, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawTraces() {
+    const cv = setupCanvas(document.getElementById("traceCanvas"), 150);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 42, r: 12, t: 10, b: 22 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const maxLen = Math.max(200, state.chains[0].hist.length);
+    const tx = i => pad.l + (i / maxLen) * pw;
+    const ty = k => pad.t + ph - ((k - K_MIN) / (K_MAX - K_MIN)) * ph;
+
+    // Burn-in shade
+    const bx = Math.min(pad.l + pw, tx(state.burnIn));
+    ctx.fillStyle = "rgba(140,133,121,0.18)";
+    ctx.fillRect(pad.l, pad.t, bx - pad.l, ph);
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.3, passes: 1, seed: 5,
+    });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 9.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    ctx.fillText("0.8", pad.l - 5, ty(0.8) + 3);
+    ctx.fillText("0.3", pad.l - 5, ty(0.3) + 3);
+    ctx.textAlign = "left";
+    ctx.fillText("burn-in", pad.l + 4, pad.t + 10);
+
+    state.chains.forEach((ch, ci) => {
+      ctx.save();
+      ctx.strokeStyle = ci === 0 ? P.state : "rgba(43,38,32,0.65)";
+      ctx.lineWidth = ci === 0 ? 1.4 : 1.0;
+      ctx.beginPath();
+      const step = Math.max(1, Math.floor(ch.hist.length / 400));
+      for (let i = 0; i < ch.hist.length; i += step) {
+        const px = tx(i), py = ty(ch.hist[i].k);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawFit() {
+    const cv = setupCanvas(document.getElementById("fitCanvas"), 150);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 42, r: 12, t: 10, b: 22 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const tx = t => pad.l + (t / 24) * pw;
+    const ty = y => pad.t + ph - ((y - 7) / (23 - 7)) * ph;
+
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.3, passes: 1, seed: 8,
+    });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 9.5px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    ctx.fillText("20", pad.l - 5, ty(20) + 3);
+    ctx.fillText("10", pad.l - 5, ty(10) + 3);
+    ctx.textAlign = "right";
+    ctx.fillText("24 h", pad.l + pw, pad.t + ph + 13);
+
+    // Draw up to 18 posterior curves after burn-in
+    const c0 = state.chains[0];
+    const pool = c0.hist.slice(Math.min(state.burnIn, Math.max(0, c0.hist.length - 1)));
+    const stride = Math.max(1, Math.floor(pool.length / 18));
+    ctx.save();
+    ctx.strokeStyle = "rgba(0, 158, 115, 0.22)";
+    ctx.lineWidth = 1.4;
+    for (let s = 0; s < pool.length; s += stride) {
+      const pt = pool[s];
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const t = (24 * i) / 48;
+        const y = bioResp(t, pt.i, pt.k);
+        if (i === 0) ctx.moveTo(tx(t), ty(y)); else ctx.lineTo(tx(t), ty(y));
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Data points
+    DATA.forEach(d => {
+      ctx.beginPath();
+      ctx.arc(tx(d.t), ty(d.y), 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = "#F9FCF9"; ctx.fill();
+      ctx.strokeStyle = P.flux; ctx.lineWidth = 1.6; ctx.stroke();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // BENCH B: CONJUGATE NORMAL-NORMAL
+  // ---------------------------------------------------------------------------
+  function normPDF(x, mu, sd) {
+    const z = (x - mu) / sd;
+    return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+  }
+  function drawConjugate() {
+    const mu0 = parseFloat(document.getElementById("cMu0").value);
+    const sd0 = parseFloat(document.getElementById("cSd0").value);
+    const th = parseFloat(document.getElementById("cTh").value);
+    const s = parseFloat(document.getElementById("cS").value);
+    document.getElementById("cMu0V").textContent = mu0.toFixed(1);
+    document.getElementById("cSd0V").textContent = sd0.toFixed(2);
+    document.getElementById("cThV").textContent = th.toFixed(1);
+    document.getElementById("cSV").textContent = s.toFixed(2);
+
+    const prec0 = 1 / (sd0 * sd0), precL = 1 / (s * s);
+    const muPost = (mu0 * prec0 + th * precL) / (prec0 + precL);
+    const sdPost = Math.sqrt(1 / (prec0 + precL));
+    const wPrior = Math.round((prec0 / (prec0 + precL)) * 100);
+    document.getElementById("conjEq").innerHTML =
+      `μ<sub>post</sub> = <strong>${muPost.toFixed(2)}</strong> &nbsp;·&nbsp; σ<sub>post</sub> = <strong>${sdPost.toFixed(2)}</strong> &nbsp;(${wPrior}% prior weight, ${100 - wPrior}% data weight)`;
+
+    const cv = setupCanvas(document.getElementById("conjCanvas"), 220);
+    const ctx = cv.ctx, w = cv.w, h = cv.h;
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 34, r: 16, t: 16, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xMin = -1.5, xMax = 5.5;
+    const tx = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+    const yPeak = Math.max(normPDF(mu0, mu0, sd0), normPDF(th, th, s), normPDF(muPost, muPost, sdPost)) * 1.15;
+    const ty = y => pad.t + ph - (y / yPeak) * ph;
+
+    IC.inkStroke(ctx, [[pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], {
+      color: P.ink, width: 1.4, passes: 1, seed: 2,
+    });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "center";
+    [-1, 0, 1, 2, 3, 4, 5].forEach(v => ctx.fillText(String(v), tx(v), pad.t + ph + 14));
+
+    function curve(mu, sd, color, dash, lw) {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const x = xMin + ((xMax - xMin) * i) / 140;
+        const y = normPDF(x, mu, sd);
+        if (i === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+    curve(mu0, sd0, P.infl, [6, 4], 2.0);
+    curve(th, s, P.flux, null, 2.2);
+    curve(muPost, sdPost, P.state, null, 3.0);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Controls & Loop
+  // ---------------------------------------------------------------------------
+  document.getElementById("btnPlay").addEventListener("click", e => {
+    state.playing = !state.playing;
+    e.currentTarget.textContent = state.playing ? "Pause" : "Resume";
+    e.currentTarget.classList.toggle("active", state.playing);
+  });
+  document.getElementById("btnStep1").addEventListener("click", () => {
+    state.playing = false;
+    document.getElementById("btnPlay").textContent = "Resume";
+    document.getElementById("btnPlay").classList.remove("active");
+    stepAll(1);
+    drawAll();
+  });
+  document.getElementById("btnBurst").addEventListener("click", () => {
+    stepAll(500);
+    drawAll();
+  });
+  document.getElementById("btnPriorBias").addEventListener("click", e => {
+    state.priorMean = state.priorMean === 0.30 ? 0.65 : 0.30;
+    e.currentTarget.textContent = `Prior center: ${state.priorMean.toFixed(2)}`;
+    e.currentTarget.classList.toggle("active", state.priorMean > 0.35);
+    invalidateContour();
+    updateMetrics();
+    drawAll();
+  });
+  document.getElementById("btnReset").addEventListener("click", () => { resetChains(); drawAll(); });
+
+  document.getElementById("stepSlider").addEventListener("input", e => {
+    state.stepScale = parseFloat(e.target.value);
+    document.getElementById("stepVal").textContent = state.stepScale.toFixed(1) + "×";
+  });
+  document.getElementById("priorSdSlider").addEventListener("input", e => {
+    state.priorSd = parseFloat(e.target.value);
+    document.getElementById("priorSdVal").textContent = state.priorSd.toFixed(2);
+    invalidateContour();
+    drawPosterior();
+  });
+  document.getElementById("burnSlider").addEventListener("input", e => {
+    state.burnIn = parseInt(e.target.value, 10);
+    document.getElementById("burnVal").textContent = String(state.burnIn);
+    updateMetrics();
+    drawTraces();
+  });
+
+  ["cMu0", "cSd0", "cTh", "cS"].forEach(id => {
+    document.getElementById(id).addEventListener("input", drawConjugate);
+  });
+
+  document.querySelectorAll("#betOpts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+      btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+      document.getElementById("betReveal").classList.add("show");
+    });
+  });
+
+  const SNIPPETS = {
+    r: `# Random-walk Metropolis-Hastings (from M09_metropolis.R)
+log_post <- function(p) {
+  Imax <- p[1]; ka <- p[2]
+  if (Imax <= 0 || Imax >= 1 || ka <= 0 || ka >= 1.1) return(-Inf)
+  log_prior <- dnorm(log(ka), log(0.3), 0.7, log = TRUE) - log(ka) # Jacobian!
+  log_lik   <- sum(dnorm(dat$y, bio_model(dat$t, Imax, ka), 0.65, log = TRUE))
+  log_prior + log_lik
+}
+for (i in seq_len(n_iter)) {
+  prop <- cur + rnorm(2, 0, step)                   # 1. proposal step
+  lp_prop <- log_post(prop)
+  if (log(runif(1)) < lp_prop - lp_cur) {           # 2. accept-reject step
+    cur <- prop; lp_cur <- lp_prop }
+  chain[i, ] <- cur
+}`,
+    py: `# Random-walk Metropolis-Hastings in NumPy
+def log_post(Imax, ka):
+    if not (0 < Imax < 1 and 0 < ka < 1.1):
+        return -np.inf
+    lp = -0.5 * ((np.log(ka) - np.log(0.3)) / 0.7) ** 2 - np.log(ka)  # Jacobian
+    ll = -0.5 * np.sum(((y - bio_model(t, Imax, ka)) / 0.65) ** 2)
+    return lp + ll
+
+for i in range(n_iter):
+    prop = cur + rng.normal(0, step, size=2)
+    lp_prop = log_post(*prop)
+    if np.log(rng.random()) < lp_prop - lp_cur:
+        cur, lp_cur = prop, lp_prop
+    chain[i] = cur`,
+    stan: `// Hamiltonian Monte Carlo in Stan (public Oral PK -> Biomarker model)
+parameters {
+  real<lower=0, upper=1> Imax;
+  real<lower=0, upper=1.1> ka;
+  real<lower=0, upper=5> sigma;
+}
+model {
+  vector[N] C = (D / V) * ka / (ke - ka) * (exp(-ka * t) - exp(-ke * t));
+  vector[N] mu = R0 * (1 - Imax * C ./ (C + IC50));
+  log(ka) ~ normal(log(0.3), 0.7);
+  target += -log(ka);        // Jacobian for prior on log(ka)
+  z ~ normal(mu, sigma);
+}`,
+  };
+  const codeSnip = document.getElementById("codeSnip");
+  codeSnip.textContent = SNIPPETS.r;
+  document.querySelectorAll("[data-lang]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b === btn));
+      codeSnip.textContent = SNIPPETS[btn.dataset.lang];
+    });
+  });
+
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  function drawAll() {
+    drawPosterior();
+    drawTraces();
+    drawFit();
+  }
+  window.addEventListener("resize", () => { drawAll(); drawConjugate(); });
+
+  let frame = 0;
+  function loop() {
+    if (state.playing && state.chains[0].total < 2400) {
+      stepAll(3);
+      if (++frame % 2 === 0) drawAll();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  resetChains();
+  stepAll(60);
+  drawAll();
+  drawConjugate();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

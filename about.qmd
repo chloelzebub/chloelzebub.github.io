@@ -18,6 +18,10 @@ Each post takes one modeling method to one biological question. The posts are wr
 
 The first series, *Getting a drug into a tumor*, starts with [replacing a diffusion PDE with a few modes](posts/01-pde-modes-spheroid/index.qmd).
 
+## Modeling notes
+
+Under [Notes](notes/index.qmd) is a set of 15 interactive modules on mechanistic modeling for pharmacology and mathematical biology—from wiring diagrams and steady states through likelihoods, MCMC, identifiability, NLME, and credibility checks. Each runs directly in the browser on simulated data with equations and R/Python snippets beside the controls.
+
 ## Skill files
 
 Alongside the posts I'm building a set of skill files: plain-text instructions an AI model can follow to apply a method from this series to someone else's model. Each one comes from a post or from the work around it, and each says what it was tested on and where it stops. They are working aids. They propose and show their evidence, and the modeler decides.

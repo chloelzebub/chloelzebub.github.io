@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M0 · Why Mechanistic Models? — Modeling notes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/700.css">
+<script>
+  try { if (localStorage.getItem("font-choice") === "dyslexic") document.documentElement.classList.add("font-dyslexic"); } catch (e) {}
+</script>
+<style>
+  html.font-dyslexic body, html.font-dyslexic button, html.font-dyslexic input,
+  html.font-dyslexic select, html.font-dyslexic h1, html.font-dyslexic h2,
+  html.font-dyslexic h3, html.font-dyslexic table { font-family: "OpenDyslexic", Montserrat, system-ui, sans-serif !important; }
+  html.font-dyslexic body { line-height: 1.7; font-size: 0.94rem; }
+  html.font-dyslexic h1, html.font-dyslexic h2, html.font-dyslexic h3 { font-weight: 700; }
+
+  :root {
+    --paper: #EEF4EE; --paper-card: #F9FCF9; --paper-deep: #E1EAE1;
+    --ink: #2B2620; --ink-soft: #635A4F;
+    --state: #009E73; --state-bg: rgba(0, 158, 115, 0.11);
+    --flux: #D55E00; --flux-bg: rgba(213, 94, 0, 0.11);
+    --infl: #8C8579; --rule: rgba(43, 38, 32, 0.16);
+    --sans: Montserrat, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --math: "Euler", "Palatino Linotype", "STIX Two Math", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  html.font-dyslexic { --sans: "OpenDyslexic", Montserrat, "Segoe UI", system-ui, sans-serif; }
+  html.font-dyslexic body { line-height: 1.72; font-size: 0.96rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.48; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 48px; }
+
+  .top-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.78rem; padding: 0 0 12px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule); color: var(--ink-soft); }
+  .top-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .top-nav a:hover { color: var(--flux); }
+  .font-btn { font: inherit; font-size: 0.75rem; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); cursor: pointer; }
+  .font-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .font-btn[aria-pressed="true"] { border-color: var(--state); color: #005b42; font-weight: 600; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--rule); margin-bottom: 18px; }
+  .kicker { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
+  h1 { font-size: clamp(1.4rem, 2.5vw, 1.9rem); margin: 0; font-weight: 700; letter-spacing: -0.015em; display: inline-block; }
+  h1::after { content: ""; display: block; height: 3px; margin-top: 3px; background: var(--ink); border-radius: 2px; opacity: 0.85; transform: rotate(-0.35deg); }
+  .subtitle { margin: 6px 0 0; font-size: 0.9rem; color: var(--ink-soft); max-width: 720px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 0.79rem; color: var(--ink-soft); background: var(--paper-card); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .sw-m { width: 16px; border-top: 2.6px solid var(--state); display: inline-block; }
+  .sw-e { width: 16px; border-top: 2.4px dashed var(--flux); display: inline-block; }
+
+  .card { background: var(--paper-card); border: 1.25px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 0 rgba(43,38,32,0.06); overflow: hidden; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--rule); background: rgba(225, 234, 225, 0.45); }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button.btn { font: inherit; font-size: 0.77rem; font-weight: 600; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink); cursor: pointer; }
+  button.btn:hover { border-color: var(--ink); }
+  button.btn.active { background: var(--state); color: #fff; border-color: var(--state); }
+  button.btn.warn { border-color: rgba(213,94,0,0.45); background: var(--flux-bg); color: #9e4500; }
+  button.btn.warn.active { background: var(--flux); color: #fff; border-color: var(--flux); }
+  .pill { font-family: var(--mono); font-size: 0.73rem; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(0,158,115,0.3); background: var(--state-bg); color: #005b42; }
+  .pill.warn { border-color: rgba(213,94,0,0.35); background: var(--flux-bg); color: #8c3d00; }
+
+  .pane { padding: 14px; }
+  canvas { display: block; width: 100%; }
+  #extrapCanvas { height: 295px; }
+
+  .scrub-strip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--rule); background: rgba(225, 234, 225, 0.35); flex-wrap: wrap; }
+  .scrub-strip input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--flux); cursor: pointer; }
+  .scrub-read { font-family: var(--mono); font-size: 0.78rem; color: var(--ink); min-width: 110px; }
+
+  .bet-card { margin-top: 16px; padding: 14px 16px; background: linear-gradient(180deg, rgba(246, 226, 122, 0.22), rgba(249, 252, 249, 0.96)); border: 1.2px solid rgba(185, 145, 30, 0.36); border-radius: 10px; }
+  .pane-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .bet-q { font-size: 0.9rem; font-weight: 600; margin: 4px 0 9px; }
+  .bet-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.bet-opt { font: inherit; font-size: 0.81rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--rule); background: rgba(255,255,255,0.78); color: var(--ink); cursor: pointer; }
+  button.bet-opt:hover { border-color: var(--ink); background: #fff; }
+  button.bet-opt.correct { border-color: var(--state); background: var(--state-bg); color: #00573f; font-weight: 600; }
+  button.bet-opt.wrong { border-color: var(--flux); background: var(--flux-bg); color: #8c3d00; }
+  .bet-reveal { margin-top: 9px; font-size: 0.83rem; padding-top: 8px; border-top: 1px dashed var(--rule); display: none; }
+  .bet-reveal.show { display: block; }
+
+  .sec-num { color: var(--flux); font-family: var(--mono); font-size: 0.84rem; margin-right: 6px; }
+  .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 860px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card { padding: 15px 17px; }
+  .note-card h3 { font-size: 0.95rem; margin: 0 0 7px; font-weight: 700; }
+  .note-card p, .note-card li { font-size: 0.85rem; margin: 0 0 6px; }
+  .note-card ul, .note-card ol { padding-left: 18px; margin: 4px 0 0; }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+  table.mini th, table.mini td { text-align: left; padding: 5px 7px; border-bottom: 1px solid rgba(43,38,32,0.1); }
+  table.mini th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+
+  .cycle { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 8px; }
+  .cyc-box { font-size: 0.78rem; font-weight: 600; padding: 6px 10px; border-radius: 7px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+  .cyc-box.live { border-color: var(--state); background: var(--state-bg); color: #005b42; }
+  .cyc-arr { color: var(--ink-soft); }
+
+  .err-item { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,38,32,0.08); background: rgba(238, 244, 238, 0.45); margin-bottom: 6px; }
+  .err-badge { font-size: 0.67rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--flux-bg); color: #9e4500; white-space: nowrap; margin-top: 1px; }
+
+  .mod-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-card); font-size: 0.79rem; }
+  .mod-nav a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .mod-nav a:hover { color: var(--flux); }
+  .mod-nav .muted { color: var(--ink-soft); }
+  footer { margin-top: 16px; font-size: 0.75rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Notes navigation">
+    <div>
+      <a href="index.html">← Back to Notes</a>
+      <span style="margin:0 8px;opacity:0.4;">·</span>
+      <span>Part I · Foundations · Module 0 of 15</span>
+    </div>
+    <button type="button" class="font-btn" id="fontToggleBtn" aria-pressed="false">Dyslexia-friendly font</button>
+  </nav>
+
+  <header>
+    <div>
+      <div class="kicker">Modeling notes · Part I, Module 0</div>
+      <h1>Why Mechanistic Models?</h1>
+      <p class="subtitle">
+        A model begins with a question—never with data or equations. Four low doses can be fit just as well by a straight line as by a saturating receptor curve. Scrub the curtain past the data to see why the underlying hypothesis matters.
+      </p>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><i class="sw-m"></i><span>Mechanistic (E<sub>max</sub>)</span></span>
+      <span class="leg-item"><i class="sw-e"></i>Empirical (linear)</span>
+    </div>
+  </header>
+
+  <!-- BENCH: EXTRAPOLATION -->
+  <div class="card">
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="btn active" id="btnTrueSat">True biology: saturating (E<sub>max</sub>)</button>
+        <button class="btn warn" id="btnTrueBiphasic">True biology: biphasic</button>
+      </div>
+      <span class="pill" id="extrapPill">at 200 mg: linear = 235% · E_max = 75%</span>
+    </div>
+    <div class="pane">
+      <canvas id="extrapCanvas"></canvas>
+    </div>
+    <div class="scrub-strip">
+      <span style="font-size:0.78rem;font-weight:600;color:var(--ink-soft);">Reveal dose curtain:</span>
+      <input type="range" id="doseSlider" min="50" max="200" step="5" value="50">
+      <span class="scrub-read" id="doseRead">up to 50 mg</span>
+      <button class="btn" id="btnRevealAll">Slide to 200 mg →</button>
+    </div>
+  </div>
+
+  <!-- PREDICT FIRST -->
+  <div class="bet-card">
+    <div class="pane-title" style="color:#7d5f0b;margin-bottom:2px;">
+      <span>Predict first</span>
+      <span></span>
+    </div>
+    <div class="bet-q">
+      Between <code>0</code> and <code>50 mg</code>, both the straight line and the saturating <code>E_max</code> curve fit the four observed doses almost identically. Slide to <strong>200 mg</strong>—which fails, and what if the true biology turns out to be biphasic?
+    </div>
+    <div class="bet-opts" id="betOpts">
+      <button class="bet-opt" data-ok="true">Linear predicts impossible effects (&gt;100%); E_max wins if saturating, yet still misses if the hypothesis is wrong</button>
+      <button class="bet-opt" data-ok="false">A mechanistic model is always right beyond the data</button>
+      <button class="bet-opt" data-ok="false">The better R² below 50 mg guarantees the better prediction at 200 mg</button>
+    </div>
+    <div class="bet-reveal" id="betReveal">
+      A mechanistic model encodes a biological hypothesis—which is what lets it extrapolate—<em>and</em> it must still be tested against new data. Toggle <code>True biology: biphasic</code> above to watch the saturating curve miss as well.
+    </div>
+  </div>
+
+  <!-- WRITTEN FIELD NOTES (MINED FROM FULL M0_why_models.tex) -->
+  <section class="notes-grid" aria-label="Written field notes for Module 0">
+    <article class="card note-card">
+      <h3><span class="sec-num">§1</span>Empirical vs. mechanistic &amp; deterministic vs. stochastic</h3>
+      <ul>
+        <li><strong>Empirical:</strong> data-driven (regression, splines, ML). Strong for short-range prediction inside abundant data.</li>
+        <li><strong>Mechanistic:</strong> hypothesis-driven (PK/PD, PBPK, QSP). Built from biological rules, calibrated to data, able to extrapolate—with care.</li>
+        <li><strong>Deterministic vs. stochastic:</strong> patient-to-patient variability is <em>different</em> from inherent randomness (see M13).</li>
+      </ul>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§2</span>ODE, PDE, or agent-based? (fit for purpose)</h3>
+      <table class="mini">
+        <thead><tr><th>If the question depends on…</th><th>Consider</th></tr></thead>
+        <tbody>
+          <tr><td>Amounts over time in well-mixed boxes</td><td><strong>ODE</strong> (most PK/PD &amp; QSP)</td></tr>
+          <tr><td>Where the drug is (gradients in tissue)</td><td><strong>PDE</strong></td></tr>
+          <tr><td>Individual cells, heterogeneity, contact</td><td><strong>Agent-based (ABM)</strong></td></tr>
+          <tr><td>Rare events or small copy numbers</td><td>Stochastic version</td></tr>
+          <tr><td>Short-range prediction, abundant data</td><td>Empirical / ML</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§3</span>The modeling cycle (course map)</h3>
+      <p>Every project walks the same loop—click any green box to jump right in:</p>
+      <div class="cycle">
+        <span class="cyc-box">Question</span><span class="cyc-arr">→</span>
+        <a class="cyc-box live" href="m1-wiring-bench.html">M1 Diagram</a><span class="cyc-arr">→</span>
+        <a class="cyc-box live" href="m2-flux-forms.html">M2–M4 Eqns</a><span class="cyc-arr">→</span>
+        <a class="cyc-box live" href="m9-bayesian.html">M6–M10 Calibrate</a><span class="cyc-arr">→</span>
+        <a class="cyc-box live" href="m12-identifiability.html">M11–M12 Interrogate</a><span class="cyc-arr">→</span>
+        <span class="cyc-box">Decide</span>
+      </div>
+      <p style="margin-top:8px;"><strong>Running example (public edition):</strong> Oral PK → Indirect Response biomarker &amp; Tumor PK–PD (simulated data).</p>
+    </article>
+
+    <article class="card note-card">
+      <h3><span class="sec-num">§4</span>Common misconceptions</h3>
+      <div class="err-item"><span class="err-badge">1</span><span><strong>More detail = more accuracy.</strong> Unsupported parameters weaken predictions.</span></div>
+      <div class="err-item"><span class="err-badge">2</span><span><strong>A mechanistic model is correct.</strong> It is a hypothesis that must face data.</span></div>
+      <div class="err-item"><span class="err-badge">3</span><span><strong>Empirical models are inferior.</strong> Inside the data range they often win.</span></div>
+      <div class="err-item"><span class="err-badge">4</span><span><strong>Modeling starts from data.</strong> It starts from the <em>question</em>.</span></div>
+      <div class="err-item"><span class="err-badge">5</span><span><strong>One drug, one model.</strong> Different questions need different models.</span></div>
+    </article>
+  </section>
+
+  <nav class="mod-nav" aria-label="Module sequence">
+    <span class="muted">Start of Modeling notes</span>
+    <span style="font-weight:700;">M0 · Why mechanistic models?</span>
+    <a href="m1-wiring-bench.html">M1 · Wiring diagrams →</a>
+  </nav>
+
+  <footer>
+    <span>Chloe George · Simulated dose-response data.</span>
+    <span>Families in drug dev: PK/PD · PBPK · QSP · Disease progression.</span>
+  </footer>
+</div>
+
+<script src="inkcanvas.js"></script>
+<script>
+(function () {
+  "use strict";
+  const IC = window.InkCanvas;
+  const P = IC.PALETTE;
+
+  // Toy low-dose points (0–50 mg)
+  const OBS = [
+    { d: 5,  y: 12 },
+    { d: 15, y: 26 },
+    { d: 30, y: 41 },
+    { d: 50, y: 54 },
+  ];
+  const linFit = d => 1.15 * d + 5;                 // matches low doses well, blows up at 200!
+  const emaxFit = d => (88 * d) / (34 + d);         // levels off near 88%
+  const biphasicTruth = d => (115 * d) / (34 + d) * Math.exp(-d / 160);
+
+  let curtain = 50;
+  let showBiphasic = false;
+
+  function draw() {
+    const el = document.getElementById("extrapCanvas");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, el.clientWidth || 700), h = 295;
+    el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+    const ctx = el.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.fillStyle = P.paper; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 50, r: 22, t: 20, b: 36 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const dMax = 200, yMax = 245;
+    const tx = d => pad.l + (d / dMax) * pw;
+    const ty = y => pad.t + ph - Math.min(1, y / yMax) * ph;
+
+    // Shaded "Observed range" (0–50 mg)
+    ctx.fillStyle = "rgba(0,158,115,0.07)";
+    ctx.fillRect(pad.l, pad.t, tx(50) - pad.l, ph);
+    ctx.fillStyle = P.inkSoft; ctx.font = '600 10px Montserrat, system-ui, sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("observed", (pad.l + tx(50)) / 2, pad.t + 12);
+
+    // Impossible >100% band
+    ctx.fillStyle = "rgba(213,94,0,0.06)";
+    ctx.fillRect(pad.l, pad.t, pw, ty(100) - pad.t);
+    IC.inkStroke(ctx, [[pad.l, ty(100)], [pad.l + pw, ty(100)]], { color: P.infl, width: 1.2, dash: [4, 4], passes: 1, seed: 4 });
+    ctx.textAlign = "right"; ctx.fillStyle = P.inkSoft; ctx.font = 'italic 10px "Euler", Georgia, serif';
+    ctx.fillText("100% max possible response", pad.l + pw - 6, ty(100) - 5);
+
+    // Axes
+    IC.inkStroke(ctx, [[pad.l, pad.t], [pad.l, pad.t + ph], [pad.l + pw, pad.t + ph]], { color: P.ink, width: 1.5, passes: 1, seed: 2 });
+    ctx.fillStyle = P.inkSoft; ctx.font = '500 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = "right";
+    [0, 50, 100, 150, 200].forEach(v => ctx.fillText(v + "%", pad.l - 7, ty(v) + 3));
+    ctx.textAlign = "center";
+    [0, 50, 100, 150, 200].forEach(d => ctx.fillText(d + " mg", tx(d), pad.t + ph + 14));
+    ctx.fillStyle = P.ink; ctx.font = '600 11px Montserrat, system-ui, sans-serif';
+    ctx.fillText("Dose (mg)", pad.l + pw / 2, h - 6);
+
+    function plotFn(fn, col, dash, lw) {
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const d = (curtain * i) / 100;
+        if (i === 0) ctx.moveTo(tx(d), ty(fn(d))); else ctx.lineTo(tx(d), ty(fn(d)));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    // Curves up to curtain
+    plotFn(linFit, P.flux, [7, 5], 2.5);
+    plotFn(emaxFit, P.state, null, 2.8);
+    if (showBiphasic) plotFn(biphasicTruth, P.ink, [2, 3], 2.5);
+
+    // Observed points (low doses)
+    OBS.forEach(o => {
+      ctx.beginPath(); ctx.arc(tx(o.d), ty(o.y), 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#F9FCF9"; ctx.fill(); ctx.strokeStyle = P.ink; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    // Unseen high-dose truth marker revealed past curtain
+    if (curtain >= 150) {
+      const truthAt180 = showBiphasic ? biphasicTruth(180) : emaxFit(180);
+      ctx.beginPath(); ctx.arc(tx(180), ty(truthAt180), 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = showBiphasic ? P.ink : P.state; ctx.fill();
+      ctx.strokeStyle = "#F9FCF9"; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.fillStyle = P.ink; ctx.font = '700 10.5px Montserrat, system-ui, sans-serif';
+      ctx.textAlign = "right";
+      ctx.fillText(showBiphasic ? "observed (biphasic)" : "actual (saturates)", tx(180) - 10, ty(truthAt180) + 14);
+    }
+
+    // Curtain fog to the right
+    if (curtain < 200) {
+      ctx.fillStyle = "rgba(225, 234, 225,0.82)";
+      ctx.fillRect(tx(curtain), pad.t, pad.l + pw - tx(curtain), ph);
+      IC.inkStroke(ctx, [[tx(curtain), pad.t], [tx(curtain), pad.t + ph]], { color: P.ink, width: 1.6, passes: 1, seed: 9 });
+    }
+
+    const linV = linFit(curtain), emaxV = emaxFit(curtain);
+    const pill = document.getElementById("extrapPill");
+    pill.className = "pill" + (curtain > 100 || showBiphasic ? " warn" : "");
+    pill.textContent = `at ${curtain} mg: linear = ${linV.toFixed(0)}% · E_max = ${emaxV.toFixed(0)}%` + (showBiphasic ? ` · true = ${biphasicTruth(curtain).toFixed(0)}%` : "");
+  }
+
+  document.getElementById("doseSlider").addEventListener("input", e => {
+    curtain = parseInt(e.target.value, 10);
+    document.getElementById("doseRead").textContent = `up to ${curtain} mg`;
+    draw();
+  });
+  document.getElementById("btnRevealAll").addEventListener("click", () => {
+    curtain = 200;
+    document.getElementById("doseSlider").value = "200";
+    document.getElementById("doseRead").textContent = "up to 200 mg";
+    draw();
+  });
+  document.getElementById("btnTrueSat").addEventListener("click", () => {
+    showBiphasic = false;
+    document.getElementById("btnTrueSat").classList.add("active");
+    document.getElementById("btnTrueBiphasic").classList.remove("active");
+    draw();
+  });
+  document.getElementById("btnTrueBiphasic").addEventListener("click", () => {
+    showBiphasic = true;
+    curtain = Math.max(curtain, 180);
+    document.getElementById("doseSlider").value = String(curtain);
+    document.getElementById("doseRead").textContent = `up to ${curtain} mg`;
+    document.getElementById("btnTrueBiphasic").classList.add("active");
+    document.getElementById("btnTrueSat").classList.remove("active");
+    draw();
+  });
+
+  document.querySelectorAll("#betOpts button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#betOpts button").forEach(b => b.classList.remove("correct", "wrong"));
+      btn.classList.add(btn.dataset.ok === "true" ? "correct" : "wrong");
+      document.getElementById("betReveal").classList.add("show");
+    });
+  });
+
+  const fontBtn = document.getElementById("fontToggleBtn");
+  function syncFontBtn() {
+    const on = document.documentElement.classList.contains("font-dyslexic");
+    fontBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fontBtn.textContent = (on ? "\u2713 " : "") + "Dyslexia-friendly font";
+  }
+  fontBtn.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("font-dyslexic");
+    try { localStorage.setItem("font-choice", on ? "dyslexic" : "default"); } catch (e) {}
+    syncFontBtn();
+  });
+  syncFontBtn();
+
+  window.addEventListener("resize", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

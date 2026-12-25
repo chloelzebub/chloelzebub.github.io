@@ -8,7 +8,8 @@ modeling method to one biological question.
 
 Each post lives in `posts/NN-name/` as `index.qmd` with its `figures/` and `refs.bib`. Figures are made
 ahead of time by the code in [blog-code](https://github.com/chloelzebub/blog-code); rendering the site
-computes nothing. The built site is on the `gh-pages` branch.
+computes nothing. Interactive **Modeling notes** modules live in `notes/` (also mirrored in
+`blog-code/notes/`). The built site is on the `gh-pages` branch.
 
 ## License
 
