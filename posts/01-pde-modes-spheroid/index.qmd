@@ -450,6 +450,8 @@ Each failure in this post could be read off in advance from a time scale, a rate
 
 I would use the modes where a model has to be run many times, as in fitting penetration data, scanning dosing schedules or choosing when to sample, and only where these checks pass. Where they fail, the shell chain of @eq-shells is still there: an ordinary compartment model with one compartment per shell, which any ODE solver can run.
 
+*Related interactive notes:* [M1 · Wiring diagrams to ODEs](../../notes/m1-wiring-bench.html) (compartments and mass balance), [M2 · Choosing flux forms](../../notes/m2-flux-forms.html) (linear vs. saturating rates), and [M12 · Identifiability](../../notes/m12-identifiability.html) (scaling symmetries when units are arbitrary).
+
 ## Code and data availability {#sec-code}
 
 All results come from simulations. The code is at [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code), in [`posts/01-pde-modes-spheroid/`](https://github.com/chloelzebub/blog-code/tree/main/posts/01-pde-modes-spheroid); `python run.py 01` from the repository root runs the analyses and then one script per figure, which reproduces every number in this post apart from run times, which depend on the machine. The environment is in `pyproject.toml`.

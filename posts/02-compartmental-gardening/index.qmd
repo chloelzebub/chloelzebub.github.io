@@ -299,6 +299,8 @@ Where I would use this: keep the fine model as the reference, and before fitting
 
 Every choice in that list could have gone another way. Post 03 takes that literally: it turns each assumption into a switch, runs every combination, and asks which predictions survive.
 
+*Related interactive notes:* [M1 · Wiring diagrams to ODEs](../../notes/m1-wiring-bench.html), [M3 · Steady states and baselines](../../notes/m3-steady-states.html) (turnover and time scales), and [M4 · PD building blocks](../../notes/m4-pd-blocks.html) (linear vs. saturating grafts).
+
 ## Code and data availability {#sec-code}
 
 All results come from simulations. The code is at [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code), in `posts/02-compartmental-gardening/`; `python run.py 02` from the repository root runs the analyses and then one script per figure. `code/garden.py` holds the garden, the six edits and the graft; `code/ladder_results.py`, `code/adipose_sweep.py` and `code/shape_divide.py` write the tables in `results/`. Tests are in `code/tests/`.

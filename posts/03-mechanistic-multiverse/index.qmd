@@ -156,6 +156,8 @@ Four cautions apply. The data are synthetic and come from a configuration on the
 
 Where I would use this: when a prediction will be used beyond the data that built the model. Writing the switchboard before fitting costs little, and the set then reports each prediction together with the assumptions it depends on.
 
+*Related interactive notes:* [M7 · Maximum likelihood](../../notes/m7-mle.html) (likelihood cutoffs and AIC), [M10 · Uncertainty quantification](../../notes/m10-uncertainty.html) (parametric vs. structural spread), [M11 · Sensitivity analysis](../../notes/m11-sensitivity.html), and [M12 · Identifiability](../../notes/m12-identifiability.html).
+
 ## Code and data availability {#sec-code}
 
 All data are simulated. The code is at [github.com/chloelzebub/blog-code](https://github.com/chloelzebub/blog-code), in `posts/03-mechanistic-multiverse/`; `python run.py 03` from the repository root fits all configurations and then runs one script per figure. `code/multiverse.py` holds the models, the synthetic experiment and the questions; `code/run_multiverse.py` writes `results/` (a few minutes on four cores); `code/seed_check.py` repeats the fits for other noise draws. Tests are in `code/tests/`.

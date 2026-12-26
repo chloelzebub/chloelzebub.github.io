@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M3 · Steady States &amp; Biological Intuition — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -192,6 +193,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -314,7 +327,23 @@
   </div>
 
   <!-- WRITTEN FIELD NOTES (MINED FROM FULL M3_steady_states.tex + M03_baseline_check.R) -->
-  <section class="notes-grid" aria-label="Written field notes for Module 3">
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Steady state (x*)</strong>A level where total inflow exactly equals total outflow (dx/dt = 0), so the state stops changing if nothing disturbs it.</div>
+      <div class="term-item"><strong>Stable vs. unstable</strong>A stable steady state pulls nearby trajectories back in (like a ball in a bowl). An unstable one pushes them away (ball on a hilltop).</div>
+      <div class="term-item"><strong>Phase line</strong>A 1D number line plotting dx/dt against x. Arrows point right where dx/dt > 0 (growing) and left where dx/dt < 0 (shrinking).</div>
+      <div class="term-item"><strong>Bifurcation</strong>A qualitative jump in behavior as a parameter crosses a threshold—for example, a treatment ratio crossing 1 so a population switches from growing to dying out.</div>
+      <div class="term-item"><strong>Baseline constraint</strong>For a system assumed to be in equilibrium before dosing, set k_in = k_out · R₀ so it stays flat when drug = 0.</div>
+      <div class="term-item"><strong>Placebo drift</strong>An unwanted rise or fall in a simulated baseline with zero drug, caused by forgetting to balance inflows and outflows at t = 0.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>On the phase line, intersections with dx/dt = 0 are steady states. In Bench B, changing an assumed clearance rate without updating k_in makes the curve drift even with zero drug—meaning the model &#x27;invents&#x27; a fake drug effect out of unbalanced bookkeeping.</div>
+      <div><strong>Rule of thumb for beginners</strong>Before turning on dosing, always run a zero-drug simulation across the full study duration. Every state assumed to start at baseline should draw a perfectly flat line.</div>
+    </div>
+  </details>
+
+  <section class="notes-grid" aria-label="Notes for Module 3">
     <article class="card note-card">
       <h3><span class="sec-num">§1</span>Steady state, stability &amp; feasibility</h3>
       <p>At steady state, every derivative vanishes: <code>dxᵢ/dt = 0</code>. Material still moves—inflows simply balance outflows.</p>

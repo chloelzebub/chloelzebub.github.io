@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M6 · Data &amp; Error Models — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -100,6 +101,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -168,6 +181,23 @@
     </div>
     <div class="pane"><canvas id="blqCanvas"></canvas></div>
   </div>
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Residual (r = y_obs − y_pred)</strong>The leftover difference between what you actually measured and what the model predicted at the same time point.</div>
+      <div class="term-item"><strong>Homoscedastic (additive) error</strong>Measurement noise has constant size regardless of whether the reading is small or large (y = f + ε, constant SD σ).</div>
+      <div class="term-item"><strong>Heteroscedastic (proportional) error</strong>Measurement noise scales with the predicted value—like a constant percent CV (e.g., ±15% is tiny at concentration 1 and huge at 100).</div>
+      <div class="term-item"><strong>Weighted residual</strong>The residual divided by its expected noise SD (e.g., (y_obs − y_pred) / σ_pred). A healthy error model produces a flat, random cloud centered at 0.</div>
+      <div class="term-item"><strong>BLQ / LLOQ</strong>Below Limit of Quantification / Lower Limit of Quantification: samples too faint for the lab instrument to measure reliably.</div>
+      <div class="term-item"><strong>M1 vs. M3 censoring</strong>M1 drops BLQ samples (biasing late curves too high). M3 keeps them inside the likelihood using the exact probability P(y < LLOQ).</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>In Bench A, look for a megaphone (fan) shape in the residuals: narrow on the left at low concentrations, wide on the right at high concentrations. That fan means your additive fit is letting noisy high points dominate while ignoring accurate low points (like troughs). Switching to proportional weighting flattens the fan. In Bench B, dropping BLQ points (M1) makes elimination look artificially slower because only unusually high noisy readings survive above the LLOQ line.</div>
+      <div><strong>Why this matters in practice</strong>Wrong error weighting silently biases your parameter estimates and makes your confidence intervals lie—usually far too narrow at high values or biased at low concentrations.</div>
+      <div><strong>Rule of thumb for beginners</strong>Always plot weighted residuals vs. predicted value and vs. time. If you see a fan, switch to proportional or combined (additive + proportional) error; never blindly drop BLQ points or replace them all with zero.</div>
+    </div>
+  </details>
+
 
   <section class="notes-grid">
     <article class="card note-card">

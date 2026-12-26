@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M14 · Model Credibility, V&amp;V 40 &amp; ICH M15 — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -84,6 +85,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -136,6 +149,23 @@
       <div id="riskDetail"></div>
     </div>
   </div>
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Verification</strong>Did we solve the equations <em>right</em>? Checks units, mass balance, solver step/tolerance, closed-form special cases, and planted-bug tests.</div>
+      <div class="term-item"><strong>Validation</strong>Did we solve the <em>right equations</em>? Compares model predictions against independent real data not used to fit the model.</div>
+      <div class="term-item"><strong>Context of Use (CoU)</strong>A precise statement of <em>what exact decision</em> the model will inform and what data/endpoints it covers (e.g., dose selection vs. internal hypothesis ranking).</div>
+      <div class="term-item"><strong>Model Risk (ASME V&amp;V 40)</strong>Combines <strong>Consequence</strong> (how bad is it if the model is wrong?) × <strong>Influence</strong> (how heavily does the decision rely on this model vs. other evidence?).</div>
+      <div class="term-item"><strong>ICH M15 (MIDD)</strong>International regulatory framework describing general principles for planning, evaluating, and documenting Model-Informed Drug Development evidence.</div>
+      <div class="term-item"><strong>STOP vs. PASS gate</strong>A failed verification check (e.g., mass leak or coarse step) is a <strong>STOP</strong>—the output is a computer artifact, not the model's prediction, until fixed.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Bench A plants realistic coding bugs so you can see exactly which automated checks catch them and read the exact offending line in the dark diff box below. Bench B lets you place a decision on the 3×3 Risk Matrix to see why internal exploration requires far lighter evidence than a pivotal dose recommendation replacing a clinical study.</div>
+      <div><strong>Why this matters in practice</strong>Good credibility work stops you from over-engineering low-stakes scripts <em>and</em> protects patients and teams when high-stakes decisions lean heavily on simulation.</div>
+      <div><strong>Rule of thumb for beginners</strong>Write down the Context of Use and run quick verification checks (units, mass balance, zero-drug flatness, planted recovery) <em>every</em> time code changes—long before building slides or comparing treatments.</div>
+    </div>
+  </details>
+
 
   <section class="notes-grid">
     <article class="card note-card">
