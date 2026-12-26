@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M12 · Identifiability — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -265,6 +266,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -410,7 +423,23 @@
   </div>
 
   <!-- WRITTEN FIELD NOTES (MINED FROM FULL M12 .tex + .R) -->
-  <section class="notes-grid" aria-label="Written field notes for Module 12">
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Structural identifiability</strong>A math property of the equations alone (assuming infinite, noise-free data): can two different parameter sets produce the exact same output curve?</div>
+      <div class="term-item"><strong>Practical identifiability</strong>A real-data property: with finite, noisy samples at the times you measured, are the confidence intervals actually bounded and useful?</div>
+      <div class="term-item"><strong>Flip-flop symmetry</strong>In a 1-compartment oral PK model, swapping k_a and k_e (and rescaling F/V) yields the exact same plasma concentration curve—without IV data or prior info you can't tell which is absorption vs. elimination.</div>
+      <div class="term-item"><strong>Scaling invariant</strong>A ratio or product of parameters (like k_in / k_out or V / F) that stays pinned down by the data even when the individual parameters drift together arbitrarily.</div>
+      <div class="term-item"><strong>Collinearity index (γ)</strong>Measures how closely one parameter's sensitivity vector can be mimicked by a combination of the others (Brun et al. 2001). Rules of thumb flag γ > 10–20 as hard to estimate jointly.</div>
+      <div class="term-item"><strong>Sloppiness</strong>In many systems biology models, the data tightly constrain a few combinations of parameters while leaving individual directions vastly uncertain (Gutenkunst et al. 2007).</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Bench A shows structural symmetry: two distinct (k_a, k_e) pairs overlay pixel-for-pixel. No amount of extra plasma samples fixes it—only changing the experiment (e.g., adding an IV dose or fixing F) breaks it. Bench B shows practical identifiability: profile likelihoods flatten out when doses sit too far below IC₅₀, and widen/narrow as experimental design improves.</div>
+      <div><strong>Rule of thumb for beginners</strong>Check structural identifiability <em>before</em> fitting, and profile likelihoods <em>after</em>. When a parameter is unidentifiable, don&#x27;t force it onto a hidden bound—either reparameterize to the identifiable combination (e.g., CL/F), fix it from independent data, or propose the measurement that breaks the trade-off.</div>
+    </div>
+  </details>
+
+  <section class="notes-grid" aria-label="Notes for Module 12">
     <article class="card note-card">
       <h3><span class="sec-num">§1</span>Structural vs. practical identifiability</h3>
       <p><strong>Structural</strong> asks what perfect, noise-free, continuous data could determine from the model and outputs alone:</p>

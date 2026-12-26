@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M13 · Population (NLME) Models — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -76,6 +77,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -124,6 +137,23 @@
     </div>
     <div class="bet-reveal" id="betReveal">EBE-based diagnostics become unreliable once shrinkage passes ~20–30% (Savic &amp; Karlsson 2009). Always test covariates directly inside the NLME likelihood.</div>
   </div>
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>NLME (Nonlinear Mixed-Effects)</strong>Fits all patients simultaneously in one two-level model: population-typical parameters (fixed effects) plus each patient's individual deviation (random effects).</div>
+      <div class="term-item"><strong>Fixed effect (θ_pop)</strong>The typical parameter value for the population (or for a given covariate group such as weight or renal function).</div>
+      <div class="term-item"><strong>Random effect (ηᵢ) &amp; Ω (ω)</strong>ηᵢ is patient i's personal shift from θ_pop (often modeled as θᵢ = θ_pop · exp(ηᵢ)). ω is the population SD of those shifts—real biology, <em>not</em> estimation error.</div>
+      <div class="term-item"><strong>EBE (Empirical Bayes Estimate, η̂ᵢ)</strong>The best individual estimate for patient i given both their own data and the population prior—how digital twins personalize dosing from a few samples.</div>
+      <div class="term-item"><strong>η-shrinkage</strong>1 − SD(η̂ᵢ) / ω. When a patient has sparse or noisy data, their EBE gets pulled back toward 0 (the population mean). Above ~20–30%, plots of EBEs vs. covariates mislead.</div>
+      <div class="term-item"><strong>VPC (Visual Predictive Check)</strong>Simulates many trials from the fitted model and overlays observed percentiles (e.g., 5th, 50th, 95th) on the simulated ribbon to check both central trend and spread.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Switch from Dense (8 samples/patient) to Sparse (1 sample/patient at 13 h) to watch real Empirical Bayes optimization pull every orange dot toward the dashed typical line (η = 0). Click &#x27;New noise draw&#x27; to see individual estimates bounce while the shrinkage warning (&gt; 25%) persists. On the right, a narrow ω pushes observed dashed lines outside the shaded VPC ribbon—catching underestimated variability immediately.</div>
+      <div><strong>Why this matters in practice</strong>Shrinkage silently hides real covariate relationships or manufactures fake curves when someone plots shrunk EBEs against body weight or age instead of testing covariates directly inside the NLME likelihood.</div>
+      <div><strong>Rule of thumb for beginners</strong>Always distinguish between-patient spread (ω) from uncertainty in the typical value (SE of θ_pop). Report η-shrinkage next to every EBE plot, and never ship a population model without a VPC (or prediction-corrected VPC across doses).</div>
+    </div>
+  </details>
+
 
   <section class="notes-grid">
     <article class="card note-card">

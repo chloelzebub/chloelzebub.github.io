@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M10 · Uncertainty Quantification — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -94,6 +95,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -147,6 +160,23 @@
     </div>
     <div class="bet-reveal" id="betReveal">Aleatory variability (measurement noise, between-patient scatter) never disappears with larger <code>N</code>—only the epistemic parameter band shrinks. State which layers an interval includes (and remember Blog Post 04: a multiverse spread measures assumption disagreement, <em>not</em> noise).</div>
   </div>
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Confidence interval (CI)</strong>Describes where the true fixed parameter (or mean curve) would sit across repeated studies—reflects estimation uncertainty, not patient-to-patient spread.</div>
+      <div class="term-item"><strong>Credible interval (CrI)</strong>The Bayesian interval containing a given probability (e.g., 95%) of the posterior distribution, given the prior, model, and data.</div>
+      <div class="term-item"><strong>Prediction interval (PI)</strong>Wider band covering where a single <em>new</em> noisy observation or patient is expected to land—includes both parameter uncertainty AND residual/biological noise.</div>
+      <div class="term-item"><strong>Parametric uncertainty</strong>Uncertainty in the numerical parameter values (e.g., k_a, IC₅₀) assuming the equations themselves are the exact truth.</div>
+      <div class="term-item"><strong>Structural uncertainty</strong>Disagreement across <em>different plausible model equations</em> (e.g., linear vs. saturating kill, direct vs. delayed effect). Never shrinks just by collecting tighter noise around the wrong curve.</div>
+      <div class="term-item"><strong>Model discrepancy (δ)</strong>The systematic gap between any simplified model and reality (Kennedy &amp; O'Hagan 2001).</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Toggle the uncertainty layers from narrowest to widest. Parameter CIs hug the mean curve tightly and shrink with more data; prediction intervals stay wide because future patients still carry noise; structural uncertainty jumps open as soon as you extrapolate outside the tested range where alternative equations disagree.</div>
+      <div><strong>Why this matters in practice</strong>Most real-world forecasting failures come from quoting a tiny parameter CI as if it were the total uncertainty—ignoring both individual variation and alternative model structures.</div>
+      <div><strong>Rule of thumb for beginners</strong>On every ribbon plot you share, label exactly which layers are included: parameter only, parameter + residual noise, between-patient variability, or multiple model structures. Never present a multiverse range as a statistical confidence interval.</div>
+    </div>
+  </details>
+
 
   <section class="notes-grid">
     <article class="card note-card">

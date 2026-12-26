@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M7 · Maximum Likelihood Estimation — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -102,6 +103,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -160,6 +173,23 @@
     </div>
     <div class="bet-reveal" id="betReveal">Because <code>σ²</code> sits in the denominator of <code>−log L</code>, cutting <code>σ</code> by 4× multiplies curvature (Fisher information) by <strong>16×</strong>, shrinking the 95% region sharply around ★.</div>
   </div>
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Likelihood L(θ | data)</strong>How plausible the observed dataset is under a candidate parameter vector θ. Higher likelihood means the model agrees better with the noisy data.</div>
+      <div class="term-item"><strong>Log-likelihood (ℓ) &amp; NLL</strong>Taking the log turns products of probabilities into easy sums. Optimizers usually minimize the negative log-likelihood (−ℓ).</div>
+      <div class="term-item"><strong>MLE (Maximum Likelihood Estimate)</strong>The parameter combination θ̂ that sits at the peak of the likelihood hill (or bottom of the −ℓ valley).</div>
+      <div class="term-item"><strong>Curvature / Hessian (SE)</strong>How sharply the −ℓ valley curves at the bottom. A steep narrow bowl gives small standard errors; a flat shallow trough means the data barely constrain the parameter.</div>
+      <div class="term-item"><strong>Profile likelihood</strong>Re-optimize every other parameter while sliding one parameter θ_i across a grid. A 1.92 drop in ℓ (3.84 in −2ℓ) gives a 95% confidence interval that works even for asymmetric valleys.</div>
+      <div class="term-item"><strong>AIC (Akaike Information Criterion)</strong>AIC = −2ℓ + 2k (where k is the number of fitted parameters). Rewards better fit while penalizing extra parameters to avoid overfitting.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Click anywhere on the −ℓ contour surface to evaluate the fit at that (I_max, k_a) pair. Tight concentric rings mean the data pin that parameter down sharply; a long diagonal banana/trough means the two parameters trade off against each other—so one alone looks uncertain even when the curve fits great.</div>
+      <div><strong>Why this matters in practice</strong>Standard errors printed by software come from assuming the valley is a symmetric bowl (Hessian/Wald approximation). On nonlinear PK/PD models, valleys are often curved or open-ended—making profile likelihood much more honest.</div>
+      <div><strong>Rule of thumb for beginners</strong>Always start the optimizer from several different initial guesses to be sure you didn&#x27;t get trapped in a fake side valley. Compare models on the same dataset with AIC, and prefer profile likelihood intervals over symmetric ±1.96·SE when curves bend.</div>
+    </div>
+  </details>
+
 
   <section class="notes-grid">
     <article class="card note-card">

@@ -278,6 +278,7 @@ Table&nbsp;2: Which conclusions of Section&nbsp;3.1 repeat when the noise is dra
 <p>Each split answer points at an experiment. Following the untreated arm past day 14 would separate the growth laws; a second dose level would separate the drug-effect laws. Letham and colleagues turn this into a design method for dynamical systems: search for two models that both fit the data and differ most in a prediction, then choose the experiment that would shrink the difference <span class="citation" data-cites="lethamPredictionUncertaintyOptimal2016">(Letham et al. 2016)</span>. Post 04 makes that step precise, and asks what the set says about sensitivity, identifiability, model selection and uncertainty.</p>
 <p>Four cautions apply. The data are synthetic and come from a configuration on the switchboard, so the truth was always available to the set; with real data it may not be. The combinations grow fast: 48 configurations were cheap here, and a larger switchboard needs the switches I suspect matter most first. The cutoff is a choice and belongs on the switchboard. And the set is only as wide as the search: my first run missed every saturating member near the truth (Deep dive&nbsp;1).</p>
 <p>Where I would use this: when a prediction will be used beyond the data that built the model. Writing the switchboard before fitting costs little, and the set then reports each prediction together with the assumptions it depends on.</p>
+<p><em>Related interactive notes:</em> <a href="../../notes/m7-mle.html">M7 · Maximum likelihood</a> (likelihood cutoffs and AIC), <a href="../../notes/m10-uncertainty.html">M10 · Uncertainty quantification</a> (parametric vs.&nbsp;structural spread), <a href="../../notes/m11-sensitivity.html">M11 · Sensitivity analysis</a>, and <a href="../../notes/m12-identifiability.html">M12 · Identifiability</a>.</p>
 </section>
 <section id="sec-code" class="level2" data-number="5">
 <h2 data-number="5" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">5</span> Code and data availability</h2>
@@ -841,6 +842,7 @@ Figure&nbsp;5: With a saturating effect, edits on the tumor move the prediction 
 <li><strong>The tumor’s arrow.</strong> Perfusion-limited or permeability-limited, one compartment or rim and core: decide these before the body model, and treat them as assumptions to vary.</li>
 </ol>
 <p>Every choice in that list could have gone another way. Post 03 takes that literally: it turns each assumption into a switch, runs every combination, and asks which predictions survive.</p>
+<p><em>Related interactive notes:</em> <a href="../../notes/m1-wiring-bench.html">M1 · Wiring diagrams to ODEs</a>, <a href="../../notes/m3-steady-states.html">M3 · Steady states and baselines</a> (turnover and time scales), and <a href="../../notes/m4-pd-blocks.html">M4 · PD building blocks</a> (linear vs.&nbsp;saturating grafts).</p>
 </section>
 <section id="sec-code" class="level2" data-number="7">
 <h2 data-number="7" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">7</span> Code and data availability</h2>
@@ -1509,6 +1511,7 @@ Deep dive&nbsp;9: The twin experiment, and why units decide what can be identifi
 <li><strong>Units of the data.</strong> In arbitrary units, as from fluorescence imaging, measure at two depths (Section&nbsp;6.4, Deep dive&nbsp;9).</li>
 </ol>
 <p>I would use the modes where a model has to be run many times, as in fitting penetration data, scanning dosing schedules or choosing when to sample, and only where these checks pass. Where they fail, the shell chain of Equation&nbsp;2 is still there: an ordinary compartment model with one compartment per shell, which any ODE solver can run.</p>
+<p><em>Related interactive notes:</em> <a href="../../notes/m1-wiring-bench.html">M1 · Wiring diagrams to ODEs</a> (compartments and mass balance), <a href="../../notes/m2-flux-forms.html">M2 · Choosing flux forms</a> (linear vs.&nbsp;saturating rates), and <a href="../../notes/m12-identifiability.html">M12 · Identifiability</a> (scaling symmetries when units are arbitrary).</p>
 </section>
 <section id="sec-code" class="level2" data-number="8">
 <h2 data-number="8" class="anchored" data-anchor-id="sec-code"><span class="header-section-number">8</span> Code and data availability</h2>

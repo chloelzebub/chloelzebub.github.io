@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M4 · PD Building Blocks — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -196,6 +197,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -307,7 +320,23 @@
   </div>
 
   <!-- WRITTEN FIELD NOTES (MINED FROM FULL M4_pd_blocks.tex + M04_idr.R) -->
-  <section class="notes-grid" aria-label="Written field notes for Module 4">
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Direct E_max model</strong>Effect rises and falls instantaneously with plasma concentration C(t). Plotting Effect vs. C traces the same curve going up and coming down.</div>
+      <div class="term-item"><strong>Hysteresis loop</strong>A loop when Effect is plotted against C(t)—the same blood concentration gives a different response on the way up vs. the way down, signaling a delay.</div>
+      <div class="term-item"><strong>Effect compartment (C_e)</strong>A tiny hypothetical compartment equilibrated with plasma at rate k_e0; models delays from distribution into the target tissue.</div>
+      <div class="term-item"><strong>Indirect response (IDR)</strong>Drug inhibits or stimulates a biomarker's production (k_in) or removal (k_out). Peak effect lags behind peak drug concentration because the pool takes time to drain or refill.</div>
+      <div class="term-item"><strong>Transit compartments</strong>A chain of n identical intermediate boxes between drug and response. Higher n produces a sharper, bell-shaped delay.</div>
+      <div class="term-item"><strong>TMDD (Target-Mediated Drug Disposition)</strong>Occurs when high-affinity binding to the biological target pulls down drug concentration itself—common with monoclonal antibodies.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>Compare the time course on the left with the Effect-vs-Concentration plot on the right. A flat back-and-forth line means response tracks blood immediately; an open loop (counter-clockwise for delays) tells you the response needs a lag mechanism like C_e, IDR, or transit boxes.</div>
+      <div><strong>Rule of thumb for beginners</strong>Always plot Effect vs. Concentration before choosing a PD block. Note that a peak shift from an IDR model increases at higher doses, whereas a pure C_e delay peak stays roughly constant across doses.</div>
+    </div>
+  </details>
+
+  <section class="notes-grid" aria-label="Notes for Module 4">
     <article class="card note-card">
       <h3><span class="sec-num">§1</span>The four indirect response models</h3>
       <p>From <code>M3</code> turnover with baseline anchor <code>k_in = k_out · R₀</code> (Sharma &amp; Jusko 1998):</p>

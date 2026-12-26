@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M0 · Why Mechanistic Models? — Modeling notes</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/400-italic.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5/400.css">
@@ -115,6 +116,18 @@
   .refs-list li:first-child{border-top:none;padding-top:2px;}
   .refs-list a{font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.74rem;color:#0072B2;text-decoration:none;white-space:nowrap;}
   .refs-list a:hover{text-decoration:underline;}
+
+  .terms-card{margin-top:16px;padding:12px 16px;background:var(--paper-card,#F9FCF9);border:1.25px solid var(--rule,rgba(43,38,32,0.16));border-radius:10px;box-shadow:0 2px 0 rgba(43,38,32,0.04);}
+  .terms-card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;color:var(--ink-soft,#595046);padding:2px 0;}
+  .terms-card summary::-webkit-details-marker{display:none;}
+  .terms-card summary::after{content:"Hide";font-family:var(--mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:0.7rem;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:999px;background:rgba(225,234,225,0.85);color:var(--ink-soft,#595046);}
+  .terms-card:not([open]) summary::after{content:"Show";}
+  .terms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));}
+  .term-item{font-size:0.81rem;line-height:1.45;color:var(--ink,#2B2620);}
+  .term-item>strong:first-child{display:block;font-size:0.8rem;color:#005b42;margin-bottom:1px;}
+  .plain-guide{margin-top:11px;padding-top:10px;border-top:1px dashed var(--rule,rgba(43,38,32,0.16));display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px;}
+  .plain-guide div{font-size:0.82rem;line-height:1.48;color:var(--ink,#2B2620);}
+  .plain-guide strong{display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--flux,#D55E00);margin-bottom:2px;}
 </style>
 </head>
 <body>
@@ -182,7 +195,23 @@
   </div>
 
   <!-- WRITTEN FIELD NOTES (MINED FROM FULL M0_why_models.tex) -->
-  <section class="notes-grid" aria-label="Written field notes for Module 0">
+  <details class="terms-card" open>
+    <summary><span>Start here · Key terms &amp; plain-English walkthrough</span></summary>
+    <div class="terms-grid">
+      <div class="term-item"><strong>Empirical model</strong>A curve chosen purely to fit the plotted points (such as a straight line or polynomial), with parameters that describe shape rather than biology.</div>
+      <div class="term-item"><strong>Mechanistic model</strong>Equations written from physical or biological processes (absorption, binding, clearance, growth), so every parameter has a real-world meaning and units.</div>
+      <div class="term-item"><strong>Extrapolation</strong>Predicting outside the tested range—for example, predicting a lower dose, a longer trial, or a new dosing schedule you never measured.</div>
+      <div class="term-item"><strong>PK (Pharmacokinetics)</strong>What the body does to the drug: absorption, distribution, metabolism, and elimination, giving drug concentration over time.</div>
+      <div class="term-item"><strong>PD (Pharmacodynamics)</strong>What the drug does to the body: how drug concentration drives a biomarker, symptom, or disease outcome.</div>
+      <div class="term-item"><strong>PBPK &amp; QSP</strong>Physiologically Based PK uses real organ volumes and blood flows. Quantitative Systems Pharmacology links drug exposure to pathway and disease biology.</div>
+    </div>
+    <div class="plain-guide">
+      <div><strong>What you are looking at</strong>The curve compares an empirical fit (good only inside the measured points) against a mechanistic saturating curve (built from binding/response physics). Inside the tested doses both hug the data equally well—which is why a high R² alone never proves a model is safe to extrapolate.</div>
+      <div><strong>Rule of thumb for beginners</strong>If your question stays strictly inside the measured doses and schedule, a simple empirical summary is often enough. The moment you ask &#x27;what happens at 1/10 the dose, twice a day, or in a different species?&#x27;, you need mechanism—or you must explicitly flag the extrapolation.</div>
+    </div>
+  </details>
+
+  <section class="notes-grid" aria-label="Notes for Module 0">
     <article class="card note-card">
       <h3><span class="sec-num">§1</span>Empirical vs. mechanistic &amp; deterministic vs. stochastic</h3>
       <ul>
