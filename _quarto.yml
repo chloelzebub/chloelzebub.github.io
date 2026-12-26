@@ -1,6 +1,7 @@
 project:
   type: website
   resources:
+    - notes/banner.png
     - notes/inkcanvas.js
     - notes/m0-why-models.html
     - notes/m1-wiring-bench.html
